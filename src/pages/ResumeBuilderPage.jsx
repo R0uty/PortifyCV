@@ -167,6 +167,19 @@ const NAV_SECTIONS = [
 // PDF/HTML/JSON via a menu, and a rail shortcut previously bypassed that
 // choice and always triggered PDF-only, which looked like a second, buggier
 // export button next to the real one instead of a shortcut to it.
+// What ?open= may ask for (1.7.16): 'ats' opens the ATS check dialog,
+// 'skills' opens the Skills section (Direct Edit's popup, or Classic's form
+// section). Anything else is ignored.
+const BUILDER_START_PANELS = ['ats', 'skills']
+const START_PANEL_RETRY_MS = 100
+const START_PANEL_MAX_TRIES = 50
+
+function readBuilderStartPanel() {
+  if (typeof window === 'undefined') return ''
+  const value = new URLSearchParams(window.location.search).get('open')
+  return BUILDER_START_PANELS.includes(value) ? value : ''
+}
+
 const NAV_UTILITY_ITEMS = [
   { id: 'settings', icon: SettingsIcon, kind: 'action', labelKey: 'nav.settings' },
   { id: 'templates', icon: LayoutTemplate, kind: 'action', labelKey: 'nav.templates' },
@@ -563,6 +576,11 @@ function ResumeBuilderPage({
   // Set by a rail click so scroll-spy doesn't immediately re-pick a
   // neighbouring section; cleared once the user scrolls by hand.
   const directEditNavLockRef = useRef(false)
+  // ?open= (1.7.16): a guide's button names the tool the builder should
+  // start on (BUILDER_START_PANELS). Read once; the strip effect below
+  // removes it from the address.
+  const [startPanel] = useState(() => readBuilderStartPanel())
+  const startPanelDoneRef = useRef(false)
   const [directEditToolbarHeight, setDirectEditToolbarHeight] = useState(0)
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
   // Direct Edit's ways into what Classic keeps in its form column.
@@ -576,7 +594,8 @@ function ResumeBuilderPage({
   // The name the Save dialog suggests when it isn't the CV's own (a copy
   // for a job, 1.7.2).
   const [savedCvsSuggestedName, setSavedCvsSuggestedName] = useState(null)
-  const [isAtsCheckOpen, setIsAtsCheckOpen] = useState(false)
+  // ?open=ats starts with the ATS check open (1.7.16).
+  const [isAtsCheckOpen, setIsAtsCheckOpen] = useState(() => startPanel === 'ats')
   // Mark as applied (1.7.11). The log turns unusable once the browser
   // refuses its database, so the dialog says so instead of offering Save.
   const [isMarkAppliedOpen, setIsMarkAppliedOpen] = useState(false)
@@ -740,9 +759,10 @@ function ResumeBuilderPage({
     }
   }, [initialSession])
 
-  // Strip ?example=/?blank=/?style= so a reload doesn't re-apply them on top of
-  // edits. Always strip, whether or not the example loaded: a restored
-  // session also ignores all three.
+  // Strip ?example=/?blank=/?style=/?open= so a reload doesn't re-apply them on
+  // top of edits. Always strip, whether or not the example loaded: a restored
+  // session also ignores the first three (?open= only opens a panel, so it
+  // still applies to a restored CV).
   useEffect(() => {
     const url = new URL(window.location.href)
     let paramsChanged = false
@@ -756,6 +776,10 @@ function ResumeBuilderPage({
     }
     if (url.searchParams.has('style')) {
       url.searchParams.delete('style')
+      paramsChanged = true
+    }
+    if (url.searchParams.has('open')) {
+      url.searchParams.delete('open')
       paramsChanged = true
     }
     if (paramsChanged) {
@@ -2511,6 +2535,45 @@ function ResumeBuilderPage({
     // models under the synthetic key "identity".
     directEditOverlayRef.current?.openSectionFromNav(item.sectionKey ?? 'identity')
   }, [handleNavigate])
+
+  // Apply ?open=skills once. The Skills section is drawn by a lazy Showcase (Direct
+  // Edit) or below the fold (Classic), so it's retried for a few seconds and
+  // then given up on quietly, e.g. a template without a Skills section.
+  useEffect(() => {
+    // ?open=ats is applied by isAtsCheckOpen's initial state.
+    // Marked done only once it opens, so a re-run (React's dev double
+    // effect, a mode switch) that cancelled a pending retry tries again.
+    if (startPanel !== 'skills' || startPanelDoneRef.current) return undefined
+
+    const skillsItem = NAV_SECTIONS.find((item) => item.id === 'skills')
+    let tries = 0
+    let timer = 0
+    const attempt = () => {
+      let opened = false
+      if (builderMode === 'direct') {
+        opened = directEditOverlayRef.current?.openSectionFromNav(skillsItem.sectionKey) === true
+        if (opened) {
+          setActiveSectionId(skillsItem.id)
+          directEditNavLockRef.current = true
+        }
+      } else {
+        const target = editorScrollRef.current?.querySelector(`#${skillsItem.anchor}`)
+        if (target) {
+          handleNavigate(skillsItem)
+          target.querySelector('input, textarea')?.focus({ preventScroll: true })
+          opened = true
+        }
+      }
+      tries += 1
+      if (opened) {
+        startPanelDoneRef.current = true
+      } else if (tries < START_PANEL_MAX_TRIES) {
+        timer = window.setTimeout(attempt, START_PANEL_RETRY_MS)
+      }
+    }
+    attempt()
+    return () => window.clearTimeout(timer)
+  }, [startPanel, builderMode, handleNavigate])
 
   const directEditNavRail = useMemo(() => (
     <NavRail

@@ -12,7 +12,7 @@ function AtsFriendlyCvGuidePage({ locale = 'en', onGetStarted = () => {}, onNavi
       title={copy.title}
       intro={copy.intro}
       sections={copy.sections}
-      cta={{ label: copy.ctaLabel, note: copy.ctaNote }}
+      cta={{ label: copy.ctaLabel, note: copy.ctaNote, onClick: () => onGetStarted(undefined, undefined, { open: 'ats' }) }}
       related={[{ view: 'howToWrite' }, { view: 'cvSkills' }, { view: 'coverLetterExamples' }]}
       onGetStarted={onGetStarted}
       onNavigateToView={onNavigateToView}

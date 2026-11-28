@@ -113,6 +113,17 @@ job" opens the Save dialog with a suggested name; `saveAs` flushes the
 open saved CV first, so that one keeps its state and the copy becomes the
 active CV.
 
+**Guides open the builder on the tool they name (1.7.16).** `goToBuilder`'s
+`options.open` writes `?open=`, which `ResumeBuilderPage.jsx` accepts only
+from `BUILDER_START_PANELS` (`'ats'`, `'skills'`) and strips with
+`?example=`/`?style=`: `ats` starts with the ATS check dialog open, `skills`
+opens Direct Edit's Skills popup (`openSectionFromNav` returns `false`
+until the lazy Showcase has drawn it, so it retries for about five seconds)
+or scrolls Classic to the Skills form and focuses it. Unlike the others it
+also applies over a restored session, since it changes no CV data. The ATS
+guide's and the skills guide's closing buttons use it
+(`e2e/guide-start-panels.spec.js`).
+
 **Bullet hints (1.7.3) are per achievement, beside the field.**
 `cvFeedback.js`'s `getBulletHints(bullets, { locale })` returns up to two
 hints per bullet (duty phrase, weak opener, filler, over 30 words, repeated

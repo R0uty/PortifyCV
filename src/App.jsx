@@ -674,6 +674,9 @@ function App({ route = null }) {
       if (typeof options.style === 'string' && options.style && options.style !== 'default') {
         params.set('style', options.style)
       }
+      // A guide's button names the tool to start on (1.7.16); the builder
+      // validates it against BUILDER_START_PANELS.
+      if (typeof options.open === 'string' && options.open) params.set('open', options.open)
       const query = params.toString() ? `?${params}` : ''
       const nextPath = `${VIEW_HEAD.builder.path}${query}`
 

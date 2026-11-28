@@ -12,7 +12,7 @@ function CvSkillsExamplesPage({ locale = 'en', onGetStarted = () => {}, onNaviga
       title={copy.title}
       intro={copy.intro}
       sections={copy.sections}
-      cta={{ label: copy.ctaLabel, note: copy.ctaNote }}
+      cta={{ label: copy.ctaLabel, note: copy.ctaNote, onClick: () => onGetStarted(undefined, undefined, { open: 'skills' }) }}
       related={copy.seeAlso.map((link) => ({ view: link.view, search: link.search, title: link.text }))}
       onGetStarted={onGetStarted}
       onNavigateToView={onNavigateToView}

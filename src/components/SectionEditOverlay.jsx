@@ -120,7 +120,7 @@ export default function SectionEditOverlay({
   dispatchFormData,
   templateConfig,
   locale,
-  // Filled with { openSectionFromNav(sectionKey) } for the builder's nav
+  // Filled with { openSectionFromNav(sectionKey) → boolean } for the builder's nav
   // rail, which lives outside this component.
   apiRef = null,
   // Passed through to the popup, which hides its column control in ATS
@@ -510,11 +510,13 @@ export default function SectionEditOverlay({
   }, [openSectionKey, hovered, focusEntry])
 
   useImperativeHandle(apiRef, () => ({
+    // Returns whether the section was there to open: the builder's ?open=
+    // start (1.7.16) retries until the lazy Showcase has drawn it.
     openSectionFromNav(sectionKey) {
       const element = findSectionElement(sectionKey)
 
       if (!element) {
-        return
+        return false
       }
 
       // Instant rather than smooth: the popup-into-view scroll below runs
@@ -523,6 +525,7 @@ export default function SectionEditOverlay({
       // sticky toolbar.
       element.scrollIntoView({ block: 'start', behavior: 'auto' })
       openSection(sectionKey)
+      return true
     },
   }), [findSectionElement, openSection])
 
