@@ -4,7 +4,7 @@ import StyleSwatchGroup from '../components/StyleSwatchGroup'
 import TemplateFieldFilter from '../components/TemplateFieldFilter'
 import TemplateThumbnailImage from '../components/TemplateThumbnailImage'
 import InternalNavLink from '../components/InternalNavLink'
-import { getCvTemplates } from '../utils/cvTemplates'
+import { getCvTemplates, templateHasPhotoSlot } from '../utils/cvTemplates'
 import { ROUTES, templatePath } from '../utils/routes'
 import { TEMPLATE_VIEW_PREFIX } from '../utils/pageMeta'
 import { DEFAULT_STYLE_VARIANT_ID, getTemplateVariant, styleVariantSearch } from '../utils/templateVariants'
@@ -40,6 +40,14 @@ function FreeCvTemplatesPage({ locale = 'en', onGetStarted = () => {}, onNavigat
   const [looks, setLooks] = useState({})
   const [field, setField] = useState(readFieldParam)
   const shownTemplates = useMemo(() => filterTemplatesByField(templates, field), [templates, field])
+  // The photo section (1.7.15) names the text-only templates from the
+  // registry, joined the language's own way ("A and B" / "A ja B").
+  const textOnlyNames = useMemo(
+    () => new Intl.ListFormat(resolvedLocale, { type: 'conjunction' })
+      .format(templates.filter((template) => !templateHasPhotoSlot(template.id)).map((template) => template.label)),
+    [templates, resolvedLocale],
+  )
+  const portrait = templates.find((template) => template.id === 'portrait')
 
   // Like the template page's selectStyle: replace, don't push, so Back
   // leaves the page instead of stepping through chips. All is the absence
@@ -98,7 +106,11 @@ function FreeCvTemplatesPage({ locale = 'en', onGetStarted = () => {}, onNavigat
                     templateId={template.id}
                     styleVariantId={look}
                     locale={resolvedLocale}
-                    alt={`${template.label} CV template, ${getTemplateVariant(template.id, look).label[resolvedLocale]}`}
+                    alt={copy.thumbAlt({
+                      label: template.label,
+                      look: getTemplateVariant(template.id, look).label[resolvedLocale],
+                      photo: templateHasPhotoSlot(template.id),
+                    })}
                   />
                 </div>
                 <div className="templates-page-card__looks">
@@ -118,6 +130,9 @@ function FreeCvTemplatesPage({ locale = 'en', onGetStarted = () => {}, onNavigat
                 >
                   {template.label}
                 </InternalNavLink>
+                {templateHasPhotoSlot(template.id) ? (
+                  <span className="templates-page-card__badge">{copy.photoBadge}</span>
+                ) : null}
                 <p className="templates-page-card__description">{template.description}</p>
                 <div className="templates-page-card__actions">
                   <button
@@ -142,6 +157,45 @@ function FreeCvTemplatesPage({ locale = 'en', onGetStarted = () => {}, onNavigat
             )
           })}
         </div>
+      </div>
+
+      {/* What the Finnish searches ask (1.7.15): which templates take a
+          photo, and how the free PDF download works. Each claim is the
+          app's own behaviour; keep them true when exports change. */}
+      <div className="landing-section templates-page-guide">
+        <section className="templates-page-guide__part" aria-labelledby="templates-photo-title">
+          <h2 id="templates-photo-title" className="landing-section__title" style={{ fontSize: 'var(--text-title)' }}>
+            {copy.photoTitle}
+          </h2>
+          <p className="templates-page-guide__text">{copy.photoBody({ textOnly: textOnlyNames })}</p>
+          {portrait ? (
+            <InternalNavLink
+              to={templatePath(portrait.slug)}
+              onNavigate={() => onNavigateToView(`${TEMPLATE_VIEW_PREFIX}${portrait.id}`)}
+              className="templates-page-guide__link"
+            >
+              {copy.photoLink({ label: portrait.label })}
+            </InternalNavLink>
+          ) : null}
+        </section>
+        <section className="templates-page-guide__part" aria-labelledby="templates-download-title">
+          <h2 id="templates-download-title" className="landing-section__title" style={{ fontSize: 'var(--text-title)' }}>
+            {copy.downloadTitle}
+          </h2>
+          <ol className="templates-page-guide__steps">
+            {copy.downloadSteps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+          <p className="templates-page-guide__text">{copy.downloadNote}</p>
+          <InternalNavLink
+            to={ROUTES.howToUse}
+            onNavigate={() => onNavigateToView('howToUse')}
+            className="templates-page-guide__link"
+          >
+            {copy.downloadLink}
+          </InternalNavLink>
+        </section>
       </div>
 
       <div className="landing-section">

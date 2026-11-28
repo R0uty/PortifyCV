@@ -698,6 +698,15 @@ export function resolveTemplateId(raw) {
   return isValidTemplateId(templateId) ? templateId : null
 }
 
+// The two text-only designs, with no photo slot; every other template has
+// one (1.7.15). Read by the marketing previews (thumbnailCv.js) and the Free
+// CV Templates page's "with photo" marker and photo section.
+export const PHOTO_FREE_TEMPLATE_IDS = ['minimal', 'classicProfessional']
+
+export function templateHasPhotoSlot(templateId) {
+  return !PHOTO_FREE_TEMPLATE_IDS.includes(templateId)
+}
+
 export function getTemplateSlug(templateId) {
   return templateMap[templateId]?.slug ?? null
 }

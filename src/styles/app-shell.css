@@ -4173,6 +4173,66 @@ html:lang(fi) .landing-title {
   text-underline-offset: 0.2em;
 }
 
+/* Free CV Templates (1.7.15): the "With photo" marker under a card's name,
+   and the photo and free-download sections under the grid. */
+.templates-page-card__badge {
+  align-self: flex-start;
+  padding: 0.125rem var(--space-2);
+  border-radius: var(--radius-xs);
+  background: var(--accent-soft);
+  color: var(--app-text);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.templates-page-guide {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8);
+}
+
+.templates-page-guide__part .landing-section__title {
+  margin-bottom: var(--space-3);
+}
+
+.templates-page-guide__text,
+.templates-page-guide__steps {
+  max-width: 60ch;
+  font-size: var(--text-body);
+  line-height: 1.6;
+  color: var(--app-text-muted);
+}
+
+.templates-page-guide__steps {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  padding-left: 1.25rem;
+  list-style: decimal;
+}
+
+.templates-page-guide__link {
+  display: inline-block;
+  margin-top: var(--space-3);
+  font-size: var(--text-body-sm);
+  color: var(--app-text);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.templates-page-guide__link:focus-visible {
+  outline: 2px solid var(--accent-ring);
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+  .templates-page-guide {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+}
+
 .examples-hub-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

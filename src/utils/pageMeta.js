@@ -5,7 +5,7 @@
 // places a page's HTML actually gets read, so importing one object into
 // both keeps them from drifting apart.
 import { ROUTES, ROUTES_FI, templatePath } from './routes.js'
-import { cvTemplates, getCvTemplate, getTemplateSlug } from './cvTemplates.js'
+import { cvTemplates, getCvTemplate, getTemplateSlug, templateHasPhotoSlot } from './cvTemplates.js'
 import { TEMPLATE_META_DESCRIPTIONS } from './templateMetaDescriptions.js'
 import { TEMPLATE_META_DESCRIPTIONS_FI } from './templateMetaDescriptionsFi.js'
 
@@ -33,6 +33,7 @@ export const APP_VIEWS = new Set(['builder', 'shareView'])
 // with cvTemplates.js after a template was added without this file being
 // updated to match (same issue LandingPage.jsx had).
 const TEMPLATE_COUNT = cvTemplates.length
+const PHOTO_TEMPLATE_COUNT = cvTemplates.filter((template) => templateHasPhotoSlot(template.id)).length
 
 const STATIC_VIEW_HEAD = {
   landing: {
@@ -89,9 +90,9 @@ const STATIC_VIEW_HEAD = {
     title: 'Free CV Templates - PortifyCV',
     path: ROUTES.freeTemplates,
     pathFi: ROUTES_FI.freeTemplates,
-    titleFi: 'Ilmaiset CV-pohjat - PortifyCV',
+    titleFi: 'Ilmaiset CV-pohjat, myös kuvalla – lataa PDF:nä - PortifyCV',
     descriptionFi:
-      `${TEMPLATE_COUNT} ilmaista CV-pohjaa ilman vesileimaa ja ilman tiliä. Esikatsele omalla sisällölläsi ja vaihda pohjaa milloin vain.`,
+      `${TEMPLATE_COUNT} ilmaista CV-pohjaa, ${PHOTO_TEMPLATE_COUNT} niistä kuvalla. Muokkaa selaimessa ja lataa CV ilmaiseksi PDF- tai Word-tiedostona, ilman vesileimaa ja tiliä.`,
     description:
       `${TEMPLATE_COUNT} free CV templates, no watermark and no account required. Preview each one with your own content and swap between them any time.`,
   },

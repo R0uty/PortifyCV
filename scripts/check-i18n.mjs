@@ -354,6 +354,7 @@ const ALLOWLIST = [
   { file: 'src/components/SettingsModal.jsx', pattern: /^l\[locale\] \?\? swatch\.label\.en\b/, reason: "reads templateAccents.js's swatch label map { en, fi, sv }" },
   { file: 'src/components/TemplateFieldFilter.jsx', pattern: /^l\[locale\] \?\? label\.en$/, reason: "reads templateFields.js's field label map { en, fi, sv } (ALL_FIELDS_LABEL included)" },
   { file: 'src/components/LandingTemplatesByField.jsx', pattern: /^l\[lang\]$/, reason: "reads templateVariants.js's variant label map { en, fi } (the card's look name)" },
+  { file: 'src/pages/FreeCvTemplatesPage.jsx', pattern: /^l\[resolvedLocale\],$/, reason: "reads templateVariants.js's variant label map (the card's look name in its image alt text)" },
   { file: 'src/pages/TemplateDetailPage.jsx', pattern: /^\?\.\[resolvedLocale\]$/, reason: "reads templatePageCopy.js's per-template copy { en, fi } (out of scope)" },
   // Logic in one file: the guide pages' updated date, a different Intl
   // locale and date style per language.
