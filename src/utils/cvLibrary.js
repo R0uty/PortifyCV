@@ -47,7 +47,7 @@ export function defaultCvName(data, locale = 'en') {
 export function nextCopyName(name, existingNames = [], locale = 'en') {
   // Copying a copy numbers on from the original instead of nesting
   // "(copy) (copy)".
-  const base = normalizeCvName(name).replace(/\s*\((?:copy|kopio)(?: \d+)?\)$/i, '') || normalizeCvName(name)
+  const base = normalizeCvName(name).replace(/\s*\((?:copy|kopio|kopia)(?: \d+)?\)$/i, '') || normalizeCvName(name)
   const taken = new Set(existingNames.map((existing) => normalizeCvName(existing).toLowerCase()))
 
   for (let number = 1; ; number += 1) {

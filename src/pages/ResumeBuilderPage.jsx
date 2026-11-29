@@ -805,6 +805,8 @@ function ResumeBuilderPage({
       }
       // ?style= wins over any look the example stores for this template.
       const startCv = withStyleVariant(exampleCv, selectedTemplate, initialSession.pendingStyleVariantId ?? DEFAULT_STYLE_VARIANT_ID)
+      // Saved or opened while the example loaded: that CV must not get it.
+      detachSavedCv()
       dispatchFormData({ type: FORM_ACTION.SET_FORM_DATA, formData: startCv })
       markCvSaved(startCv)
       markCvPristine(startCv)

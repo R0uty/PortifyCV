@@ -44,6 +44,7 @@ same('a copy of a numbered copy', nextCopyName('Master CV (copy 2)', ['Master CV
 same('taken names are compared without case', nextCopyName('Master CV', ['master cv (COPY)']), 'Master CV (copy 2)')
 same('a gap in the numbering is reused', nextCopyName('Master CV', ['Master CV (copy 2)']), 'Master CV (copy)')
 same('Finnish copies', [nextCopyName('Oma CV', [], 'fi'), nextCopyName('Oma CV (kopio)', ['Oma CV (kopio)'], 'fi')], ['Oma CV (kopio)', 'Oma CV (kopio 2)'])
+same('Swedish copies', [nextCopyName('Mitt CV', [], 'sv'), nextCopyName('Mitt CV (kopia)', ['Mitt CV (kopia)'], 'sv')], ['Mitt CV (kopia)', 'Mitt CV (kopia 2)'])
 check('a copy of a long name still fits the limit', nextCopyName('z'.repeat(60), []).length <= MAX_CV_NAME_LENGTH)
 check('a copy of a long name still ends in the suffix', nextCopyName('z'.repeat(60), []).endsWith(' (copy)'))
 

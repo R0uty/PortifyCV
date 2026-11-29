@@ -163,6 +163,8 @@ export default function useCvLibrary({
 
       if (remembered) {
         setActive({ id: remembered.id, name: remembered.name, updatedAt: remembered.updatedAt, createdAt: remembered.createdAt })
+        // What is on screen is what was stored: only a real edit writes again.
+        lastWrittenRef.current = serialize(latestRef.current.formData, remembered.templateId)
         setSaveState('saved')
         latestRef.current.onReattach?.({ templateId: remembered.templateId })
         return
