@@ -23,8 +23,13 @@ import { dialogs } from '../i18n/dialogs/index.js'
  */
 
 const DATABASE_NAME = 'portifycv'
-const DATABASE_VERSION = 1
+// Version 2 (1.7.18) adds `summaries`: each CV's name, template and
+// dates without its data, written in the same transaction as the CV, so
+// the list never reads photos and project images. The upgrade fills it
+// from the CVs already stored.
+const DATABASE_VERSION = 2
 const STORE = 'cvs'
+const SUMMARIES = 'summaries'
 
 export const MAX_CV_NAME_LENGTH = 60
 // Which saved CV this tab has open, so a reload (session restore) stays
@@ -87,6 +92,8 @@ function libraryError(code, cause) {
   return error
 }
 
+const toSummary = ({ id, name, templateId, createdAt, updatedAt }) => ({ id, name, templateId, createdAt, updatedAt })
+
 function openDatabase() {
   return new Promise((resolve, reject) => {
     if (!isCvLibraryAvailable()) {
@@ -104,8 +111,19 @@ function openDatabase() {
     }
 
     request.onupgradeneeded = () => {
-      if (!request.result.objectStoreNames.contains(STORE)) {
-        request.result.createObjectStore(STORE, { keyPath: 'id' })
+      const database = request.result
+      const cvs = database.objectStoreNames.contains(STORE)
+        ? request.transaction.objectStore(STORE)
+        : database.createObjectStore(STORE, { keyPath: 'id' })
+
+      if (!database.objectStoreNames.contains(SUMMARIES)) {
+        const summaries = database.createObjectStore(SUMMARIES, { keyPath: 'id' })
+        const cursor = cvs.openCursor()
+        cursor.onsuccess = () => {
+          if (!cursor.result) return
+          summaries.put(toSummary(cursor.result.value))
+          cursor.result.continue()
+        }
       }
     }
     request.onsuccess = () => resolve(request.result)
@@ -122,7 +140,7 @@ async function withStore(mode, run) {
 
   try {
     return await new Promise((resolve, reject) => {
-      const transaction = database.transaction(STORE, mode)
+      const transaction = database.transaction([STORE, SUMMARIES], mode)
       let result
 
       transaction.oncomplete = () => resolve(result)
@@ -138,7 +156,7 @@ async function withStore(mode, run) {
           // A rule of ours failed (conflict, missing): abort with it.
           transaction.onabort = () => reject(error)
           transaction.abort()
-        })
+        }, transaction.objectStore(SUMMARIES))
       } catch (error) {
         reject(libraryError('unavailable', error))
       }
@@ -148,19 +166,17 @@ async function withStore(mode, run) {
   }
 }
 
-const toSummary = ({ id, name, templateId, createdAt, updatedAt }) => ({ id, name, templateId, createdAt, updatedAt })
-
 /** Saved CVs without their data, most recently edited first. */
 export function listSavedCvs() {
-  return withStore('readonly', (store, resolve) => {
-    const request = store.getAll()
-    request.onsuccess = () => resolve(request.result.map(toSummary).sort((a, b) => b.updatedAt - a.updatedAt))
+  return withStore('readonly', (store, resolve, fail, summaries) => {
+    const request = summaries.getAll()
+    request.onsuccess = () => resolve(request.result.sort((a, b) => b.updatedAt - a.updatedAt))
   })
 }
 
 export function countSavedCvs() {
-  return withStore('readonly', (store, resolve) => {
-    const request = store.count()
+  return withStore('readonly', (store, resolve, fail, summaries) => {
+    const request = summaries.count()
     request.onsuccess = () => resolve(request.result)
   })
 }
@@ -185,7 +201,7 @@ export function getSavedCv(id) {
  * @returns {Promise<CvRecord>}
  */
 export function saveCv(record, { expectedUpdatedAt } = {}) {
-  return withStore('readwrite', (store, resolve, fail) => {
+  return withStore('readwrite', (store, resolve, fail, summaries) => {
     const existing = store.get(record.id)
 
     existing.onsuccess = () => {
@@ -204,13 +220,14 @@ export function saveCv(record, { expectedUpdatedAt } = {}) {
 
       const next = { ...record, createdAt: stored?.createdAt ?? record.createdAt }
       store.put(next)
+      summaries.put(toSummary(next))
       resolve(next)
     }
   })
 }
 
 export function renameSavedCv(id, name) {
-  return withStore('readwrite', (store, resolve, fail) => {
+  return withStore('readwrite', (store, resolve, fail, summaries) => {
     const existing = store.get(id)
 
     existing.onsuccess = () => {
@@ -222,19 +239,22 @@ export function renameSavedCv(id, name) {
       // a tab that has this CV open must not see a rename as a conflict.
       const next = { ...existing.result, name: normalizeCvName(name) || existing.result.name }
       store.put(next)
+      summaries.put(toSummary(next))
       resolve(toSummary(next))
     }
   })
 }
 
 export function deleteSavedCv(id) {
-  return withStore('readwrite', (store) => {
+  return withStore('readwrite', (store, resolve, fail, summaries) => {
     store.delete(id)
+    summaries.delete(id)
   })
 }
 
 export function clearSavedCvs() {
-  return withStore('readwrite', (store) => {
+  return withStore('readwrite', (store, resolve, fail, summaries) => {
     store.clear()
+    summaries.clear()
   })
 }

@@ -87,7 +87,9 @@ not uploading it anywhere.
 **Saved CVs (1.7.1) live in IndexedDB, and only after Save.**
 `src/utils/cvLibrary.js` is the store (db `portifycv`, store `cvs`, one
 record per CV with its template; writes check `updatedAt` so a second tab
-can't silently overwrite the first). `src/hooks/useCvLibrary.js` holds
+can't silently overwrite the first; since 1.7.18, version 2, a `summaries`
+store written in the same transaction holds what the list shows, so listing
+never reads CV data, and the upgrade fills it from the stored CVs). `src/hooks/useCvLibrary.js` holds
 the "active" saved CV: once the visitor presses the toolbar's Save and
 names it, edits auto-save after `HISTORY_COMMIT_DELAY_MS`; another tab's
 save pauses this tab until Save is pressed again. Anything that replaces
@@ -401,7 +403,9 @@ when its body isn't blank, the way Download does, and keeps those PDFs with
 the CV's data. `src/utils/applicationLog.js` is the store, its own
 database `portifycv-applications` and not a second store in `portifycv`,
 since a tab still running old code can't open an upgraded `portifycv` and
-clearing one never touches the other. One record per application: `cv` and
+clearing one never touches the other. Like `portifycv`, it has a
+`summaries` store (version 2, 1.7.18) that the list reads instead of the
+records. One record per application: `cv` and
 `letter` (`{ pdf, fileName, paper, pages }`, the CV's with `fit`; `letter`
 is `null` without a letter) and `source` (`{ data, templateId, look }`).
 `src/hooks/useApplications.js` feeds My CVs' Applications tab (status and

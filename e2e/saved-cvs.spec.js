@@ -227,8 +227,9 @@ test.describe('Saved CVs', () => {
     await page.evaluate(() => new Promise((resolve, reject) => {
       const request = indexedDB.open('portifycv')
       request.onsuccess = () => {
-        const transaction = request.result.transaction('cvs', 'readwrite')
+        const transaction = request.result.transaction(['cvs', 'summaries'], 'readwrite')
         transaction.objectStore('cvs').clear()
+        transaction.objectStore('summaries').clear()
         transaction.oncomplete = () => {
           request.result.close()
           resolve()
@@ -290,4 +291,30 @@ test.describe('Saved CVs on a phone', () => {
     await page.getByRole('banner').getByRole('button', { name: 'More actions' }).click()
     await expect(page.getByRole('menuitem', { name: 'Saved: Ada Lovelace CV' })).toBeVisible()
   })
+})
+
+// 1.7.18: version 2 of the database keeps a summary of each CV beside it
+// for the list. A CV saved by version 1 still shows up after the upgrade.
+test('a CV saved before the summary store still appears in My CVs', async ({ page }) => {
+  await page.goto('/about')
+  await page.evaluate(() => new Promise((resolve, reject) => {
+    const request = indexedDB.open('portifycv', 1)
+    request.onupgradeneeded = () => request.result.createObjectStore('cvs', { keyPath: 'id' })
+    request.onsuccess = () => {
+      const transaction = request.result.transaction('cvs', 'readwrite')
+      transaction.objectStore('cvs').put({
+        id: 'old-1', name: 'Old CV', data: { fullName: 'Old Person' }, templateId: 'classic', createdAt: 1, updatedAt: 1,
+      })
+      transaction.oncomplete = () => {
+        request.result.close()
+        resolve()
+      }
+      transaction.onerror = () => reject(transaction.error)
+    }
+    request.onerror = () => reject(request.error)
+  }))
+
+  await page.goto('/cv')
+  await openMyCvs(page)
+  await expect(row(page, 'Old CV')).toBeVisible()
 })

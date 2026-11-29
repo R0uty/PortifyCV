@@ -527,15 +527,23 @@ const putApplication = (page, overrides) => page.evaluate((overrides) => new Pro
     record.source = { ...record.source, ...overrides.sourceOverrides }
     delete record.sourceOverrides
   }
-  const request = indexedDB.open('portifycv-applications', 1)
+  // Version 2 (1.7.18): the record goes in with its list entry, as the
+  // app writes it, whether or not the builder has opened the database yet.
+  const request = indexedDB.open('portifycv-applications', 2)
   request.onupgradeneeded = () => {
-    if (!request.result.objectStoreNames.contains('applications')) {
-      request.result.createObjectStore('applications', { keyPath: 'id' })
+    for (const store of ['applications', 'summaries']) {
+      if (!request.result.objectStoreNames.contains(store)) {
+        request.result.createObjectStore(store, { keyPath: 'id' })
+      }
     }
   }
   request.onsuccess = () => {
-    const transaction = request.result.transaction('applications', 'readwrite')
+    const transaction = request.result.transaction(['applications', 'summaries'], 'readwrite')
     transaction.objectStore('applications').put(record)
+    const { cv, letter, source, ...summary } = record
+    void cv
+    void source
+    transaction.objectStore('summaries').put({ ...summary, hasLetter: Boolean(letter) })
     transaction.oncomplete = () => {
       request.result.close()
       resolve()
@@ -783,4 +791,34 @@ test.describe('Stored PDFs', () => {
     expect(file.text).toContain('Northwind Labs')
     expect(file.text).toContain(sentence)
   })
+})
+
+// 1.7.18: version 2 of the database keeps a summary of each application
+// beside it for the list. One logged by version 1 still shows up.
+test('an application logged before the summary store still appears', async ({ page }) => {
+  await page.goto('/about')
+  await page.evaluate(() => new Promise((resolve, reject) => {
+    const request = indexedDB.open('portifycv-applications', 1)
+    request.onupgradeneeded = () => request.result.createObjectStore('applications', { keyPath: 'id' })
+    request.onsuccess = () => {
+      const transaction = request.result.transaction('applications', 'readwrite')
+      transaction.objectStore('applications').put({
+        id: 'old-1', company: 'Old Co', role: 'Analyst', appliedOn: '2026-01-15', adUrl: '', status: 'applied', note: '',
+        cv: { pdf: new Blob(['%PDF-1.4'], { type: 'application/pdf' }), fileName: 'Old.pdf', paper: 'a4', fit: 'auto', pages: [] },
+        letter: null,
+        source: { data: { fullName: 'Old Person' }, templateId: 'classic', look: {} },
+        createdAt: 1, updatedAt: 1,
+      })
+      transaction.oncomplete = () => {
+        request.result.close()
+        resolve()
+      }
+      transaction.onerror = () => reject(transaction.error)
+    }
+    request.onerror = () => reject(request.error)
+  }))
+
+  await page.goto('/cv')
+  await openApplications(page)
+  await expect(applicationRow(page, 'Old Co')).toBeVisible()
 })
