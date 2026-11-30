@@ -221,7 +221,15 @@ as the fallback. A page component must therefore render without
 since Cloudflare serves any other path matching a `dist/` file directly,
 and the worker may only export functions (the runtime reads each export
 as an entry point; shared constants live in their own module, e.g.
-`worker/adsense.js`). It also returns a
+`worker/adsense.js`). Since 1.7.19 it also sets the Content-Security-Policy
+(`src/utils/contentSecurityPolicy.js`): strict, scripts and connections
+from this site only, on `APP_VIEWS`; a baseline that leaves AdSense alone
+(no plugins, `<base>`, foreign form posts or framing) everywhere else.
+Not in `public/_headers`, whose rules match the asset path and every
+route's HTML is fetched as `/`. `vite preview` sends the same header
+(`vite.config.js`), and `e2e/fixtures/base.js` fails any test that trips
+the policy, so something new the builder loads must fit it
+(`e2e/security-policy.spec.js`). It also returns a
 real 404 (with `noindex`) for unknown paths and redirects case/trailing-slash
 variants to the canonical path. If you change a route or its metadata,
 `routes.js`/`pageMeta.js` is the one place to edit — both the client
