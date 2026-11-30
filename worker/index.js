@@ -21,6 +21,7 @@ import { VIEW_HEAD, SITE_ORIGIN, AD_FREE_VIEWS, APP_VIEWS, buildViewSchema, loca
 import { LANDING_FAQ, faqAnswerText } from '../src/utils/landingFaq.js'
 import { ADSENSE_SCRIPT } from './adsense.js'
 import { contentSecurityPolicy } from '../src/utils/contentSecurityPolicy.js'
+import { APP_HOST, APP_ORIGIN, CONTENT_HOST, ROUTES, isAppPath } from '../src/utils/routes.js'
 
 // The Finnish front page's FAQPage JSON-LD (1.6.35): index.html carries
 // the English one, which must match the visible FAQ, so /fi gets its own.
@@ -128,7 +129,7 @@ class AppendToHead {
 // or null when there's none, as in `wrangler dev` before a full build.
 function rewriteForRoute(response, view, locale, body) {
   const head = localizedHead(VIEW_HEAD[view], locale)
-  const canonicalUrl = `${SITE_ORIGIN}${head.path}`
+  const canonicalUrl = `${APP_VIEWS.has(view) ? APP_ORIGIN : SITE_ORIGIN}${head.path}`
   const rewriter = new HTMLRewriter()
     .on('html', new SetAttr('lang', head.locale))
     .on('meta[property="og:locale"]', new SetAttr('content', head.locale === 'fi' ? 'fi_FI' : 'en_US'))
@@ -221,6 +222,22 @@ export default {
 
     const normalized = normalizePath(pathname)
     const route = PATH_TO_VIEW.get(normalized)
+
+    // The two hosts (1.7.20, src/utils/routes.js): the builder and the share
+    // page only on app.portifycv.app, so their storage is not the ad
+    // pages' origin; everything else only on the apex. A redirect keeps the
+    // query, and the browser carries a #data= fragment across it, so every
+    // link made before the split still opens. The app host's own front
+    // door is the builder.
+    if (url.hostname === CONTENT_HOST && isAppPath(normalized)) {
+      return Response.redirect(`${APP_ORIGIN}${normalized}${url.search}`, 301)
+    }
+    if (url.hostname === APP_HOST && !isAppPath(normalized)) {
+      const target = normalized === ROUTES.landing
+        ? `${APP_ORIGIN}${ROUTES.builder}${url.search}`
+        : `https://${CONTENT_HOST}${pathname}${url.search}`
+      return Response.redirect(target, 301)
+    }
 
     if (route && normalized !== pathname) {
       const redirectUrl = new URL(request.url)

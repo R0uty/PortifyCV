@@ -8,7 +8,7 @@ import { hideEmptySections } from '../utils/sectionContent'
 import { resolveCvLocale } from '../utils/cvForm'
 import { createExportFileName } from '../utils/cvSnapshot'
 import { getCvFontStack, loadCvFont } from '../utils/cvFonts'
-import { localizePath } from '../utils/routes'
+import { localizePath, siteUrl } from '../utils/routes'
 import { share } from '../i18n/share'
 
 // The read-only page a share link opens (/view#data=…, 1.7.12). The CV
@@ -27,7 +27,7 @@ function BadLinkMessage({ locale }) {
       <p className="landing-section__subtitle">
         {t('badLink.body')}
       </p>
-      <a href={localizePath('/', locale)}>
+      <a href={siteUrl(localizePath('/', locale))}>
         {t('badLink.home')}
       </a>
     </div>
@@ -174,7 +174,7 @@ function SharedCv({ shared, href, locale }) {
       </main>
 
       <p className="shared-cv__footer">
-        <a href={localizePath('/', cvLocale)}>{share.t(cvLocale, 'madeWith')}</a>
+        <a href={siteUrl(localizePath('/', cvLocale))}>{share.t(cvLocale, 'madeWith')}</a>
       </p>
 
       {/* What Download PDF captures: the builder's off-screen, inert,

@@ -363,7 +363,11 @@ check('fieldSearch writes ?field= for a field and nothing for All',
   const locs = new Set([...sitemap.matchAll(/<loc>https:\/\/portifycv\.app([^<]*)<\/loc>/g)].map((m) => m[1] || '/'))
   // A noindex page (the share page's /view, 1.7.12) stays out of it.
   const noindexPaths = new Set(Object.values(VIEW_HEAD).filter((head) => head.robots?.startsWith('noindex')).map((head) => head.path))
-  const notInSitemap = allPaths.filter((path) => !noindexPaths.has(path) && !locs.has(path))
+  // The builder lives on its own host (1.7.20, routes.js's APP_HOST).
+  const appLocs = new Set([...sitemap.matchAll(/<loc>https:\/\/app\.portifycv\.app([^<]*)<\/loc>/g)].map((m) => m[1] || '/'))
+  const appPaths = new Set(Object.entries(VIEW_HEAD).filter(([view]) => APP_VIEWS.has(view)).map(([, head]) => head.path))
+  const notInSitemap = allPaths.filter((path) => !noindexPaths.has(path) && !(appPaths.has(path) ? appLocs : locs).has(path))
+  check('the builder is listed on its own host only', appLocs.has('/cv') && !locs.has('/cv'))
   check('the sitemap lists every page in both languages', notInSitemap.length === 0, notInSitemap.join(', '))
   const noindexInSitemap = [...noindexPaths].filter((path) => locs.has(path))
   check('the sitemap leaves out noindex pages', noindexInSitemap.length === 0, noindexInSitemap.join(', '))
@@ -374,7 +378,7 @@ check('fieldSearch writes ?field= for a field and nothing for All',
     APP_VIEWS.has('shareView') && AD_FREE_VIEWS.has('shareView') && VIEW_HEAD.shareView?.path === '/view'
       && PATH_TO_VIEW.get('/view')?.view === 'shareView' && PATH_TO_VIEW.get('/view')?.locale === null)
   check('the share page is noindex', Boolean(VIEW_HEAD.shareView?.robots?.startsWith('noindex')))
-  check('the share page is not in the sitemap', !locs.has('/view'))
+  check('the share page is not in the sitemap', !locs.has('/view') && !appLocs.has('/view'))
   const missingAlternates = heads.filter(([, head]) => !sitemap.includes(`hreflang="fi" href="https://portifycv.app${head.pathFi}"`)).map(([view]) => view)
   check('the sitemap gives every bilingual page its hreflang alternates', missingAlternates.length === 0, missingAlternates.join(', '))
 }

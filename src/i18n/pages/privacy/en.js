@@ -103,6 +103,13 @@ export default {
         + "browser's site data for this domain. Deleting your saved CVs "
         + 'does not delete applications, and deleting applications does not '
         + 'delete your saved CVs.',
+        'The builder runs at app.portifycv.app, a separate address from the '
+        + 'rest of the site, and your browser keeps the storage of the two '
+        + 'apart. Your saved CVs, applications and session copy are stored '
+        + 'under app.portifycv.app, where no ads or other third-party '
+        + 'scripts run, so nothing on the pages that show ads can read them. '
+        + 'To clear them with your browser, clear the site data for '
+        + 'app.portifycv.app.',
       ],
     },
     {

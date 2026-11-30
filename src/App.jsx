@@ -9,9 +9,9 @@ import Modal from './components/Modal'
 import { UI_LOCALE_STORAGE_KEY } from './utils/designSystem'
 import { safeStorageGet, safeStorageSet } from './utils/cvForm'
 import { SHARE_QUERY_PARAM } from './utils/shareLinks'
-import { ROUTES, localizePath, pathLocale, templatePath } from './utils/routes'
+import { APP_ORIGIN, ROUTES, localizePath, pathLocale, siteUrl, templatePath } from './utils/routes'
 import { getCvTemplates } from './utils/cvTemplates'
-import { VIEW_HEAD, SITE_ORIGIN, DEFAULT_OG_IMAGE, buildViewSchema, localizedHead, PATH_TO_VIEW, TEMPLATE_VIEW_PREFIX, AD_FREE_VIEWS } from './utils/pageMeta'
+import { VIEW_HEAD, SITE_ORIGIN, DEFAULT_OG_IMAGE, buildViewSchema, localizedHead, PATH_TO_VIEW, TEMPLATE_VIEW_PREFIX, AD_FREE_VIEWS, APP_VIEWS } from './utils/pageMeta'
 import { LocaleContext } from './components/localeContext'
 import { APP_VERSION } from './utils/appVersion'
 import { allowUnload, hasUnsavedChanges, leaveBack, leavePage } from './utils/leaveGuard'
@@ -186,7 +186,7 @@ const OG_LOCALES = { en: 'en_US', fi: 'fi_FI', sv: 'sv_SE' }
 function useDocumentHead(view, locale) {
   useEffect(() => {
     const head = view === 'notFound' ? NOT_FOUND_HEAD : localizedHead(VIEW_HEAD[view] ?? VIEW_HEAD.landing, locale)
-    const url = head.path ? `${SITE_ORIGIN}${head.path}` : window.location.href
+    const url = head.path ? `${APP_VIEWS.has(view) ? APP_ORIGIN : SITE_ORIGIN}${head.path}` : window.location.href
 
     document.title = head.title
     setLanguageAlternates(head.alternates ?? null)
@@ -260,6 +260,24 @@ function readStoredLocale() {
   return normalizeLocale(storedLocale)
 }
 
+// The language a content page sent to the builder on the other host
+// (1.7.20, goToBuilder's ?lang=): stored, and taken out of the address.
+// An English content page can't see a Swedish choice made in the builder,
+// so 'en' keeps a stored 'sv', as within one host (1.7.14).
+function takeLocaleParam() {
+  if (typeof window === 'undefined') return null
+  const url = new URL(window.location.href)
+  const value = url.searchParams.get('lang')
+  if (value === null) return null
+  url.searchParams.delete('lang')
+  window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`)
+  if (normalizeLocale(value) !== value) return null
+  const keepSwedish = value === 'en' && readStoredLocale() === 'sv'
+  const next = keepSwedish ? readStoredLocale() : value
+  safeStorageSet(UI_LOCALE_STORAGE_KEY, next)
+  return next
+}
+
 function scrollToTop() {
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
@@ -297,7 +315,7 @@ function goToFaq(event, activeView, onNavigate, locale) {
   // From About or the privacy policy it's a full page load (crossesAdEdge),
   // which keeps the hash only when it's in the address being loaded.
   if (crossesAdEdge(activeView, 'landing')) {
-    window.location.assign(faqUrl)
+    window.location.assign(siteUrl(faqUrl))
     return
   }
   onNavigate('landing')
@@ -601,7 +619,7 @@ function App({ route = null }) {
   const [initialRoute] = useState(() => route ?? readRoute({ initial: true }))
   // The address decides the language (1.6.35); only the builder's /cv,
   // which has none, falls back to the visitor's last choice.
-  const [locale, setLocale] = useState(() => initialRoute.locale ?? readStoredLocale())
+  const [locale, setLocale] = useState(() => initialRoute.locale ?? takeLocaleParam() ?? readStoredLocale())
   const [view, setView] = useState(initialRoute.view)
   // Read by the navigation callbacks at click time.
   const localeRef = useRef(locale)
@@ -690,6 +708,15 @@ function App({ route = null }) {
         // stores Finnish.
         const keepSwedish = localeRef.current === 'en' && readStoredLocale() === 'sv'
         if (!keepSwedish) safeStorageSet(UI_LOCALE_STORAGE_KEY, localeRef.current)
+        const target = siteUrl(nextPath)
+        if (target !== nextPath) {
+          // The builder's host (1.7.20) can't read this host's storage:
+          // the language goes in the address.
+          const url = new URL(target)
+          url.searchParams.set('lang', localeRef.current)
+          window.location.assign(url.toString())
+          return
+        }
         window.location.assign(nextPath)
         return
       }
@@ -713,7 +740,7 @@ function App({ route = null }) {
       return
     }
     allowUnload()
-    window.location.assign(url)
+    window.location.assign(siteUrl(url))
   }, [])
 
   const leave = useCallback((target) => {

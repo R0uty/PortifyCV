@@ -84,6 +84,23 @@ when the tab closes; the rest in `localStorage` — see `src/utils/cvForm.js`
 for the storage keys). Sharing a CV means encoding it into a URL (below),
 not uploading it anywhere.
 
+**The builder has its own host (1.7.20).** `/cv` and `/view` are served
+only on `app.portifycv.app`, every other page only on `portifycv.app`
+(`APP_HOST`/`CONTENT_HOST`/`siteUrl` in `routes.js`), so saved CVs,
+applications and the session copy live in a different origin from the
+pages that run AdSense. The worker answers the wrong host with a 301 (the
+query is kept; the browser keeps a `#data=` fragment, so old share links
+open), and the app host's `/` goes to `/cv`. `goToBuilder`, `loadPage`
+and `leaveGuard.js` load `siteUrl(path)`; plain `href`s may stay relative,
+the redirect covers them. Storage isn't shared across hosts, so the
+language goes in `?lang=` (`takeLocaleParam` in `App.jsx`, which keeps a
+stored `sv` against `en`). Canonicals for `APP_VIEWS` use `APP_ORIGIN`,
+and the sitemap lists `https://app.portifycv.app/cv`. Outside the two
+production hosts (localhost, the e2e preview) `siteUrl` changes nothing,
+so the suite runs on one origin; `e2e/app-host.spec.js` checks the
+address rules and `?lang=`. The app host is a custom domain on the worker,
+set in the Cloudflare dashboard, not in `wrangler.jsonc`.
+
 **Saved CVs (1.7.1) live in IndexedDB, and only after Save.**
 `src/utils/cvLibrary.js` is the store (db `portifycv`, store `cvs`, one
 record per CV with its template; writes check `updatedAt` so a second tab

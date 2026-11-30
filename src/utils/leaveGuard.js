@@ -8,6 +8,8 @@
 // site?" prompt is left for closing the tab or reloading, where browsers
 // allow nothing else.
 
+import { siteUrl } from './routes.js'
+
 let currentCheck = null
 let currentKeptInTab = null
 let isLeaving = false
@@ -62,7 +64,7 @@ export function allowUnload() {
 // browser-drawn prompt on the way out.
 export function leavePage(url) {
   isLeaving = true
-  window.location.assign(url)
+  window.location.assign(siteUrl(url))
 }
 
 // Back out of the builder past its guard entry (App.jsx's
@@ -71,7 +73,7 @@ export function leavePage(url) {
 // cleared if the page goes (or is kept in the back/forward cache).
 export function leaveBack(fallbackUrl) {
   isLeaving = true
-  const timer = window.setTimeout(() => window.location.assign(fallbackUrl), 600)
+  const timer = window.setTimeout(() => window.location.assign(siteUrl(fallbackUrl)), 600)
   window.addEventListener('pagehide', () => window.clearTimeout(timer), { once: true })
   window.history.go(-2)
 }

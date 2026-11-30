@@ -105,6 +105,13 @@ export default {
         + 'tyhjentämällä selaimesi sivustokohtaiset tiedot. Tallennettujen '
         + 'CV:iden poistaminen ei poista hakuja, eikä hakujen poistaminen '
         + 'poista CV:itä.',
+        'Rakentaja toimii osoitteessa app.portifycv.app, erillään sivuston '
+        + 'muista sivuista, ja selaimesi pitää näiden kahden '
+        + 'tallennustilat erillään. Tallennetut CV:t, haut ja istunnon kopio '
+        + 'tallentuvat osoitteeseen app.portifycv.app, jossa ei ole mainoksia '
+        + 'eikä muiden tahojen skriptejä, joten mikään mainoksia näyttävällä '
+        + 'sivulla ei pääse lukemaan niitä. Jos tyhjennät ne selaimesta, '
+        + 'tyhjennä osoitteen app.portifycv.app sivustotiedot.',
       ],
     },
     {
