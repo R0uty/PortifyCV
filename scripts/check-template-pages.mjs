@@ -280,11 +280,28 @@ for (const field of TEMPLATE_FIELDS) {
   const count = cvTemplates.filter((template) => template.fields?.includes(field.id)).length
   check(`field ${field.id} has at least two templates`, count >= 2, `has ${count}`)
 }
-for (const lang of ['en', 'fi']) {
+for (const lang of ['en', 'fi', 'sv']) {
   const labels = [ALL_FIELDS_LABEL, ...TEMPLATE_FIELDS.map((field) => field.label)].map((label) => label?.[lang])
   check(`field labels are non-empty and unique in ${lang}`,
     labels.every((label) => typeof label === 'string' && label.trim()) && new Set(labels).size === labels.length,
     labels.join(' | '))
+}
+// The builder's gallery shows each template in the app's language, Swedish
+// included (1.7.14); content pages stay English and Finnish.
+{
+  const { getCvTemplates } = await importSrc('utils/cvTemplates.js')
+  const sv = getCvTemplates('sv')
+  const en = new Map(cvTemplates.map((template) => [template.id, template]))
+  const filled = (value) => typeof value === 'string' && value.trim() !== ''
+  const incomplete = sv.filter((template) => !filled(template.label) || !filled(template.description)
+    || !filled(template.summaryBadgeLabel)
+    || !Array.isArray(template.thumbnail?.chips) || template.thumbnail.chips.length !== en.get(template.id).thumbnail.chips.length
+    || !template.thumbnail.chips.every(filled))
+  check('every template has a Swedish label, description, badge and chips', incomplete.length === 0, incomplete.map((t) => t.id).join(', '))
+  const untranslated = sv.filter((template) => template.description === en.get(template.id).description)
+  check('every Swedish template description differs from the English one', untranslated.length === 0, untranslated.map((t) => t.id).join(', '))
+  check('Swedish template labels differ from English for at least one template', sv.some((template) => template.label !== en.get(template.id).label))
+  check('Swedish template labels are unique', new Set(sv.map((template) => template.label)).size === sv.length)
 }
 check('parseFieldParam accepts a known id', parseFieldParam('tech') === 'tech')
 check('parseFieldParam: unknown, empty, missing or wrong-case → null',
@@ -332,8 +349,8 @@ check('fieldSearch writes ?field= for a field and nothing for All',
 // unique across both languages; and the sitemap lists every path with its
 // hreflang alternates.
 {
-  const { VIEW_HEAD, PATH_TO_VIEW } = await importSrc('utils/pageMeta.js')
-  const heads = Object.entries(VIEW_HEAD).filter(([view]) => view !== 'builder')
+  const { VIEW_HEAD, PATH_TO_VIEW, APP_VIEWS, AD_FREE_VIEWS } = await importSrc('utils/pageMeta.js')
+  const heads = Object.entries(VIEW_HEAD).filter(([view]) => !APP_VIEWS.has(view))
   const missing = heads.filter(([, head]) => !head.pathFi || !head.titleFi || !head.descriptionFi).map(([view]) => view)
   check('every content page has a Finnish path, title and description', missing.length === 0, missing.join(', '))
   const allPaths = Object.values(VIEW_HEAD).flatMap((head) => [head.path, head.pathFi].filter(Boolean))
@@ -344,8 +361,24 @@ check('fieldSearch writes ?field= for a field and nothing for All',
 
   const sitemap = readFileSync(resolvePath(rootDir, 'public/sitemap.xml'), 'utf8')
   const locs = new Set([...sitemap.matchAll(/<loc>https:\/\/portifycv\.app([^<]*)<\/loc>/g)].map((m) => m[1] || '/'))
-  const notInSitemap = allPaths.filter((path) => !locs.has(path))
+  // A noindex page (the share page's /view, 1.7.12) stays out of it.
+  const noindexPaths = new Set(Object.values(VIEW_HEAD).filter((head) => head.robots?.startsWith('noindex')).map((head) => head.path))
+  // The builder lives on its own host (1.7.20, routes.js's APP_HOST).
+  const appLocs = new Set([...sitemap.matchAll(/<loc>https:\/\/app\.portifycv\.app([^<]*)<\/loc>/g)].map((m) => m[1] || '/'))
+  const appPaths = new Set(Object.entries(VIEW_HEAD).filter(([view]) => APP_VIEWS.has(view)).map(([, head]) => head.path))
+  const notInSitemap = allPaths.filter((path) => !noindexPaths.has(path) && !(appPaths.has(path) ? appLocs : locs).has(path))
+  check('the builder is listed on its own host only', appLocs.has('/cv') && !locs.has('/cv'))
   check('the sitemap lists every page in both languages', notInSitemap.length === 0, notInSitemap.join(', '))
+  const noindexInSitemap = [...noindexPaths].filter((path) => locs.has(path))
+  check('the sitemap leaves out noindex pages', noindexInSitemap.length === 0, noindexInSitemap.join(', '))
+
+  // The read-only share page (1.7.12): an app view, ad-free, never indexed,
+  // not in the sitemap.
+  check('the share page is an ad-free app view at /view',
+    APP_VIEWS.has('shareView') && AD_FREE_VIEWS.has('shareView') && VIEW_HEAD.shareView?.path === '/view'
+      && PATH_TO_VIEW.get('/view')?.view === 'shareView' && PATH_TO_VIEW.get('/view')?.locale === null)
+  check('the share page is noindex', Boolean(VIEW_HEAD.shareView?.robots?.startsWith('noindex')))
+  check('the share page is not in the sitemap', !locs.has('/view') && !appLocs.has('/view'))
   const missingAlternates = heads.filter(([, head]) => !sitemap.includes(`hreflang="fi" href="https://portifycv.app${head.pathFi}"`)).map(([view]) => view)
   check('the sitemap gives every bilingual page its hreflang alternates', missingAlternates.length === 0, missingAlternates.join(', '))
 }

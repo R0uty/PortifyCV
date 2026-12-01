@@ -5,6 +5,8 @@
 export const ROUTES = {
   landing: '/',
   builder: '/cv',
+  // The read-only page a share link opens (1.7.12); English only, like /cv.
+  shareView: '/view',
   privacy: '/privacy',
   about: '/about',
   freeTemplates: '/free-cv-templates',
@@ -83,4 +85,29 @@ export function localizePath(path, locale) {
 // The language an address is in: 'fi' under /fi, otherwise 'en'.
 export function pathLocale(pathname) {
   return pathname === ROUTES_FI.landing || pathname.startsWith(`${ROUTES_FI.landing}/`) ? 'fi' : 'en'
+}
+
+// The two hosts (1.7.20). The builder and the share page live on their own
+// subdomain, so their storage (saved CVs, applications, session restore)
+// is a different origin from the content pages, which run AdSense: a
+// script on an ad page can't read it. Every other page lives on the apex.
+// Anywhere else (localhost, the e2e preview) is one origin, as before.
+export const CONTENT_HOST = 'portifycv.app'
+export const APP_HOST = 'app.portifycv.app'
+export const APP_ORIGIN = `https://${APP_HOST}`
+const APP_PATHS = new Set([ROUTES.builder, ROUTES.shareView])
+
+export function isAppPath(path) {
+  const cut = String(path).search(/[?#]/)
+  return APP_PATHS.has(cut === -1 ? path : path.slice(0, cut))
+}
+
+// `path` as an address to load from a page on `currentHost`: unchanged on
+// the right host or outside production, else the full address on the
+// other host.
+export function siteUrl(path, currentHost = typeof window === 'undefined' ? '' : window.location.hostname) {
+  if (typeof path !== 'string' || !path.startsWith('/')) return path
+  if (currentHost !== CONTENT_HOST && currentHost !== APP_HOST) return path
+  const host = isAppPath(path) ? APP_HOST : CONTENT_HOST
+  return host === currentHost ? path : `https://${host}${path}`
 }

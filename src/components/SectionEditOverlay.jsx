@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
 import SectionEditorPopup from './SectionEditorPopup'
-import { getSectionSchema } from '../utils/sectionSchema'
+import { getSectionLabel, getSectionSchema } from '../utils/sectionSchema'
+import { builder } from '../i18n/builder'
 
 // Every Showcase already tags its section wrappers with
 // data-export-section (and its header with data-export-header) for the
@@ -119,7 +120,7 @@ export default function SectionEditOverlay({
   dispatchFormData,
   templateConfig,
   locale,
-  // Filled with { openSectionFromNav(sectionKey) } for the builder's nav
+  // Filled with { openSectionFromNav(sectionKey) → boolean } for the builder's nav
   // rail, which lives outside this component.
   apiRef = null,
   // Passed through to the popup, which hides its column control in ATS
@@ -509,11 +510,13 @@ export default function SectionEditOverlay({
   }, [openSectionKey, hovered, focusEntry])
 
   useImperativeHandle(apiRef, () => ({
+    // Returns whether the section was there to open: the builder's ?open=
+    // start (1.7.16) retries until the lazy Showcase has drawn it.
     openSectionFromNav(sectionKey) {
       const element = findSectionElement(sectionKey)
 
       if (!element) {
-        return
+        return false
       }
 
       // Instant rather than smooth: the popup-into-view scroll below runs
@@ -522,6 +525,7 @@ export default function SectionEditOverlay({
       // sticky toolbar.
       element.scrollIntoView({ block: 'start', behavior: 'auto' })
       openSection(sectionKey)
+      return true
     },
   }), [findSectionElement, openSection])
 
@@ -552,8 +556,7 @@ export default function SectionEditOverlay({
       {sections.length ? (
         <div className="direct-edit-keyboard-triggers">
           {sections.map((sectionKey) => {
-            const schema = getSectionSchema(sectionKey)
-            const label = locale === 'fi' ? schema.labelFi : schema.labelEn
+            const label = getSectionLabel(sectionKey, locale)
 
             return (
               <button
@@ -570,7 +573,7 @@ export default function SectionEditOverlay({
                 onFocus={() => focusSection(sectionKey)}
                 onClick={() => openSection(sectionKey)}
               >
-                {locale === 'fi' ? `Muokkaa osiota ${label}` : `Edit ${label} section`}
+                {builder.t(locale, 'directEdit.editSectionNamed', { section: label })}
               </button>
             )
           })}
@@ -591,7 +594,7 @@ export default function SectionEditOverlay({
             style={{ top: `${pencil.top}px`, left: `${pencil.right}px` }}
             onPointerDown={(event) => event.stopPropagation()}
             onClick={() => openSection(pencil.sectionKey)}
-            aria-label={locale === 'fi' ? 'Muokkaa osiota' : 'Edit section'}
+            aria-label={builder.t(locale, 'directEdit.editSection')}
           >
             &#9998;
           </button>
@@ -612,9 +615,7 @@ export default function SectionEditOverlay({
             setOpenSectionKey(hoveredEntry.sectionKey)
           }}
           aria-label={
-            locale === 'fi'
-              ? `Muokkaa kohdetta ${hoveredEntry.index + 1}`
-              : `Edit entry ${hoveredEntry.index + 1}`
+            builder.t(locale, 'directEdit.editEntry', { number: hoveredEntry.index + 1 })
           }
         >
           &#9998;

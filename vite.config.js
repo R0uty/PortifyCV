@@ -1,8 +1,28 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { APP_VIEWS, PATH_TO_VIEW } from './src/utils/pageMeta.js'
+import { contentSecurityPolicy } from './src/utils/contentSecurityPolicy.js'
+
+// `vite preview` sends the Content-Security-Policy the edge worker sends
+// (1.7.19), so the e2e suite, which runs against the preview, runs under
+// it. Pages only: a path whose last part has a dot is a file. Not the dev
+// server, whose HMR client needs inline scripts.
+const previewSecurityPolicy = {
+  name: 'preview-security-policy',
+  configurePreviewServer(server) {
+    server.middlewares.use((request, response, next) => {
+      const { pathname } = new URL(request.url ?? '/', 'http://localhost')
+      if (!pathname.split('/').pop().includes('.')) {
+        const view = PATH_TO_VIEW.get(pathname)?.view
+        response.setHeader('Content-Security-Policy', contentSecurityPolicy(APP_VIEWS.has(view)))
+      }
+      next()
+    })
+  },
+}
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), previewSecurityPolicy],
   build: {
     target: 'es2020',
     rollupOptions: {

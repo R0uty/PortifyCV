@@ -2,6 +2,9 @@ import { useEffect, useId, useState } from 'react'
 import { Download, LoaderCircle, TriangleAlert } from 'lucide-react'
 
 import Modal from './Modal'
+import PdfParserView from './PdfParserView'
+import { FIT_OPTIONS, PAPER_OPTIONS } from './pdfPreviewOptions'
+import { dialogs } from '../i18n/dialogs/index.js'
 
 // The PDF before it downloads (1.6.74): the pages exactly as the file will
 // have them, with the paper and fit options that change them. `onRender`
@@ -9,44 +12,11 @@ import Modal from './Modal'
 // option changes; `onDownload` saves the pages on screen, so the file is
 // what the preview showed. Mounted only while open, so each opening starts
 // from a fresh render.
+//
+// `kind="letter"` (1.7.9) previews the cover letter: paper only, since a
+// letter is never shrunk (no Fit options), and no "What a parser reads" tab.
 
-const PAPER_OPTIONS = [
-  { value: 'a4', en: 'A4', fi: 'A4', hintEn: '210 × 297 mm', hintFi: '210 × 297 mm' },
-  { value: 'letter', en: 'US Letter', fi: 'US Letter', hintEn: '8.5 × 11 in', hintFi: '8,5 × 11 in' },
-]
-
-const FIT_OPTIONS = [
-  {
-    value: 'auto',
-    en: 'Auto',
-    fi: 'Automaattinen',
-    hintEn: 'Shrinks a little to avoid a nearly empty last page',
-    hintFi: 'Pienentää hieman, ettei viimeinen sivu jää lähes tyhjäksi',
-  },
-  {
-    value: 'one-page',
-    en: 'Fit to 1 page',
-    fi: 'Sovita 1 sivulle',
-    hintEn: 'Shrinks the CV onto one page if the text stays readable',
-    hintFi: 'Pienentää CV:n yhdelle sivulle, jos teksti pysyy luettavana',
-  },
-  {
-    value: 'two-pages',
-    en: 'Fit to 2 pages',
-    fi: 'Sovita 2 sivulle',
-    hintEn: 'Shrinks the CV onto two pages at most',
-    hintFi: 'Pienentää CV:n enintään kahdelle sivulle',
-  },
-  {
-    value: 'actual',
-    en: 'Actual size',
-    fi: 'Todellinen koko',
-    hintEn: 'No shrinking, however many pages it takes',
-    hintFi: 'Ei pienennystä, sivuja tulee tarpeen mukaan',
-  },
-]
-
-function OptionGroup({ legend, name, options, value, onChange, disabled, isFinnish }) {
+function OptionGroup({ legend, name, options, value, onChange, disabled, locale }) {
   return (
     <fieldset className="pdf-preview__group">
       <legend className="pdf-preview__legend">{legend}</legend>
@@ -64,8 +34,8 @@ function OptionGroup({ legend, name, options, value, onChange, disabled, isFinni
             onChange={() => onChange(option.value)}
           />
           <span className="pdf-preview__option-text">
-            <span className="pdf-preview__option-label">{isFinnish ? option.fi : option.en}</span>
-            <span className="pdf-preview__option-hint">{isFinnish ? option.hintFi : option.hintEn}</span>
+            <span className="pdf-preview__option-label">{dialogs.t(locale, option.label)}</span>
+            <span className="pdf-preview__option-hint">{dialogs.t(locale, option.hint)}</span>
           </span>
         </label>
       ))}
@@ -73,7 +43,8 @@ function OptionGroup({ legend, name, options, value, onChange, disabled, isFinni
   )
 }
 
-function PreviewPage({ page, geometry, index, total, isFinnish }) {
+function PreviewPage({ page, geometry, index, total, locale }) {
+  const pageLabel = dialogs.t(locale, 'common.pageOf', { page: index + 1, total })
   const { paper, marginMm, renderedWidth } = geometry
   const percentX = (mm) => `${(mm / paper.widthMm) * 100}%`
   const percentY = (mm) => `${(mm / paper.heightMm) * 100}%`
@@ -87,7 +58,7 @@ function PreviewPage({ page, geometry, index, total, isFinnish }) {
       >
         <img
           src={page.imageDataUrl}
-          alt={isFinnish ? `Sivu ${index + 1} / ${total}` : `Page ${index + 1} of ${total}`}
+          alt={pageLabel}
           style={{
             left: percentX(marginMm.left),
             top: percentY(marginMm.top),
@@ -110,13 +81,14 @@ function PreviewPage({ page, geometry, index, total, isFinnish }) {
         ))}
       </div>
       <figcaption className="pdf-preview__page-number">
-        {isFinnish ? `Sivu ${index + 1} / ${total}` : `Page ${index + 1} of ${total}`}
+        {pageLabel}
       </figcaption>
     </figure>
   )
 }
 
 function PdfPreviewModal({
+  kind = 'cv',
   onClose,
   locale = 'en',
   atsFriendlyMode = false,
@@ -126,14 +98,23 @@ function PdfPreviewModal({
   onFitChange,
   onRender,
   onDownload,
+  // Reads the rendered PDF back as a parser would (1.7.4); optional.
+  onReadAsParser = null,
 }) {
-  const isFinnish = locale === 'fi'
+  const t = (key, vars) => dialogs.t(locale, key, vars)
+  const readFailedText = t('pdfPreview.readFailed')
+  const isLetter = kind === 'letter'
   const nameId = useId()
   // The last finished render, and the options it was made with. While the
   // options differ from those, a new render is on its way.
   const [result, setResult] = useState({ key: '', rendered: null, error: '' })
   const [isDownloading, setIsDownloading] = useState(false)
   const optionsKey = `${paper}|${fit}`
+  // 'pages' or 'parser' ("What a parser reads").
+  const [view, setView] = useState('pages')
+  // The last finished parser reading, keyed like `result`.
+  const [parserResult, setParserResult] = useState({ key: '', result: null, error: '' })
+  const tabsId = useId()
 
   useEffect(() => {
     let isCurrent = true
@@ -151,7 +132,7 @@ function PdfPreviewModal({
             rendered: null,
             error: error instanceof Error && error.message
               ? error.message
-              : isFinnish ? 'Esikatselua ei voitu luoda.' : 'Could not build the preview.',
+              : t('pdfPreview.buildFailed'),
           })
         }
       })
@@ -165,10 +146,51 @@ function PdfPreviewModal({
 
   const { rendered, error } = result
   const isRendering = result.key !== optionsKey
+  const showParserTab = Boolean(onReadAsParser) && !isLetter
+  const canReadAsParser = showParserTab && !isRendering && Boolean(rendered) && !rendered.fallback
+  const needsParserReading = view === 'parser' && canReadAsParser && parserResult.key !== optionsKey
+
+  // Reads this render's PDF once the tab is open; again after a new render.
+  useEffect(() => {
+    if (!needsParserReading) return undefined
+
+    let isCurrent = true
+    const key = optionsKey
+
+    onReadAsParser(rendered)
+      .then((reading) => {
+        if (isCurrent) setParserResult({ key, result: reading, error: '' })
+      })
+      .catch((readError) => {
+        if (isCurrent) {
+          setParserResult({
+            key,
+            result: null,
+            error: readError instanceof Error && readError.message
+              ? readError.message
+              : readFailedText,
+          })
+        }
+      })
+
+    return () => {
+      isCurrent = false
+    }
+  }, [needsParserReading, onReadAsParser, optionsKey, readFailedText, rendered])
+
+  const parserState = rendered?.fallback && !isRendering
+    ? { status: 'unavailable' }
+    : isRendering || parserResult.key !== optionsKey
+      ? { status: 'reading' }
+      : parserResult.error
+        ? { status: 'error', error: parserResult.error }
+        : { status: 'ready', result: parserResult.result }
   const status = isRendering ? 'rendering' : error ? 'error' : 'ready'
   const canDownload = status === 'ready' && Boolean(rendered) && !isDownloading
   const pageCount = rendered && !rendered.fallback ? rendered.pageCount : 0
-  const paperLabel = PAPER_OPTIONS.find((option) => option.value === paper)?.en ?? 'A4'
+  const paperOption = PAPER_OPTIONS.find((option) => option.value === paper)
+  // The paper's English name, as before (A4 and US Letter read the same in both).
+  const paperLabel = paperOption ? dialogs.t('en', paperOption.label) : 'A4'
   const printScale = rendered && !rendered.fallback ? Math.round(rendered.printScale * 100) : null
 
   const handleDownload = async () => {
@@ -186,62 +208,60 @@ function PdfPreviewModal({
   }
 
   return (
-    <Modal closeLabel={isFinnish ? 'Sulje' : 'Close'}
+    <Modal closeLabel={t('common.close')}
       isOpen
       onClose={onClose}
       size="xl"
-      title={isFinnish ? 'PDF-esikatselu' : 'PDF preview'}
-      description={atsFriendlyMode
-        ? isFinnish
-          ? 'ATS-asettelu, juuri sellaisena kuin se tallentuu. Valitse paperikoko ja sovitus ennen latausta.'
-          : 'Your ATS layout, exactly as it will be saved. Pick the paper and fit, then download.'
-        : isFinnish
-          ? 'Oma ulkoasusi, juuri sellaisena kuin se tallentuu. Valitse paperikoko ja sovitus ennen latausta.'
-          : 'Your design, exactly as it will be saved. Pick the paper and fit, then download.'}
+      title={isLetter ? t('pdfPreview.letterTitle') : t('pdfPreview.title')}
+      description={isLetter
+        ? t('pdfPreview.letterDescription')
+        : atsFriendlyMode
+          ? t('pdfPreview.atsDescription')
+          : t('pdfPreview.description')}
     >
       <div className="pdf-preview">
         <div className="pdf-preview__controls">
           <OptionGroup
-            legend={isFinnish ? 'Paperikoko' : 'Paper size'}
+            legend={t('common.paperSize')}
             name={`${nameId}-paper`}
             options={PAPER_OPTIONS}
             value={paper}
             onChange={onPaperChange}
             disabled={isDownloading}
-            isFinnish={isFinnish}
+            locale={locale}
           />
-          <OptionGroup
-            legend={isFinnish ? 'Sovitus' : 'Fit'}
-            name={`${nameId}-fit`}
-            options={FIT_OPTIONS}
-            value={fit}
-            onChange={onFitChange}
-            disabled={isDownloading}
-            isFinnish={isFinnish}
-          />
+          {isLetter ? null : (
+            <OptionGroup
+              legend={t('common.fit')}
+              name={`${nameId}-fit`}
+              options={FIT_OPTIONS}
+              value={fit}
+              onChange={onFitChange}
+              disabled={isDownloading}
+              locale={locale}
+            />
+          )}
 
           <div className="pdf-preview__summary" role="status" aria-live="polite">
             {isRendering
-              ? isFinnish ? 'Luodaan esikatselua…' : 'Building preview…'
+              ? t('pdfPreview.building')
               : pageCount > 0
-                ? isFinnish
-                  ? `${pageCount} ${pageCount === 1 ? 'sivu' : 'sivua'} · ${paperLabel} · tekstin koko ${printScale} %`
-                  : `${pageCount} ${pageCount === 1 ? 'page' : 'pages'} · ${paperLabel} · text at ${printScale}%`
+                ? isLetter
+                  ? t('common.pageSummary', { count: pageCount, paper: paperLabel })
+                  : t('pdfPreview.summaryScaled', { count: pageCount, paper: paperLabel, scale: printScale })
                 : ''}
           </div>
 
-          {!isRendering && rendered?.missedFitTarget ? (
+          {!isLetter && !isRendering && rendered?.missedFitTarget ? (
             <p className="pdf-preview__notice">
               <TriangleAlert size={14} strokeWidth={2} aria-hidden="true" />
-              {isFinnish
-                ? `CV ei mahdu ${fit === 'one-page' ? 'yhdelle sivulle' : 'kahdelle sivulle'} ilman, että teksti pienenee liikaa. Esikatselu näyttää automaattisen sovituksen. Lyhennä sisältöä tai valitse tiiviimpi pohja.`
-                : `Your CV doesn't fit on ${fit === 'one-page' ? 'one page' : 'two pages'} without the text getting too small, so this shows the Auto fit. Shorten some content or try a more compact template.`}
+              {fit === 'one-page' ? t('pdfPreview.missedOnePage') : t('pdfPreview.missedTwoPages')}
             </p>
           ) : null}
 
           <div className="pdf-preview__actions">
             <button type="button" className="pdf-preview__button" onClick={onClose}>
-              {isFinnish ? 'Peruuta' : 'Cancel'}
+              {t('common.cancel')}
             </button>
             <button
               type="button"
@@ -252,23 +272,66 @@ function PdfPreviewModal({
               {isDownloading
                 ? <LoaderCircle size={15} strokeWidth={2} className="pdf-preview__spinner" aria-hidden="true" />
                 : <Download size={15} strokeWidth={2} aria-hidden="true" />}
-              {isDownloading
-                ? isFinnish ? 'Ladataan…' : 'Downloading…'
-                : isFinnish ? 'Lataa PDF' : 'Download PDF'}
+              {isDownloading ? t('pdfPreview.downloading') : t('common.downloadPdf')}
             </button>
           </div>
         </div>
 
-        <div className="pdf-preview__pages" aria-busy={isRendering}>
+        <div className="pdf-preview__main">
+        {showParserTab ? (
+          <div className="pdf-preview__tabs" role="tablist" aria-label={t('common.view')}>
+            {[
+              ['pages', t('pdfPreview.pagesTab')],
+              ['parser', t('pdfPreview.parserTab')],
+            ].map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                role="tab"
+                id={`${tabsId}-${value}-tab`}
+                aria-controls={`${tabsId}-${value}`}
+                aria-selected={view === value}
+                tabIndex={view === value ? 0 : -1}
+                className={`pdf-preview__tab${view === value ? ' pdf-preview__tab--active' : ''}`}
+                onClick={() => setView(value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                    event.preventDefault()
+                    const next = value === 'pages' ? 'parser' : 'pages'
+                    setView(next)
+                    document.getElementById(`${tabsId}-${next}-tab`)?.focus()
+                  }
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        ) : null}
+
+        {view === 'parser' && showParserTab ? (
+          <div
+            className="pdf-preview__pages pdf-preview__pages--parser"
+            role="tabpanel"
+            id={`${tabsId}-parser`}
+            aria-labelledby={`${tabsId}-parser-tab`}
+            aria-busy={parserState.status === 'reading'}
+          >
+            <PdfParserView state={parserState} locale={locale} atsFriendlyMode={atsFriendlyMode} />
+          </div>
+        ) : (
+        <div
+          className="pdf-preview__pages"
+          aria-busy={isRendering}
+          {...(showParserTab ? { role: 'tabpanel', id: `${tabsId}-pages`, 'aria-labelledby': `${tabsId}-pages-tab` } : {})}
+        >
           {status === 'error' ? (
             <p className="pdf-preview__message pdf-preview__message--error" role="alert">{error}</p>
           ) : null}
 
           {rendered?.fallback && !isRendering ? (
             <p className="pdf-preview__message">
-              {isFinnish
-                ? 'Tämä selain ei pystynyt kuvaamaan ulkoasua, joten esikatselua ei ole. Lataus luo pelkistetyn tekstimuotoisen A4-PDF:n.'
-                : 'This browser couldn\'t capture the design, so there\'s no preview. Downloading makes a plain, text-only A4 PDF instead.'}
+              {t('pdfPreview.fallback')}
             </p>
           ) : null}
 
@@ -282,7 +345,7 @@ function PdfPreviewModal({
                   geometry={rendered.geometry}
                   index={index}
                   total={rendered.pages.length}
-                  isFinnish={isFinnish}
+                  locale={locale}
                 />
               ))}
             </div>
@@ -293,6 +356,8 @@ function PdfPreviewModal({
               <LoaderCircle size={22} strokeWidth={2} className="pdf-preview__spinner" />
             </div>
           ) : null}
+        </div>
+        )}
         </div>
       </div>
     </Modal>

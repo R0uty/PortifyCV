@@ -6,6 +6,7 @@ import {
   safeSessionStorageSet,
 } from '../utils/cvForm'
 import { registerUnsavedChangesCheck } from '../utils/leaveGuard'
+import { builder } from '../i18n/builder'
 
 // What keeps a CV from being lost by accident, moved out of
 // ResumeBuilderPage.jsx (1.6.86): session restore's copy in this tab, and
@@ -82,9 +83,7 @@ export default function useCvSafekeeping({
       if (!result.ok && !warningShownRef.current) {
         warningShownRef.current = true
         showToastRef.current(
-          locale === 'fi'
-            ? 'Istunnon palautusta ei voitu tallentaa (tila on täynnä tai estetty). CV on silti tallella tässä välilehdessä.'
-            : 'Could not save a session-restore copy (storage full or blocked). Your CV is still fine in this tab.',
+          builder.t(locale, 'storage.sessionCopyFailed'),
           'error',
         )
       }
@@ -111,5 +110,13 @@ export default function useCvSafekeeping({
     { keptInTab: () => sessionRestoreEnabled },
   ), [sessionRestoreEnabled])
 
-  return { formDataRef, markCvSaved, markCvPristine }
+  // Asked before a saved CV or a new one replaces the CV on screen
+  // (1.7.1). Unlike the leave guard this ignores session restore: the tab's
+  // copy is about to be replaced too.
+  const hasUnsavedCvChanges = useCallback(
+    () => JSON.stringify(formDataRef.current) !== savedCvRef.current && JSON.stringify(formDataRef.current) !== pristineCvRef.current,
+    [],
+  )
+
+  return { formDataRef, markCvSaved, markCvPristine, hasUnsavedCvChanges }
 }

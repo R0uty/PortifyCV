@@ -178,7 +178,7 @@ for (const templateId of templateIds) {
   check(`${templateId}: variant #1 id is '${DEFAULT_STYLE_VARIANT_ID}'`, variants[0]?.id === DEFAULT_STYLE_VARIANT_ID)
   check(`${templateId}: ids are unique and well-formed`,
     new Set(variants.map((v) => v.id)).size === variants.length && variants.every((v) => ID.test(v.id)))
-  for (const lang of ['en', 'fi']) {
+  for (const lang of ['en', 'fi', 'sv']) {
     check(`${templateId}: ${lang} labels are non-empty and unique`,
       variants.every((v) => typeof v.label?.[lang] === 'string' && v.label[lang].trim())
         && new Set(variants.map((v) => v.label[lang])).size === variants.length)
@@ -352,6 +352,49 @@ console.log('\nLooks outside the builder (Phase 4)\n')
   check('styleVariantSearch: variant #1 writes nothing', styleVariantSearch(DEFAULT_STYLE_VARIANT_ID) === '')
   check('styleVariantSearch: no id writes nothing', styleVariantSearch(undefined) === '')
   check('styleVariantSearch: a look writes ?style=', styleVariantSearch(developerIds[1]) === `?style=${developerIds[1]}`)
+}
+
+// The accent swatches and the headings-colour presets the builder shows
+// (Settings, the headings-colour menu) carry a label in every builder
+// language (1.7.14: Swedish).
+{
+  const { CV_HEADING_COLOR_PRESETS } = await importSrc('utils/cvHeadingColors.js')
+  const missing = []
+  for (const [setId, swatches] of Object.entries(ACCENT_SWATCH_SETS)) {
+    swatches.forEach((swatch) => {
+      if (typeof swatch.label?.sv !== 'string' || !swatch.label.sv.trim()) missing.push(`accent ${setId}/${swatch.color}`)
+    })
+  }
+  CV_HEADING_COLOR_PRESETS.forEach((preset) => {
+    if (typeof preset.label?.sv !== 'string' || !preset.label.sv.trim()) missing.push(`heading colour ${preset.color}`)
+  })
+  check('every accent swatch and headings-colour preset has a Swedish label', missing.length === 0, missing.join(', '))
+}
+
+// The cover letter's name colour (coverLetterLook.js) reads each
+// template's name colour variable from the current look's palette, so every
+// template needs exactly one entry across the two tables, naming a variable
+// every one of its looks defines.
+{
+  const { NAME_OWN_COLOR_VARIABLES, NAME_DEFAULT_COLOR_VARIABLES } = await importSrc('utils/cvHeadingColors.js')
+  const problems = []
+  cvTemplates.forEach(({ id }) => {
+    const own = NAME_OWN_COLOR_VARIABLES[id]
+    const fallback = NAME_DEFAULT_COLOR_VARIABLES[id]
+    if (Boolean(own) === Boolean(fallback)) {
+      problems.push(`${id}: in ${own ? 'both tables' : 'neither table'}`)
+      return
+    }
+    getTemplateVariants(id).forEach((variant) => {
+      if (!variant.palette[own || fallback]) problems.push(`${id}/${variant.id}: no ${own || fallback}`)
+    })
+  })
+  const known = new Set(cvTemplates.map(({ id }) => id))
+  Object.keys({ ...NAME_OWN_COLOR_VARIABLES, ...NAME_DEFAULT_COLOR_VARIABLES })
+    .filter((id) => !known.has(id))
+    .forEach((id) => problems.push(`${id}: not a template`))
+  check('every template names its name colour variable once, and each look defines it',
+    problems.length === 0, problems.join(', '))
 }
 
 console.log(failures === 0 ? '\nAll template-variant checks passed.' : `\n${failures} check(s) failed.`)

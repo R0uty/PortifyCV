@@ -5,7 +5,7 @@
 // places a page's HTML actually gets read, so importing one object into
 // both keeps them from drifting apart.
 import { ROUTES, ROUTES_FI, templatePath } from './routes.js'
-import { cvTemplates, getCvTemplate, getTemplateSlug } from './cvTemplates.js'
+import { cvTemplates, getCvTemplate, getTemplateSlug, templateHasPhotoSlot } from './cvTemplates.js'
 import { TEMPLATE_META_DESCRIPTIONS } from './templateMetaDescriptions.js'
 import { TEMPLATE_META_DESCRIPTIONS_FI } from './templateMetaDescriptionsFi.js'
 
@@ -17,15 +17,23 @@ export const DEFAULT_OG_IMAGE = '/PortifyCV.jpg'
 // Views served without the AdSense script (the worker removes it; 404s
 // too, separately). The builder is an app screen, where ads aren't allowed
 // (1.6.48); About and the privacy policy carry no content of their own for
-// ads to sit beside (1.6.67). App.jsx crosses this edge with a full page
-// load, so a script loaded on one side never carries over to the other.
-export const AD_FREE_VIEWS = new Set(['builder', 'about', 'privacy'])
+// ads to sit beside (1.6.67). The read-only share page (1.7.12) is
+// someone's CV, not site content. App.jsx crosses this edge with a full
+// page load, so a script loaded on one side never carries over to the other.
+export const AD_FREE_VIEWS = new Set(['builder', 'shareView', 'about', 'privacy'])
+
+// App screens rather than content pages (1.7.12): no Finnish address (the
+// language comes from the visitor, or the shared CV), no pre-render and no
+// no-JavaScript copy of their own. /view is also noindex and stays out of
+// the sitemap.
+export const APP_VIEWS = new Set(['builder', 'shareView'])
 
 // Read off the template registry instead of a hardcoded number in the
 // freeTemplates description below — this previously drifted out of sync
 // with cvTemplates.js after a template was added without this file being
 // updated to match (same issue LandingPage.jsx had).
 const TEMPLATE_COUNT = cvTemplates.length
+const PHOTO_TEMPLATE_COUNT = cvTemplates.filter((template) => templateHasPhotoSlot(template.id)).length
 
 const STATIC_VIEW_HEAD = {
   landing: {
@@ -34,9 +42,9 @@ const STATIC_VIEW_HEAD = {
     pathFi: ROUTES_FI.landing,
     titleFi: 'Ilmainen CV-työkalu ilman kirjautumista - PortifyCV',
     descriptionFi:
-      'Tee CV ilmaiseksi muutamassa minuutissa. Ei kirjautumista, mitään ei tallenneta. 18 pohjaa, ATS-näkymä sekä vienti PDF-, Word-, HTML- ja JSON-muotoon.',
+      'Tee CV ilmaiseksi muutamassa minuutissa. Ei kirjautumista, mitään ei tallenneta, ellet itse tallenna. 18 pohjaa, ATS-näkymä sekä vienti PDF-, Word-, HTML- ja JSON-muotoon.',
     description:
-      'Build a free CV in minutes. No login, no data saved. Live preview, ATS-friendly mode, and PDF/Word/HTML/JSON export.',
+      'Build a free CV in minutes. No login, nothing saved unless you choose to. Live preview, ATS-friendly mode, and PDF/Word/HTML/JSON export.',
   },
   builder: {
     title: 'PortifyCV - Build Your CV Online',
@@ -46,6 +54,17 @@ const STATIC_VIEW_HEAD = {
       'Muokkaa CV:tä suoraan sivulla, valitse pohja ja vie se PDF- tai Word-tiedostoksi. Ilmainen, ei kirjautumista.',
     description:
       'Build and edit your CV online for free. Live preview, ATS-friendly mode, and PDF/Word/HTML/JSON export — no login required.',
+  },
+  // The read-only page a share link opens (1.7.12). The CV travels in the
+  // #data= fragment, so the page itself is the same for every link: never
+  // indexed.
+  shareView: {
+    title: 'Shared CV - PortifyCV',
+    titleFi: 'Jaettu CV - PortifyCV',
+    description: 'A CV shared with PortifyCV.',
+    descriptionFi: 'PortifyCV:llä jaettu CV.',
+    path: ROUTES.shareView,
+    robots: 'noindex, nofollow',
   },
   privacy: {
     title: 'Privacy Policy - PortifyCV',
@@ -71,9 +90,9 @@ const STATIC_VIEW_HEAD = {
     title: 'Free CV Templates - PortifyCV',
     path: ROUTES.freeTemplates,
     pathFi: ROUTES_FI.freeTemplates,
-    titleFi: 'Ilmaiset CV-pohjat - PortifyCV',
+    titleFi: 'Ilmaiset CV-pohjat, myös kuvalla – lataa PDF:nä - PortifyCV',
     descriptionFi:
-      `${TEMPLATE_COUNT} ilmaista CV-pohjaa ilman vesileimaa ja ilman tiliä. Esikatsele omalla sisällölläsi ja vaihda pohjaa milloin vain.`,
+      `${TEMPLATE_COUNT} ilmaista CV-pohjaa, ${PHOTO_TEMPLATE_COUNT} niistä kuvalla. Muokkaa selaimessa ja lataa CV ilmaiseksi PDF- tai Word-tiedostona, ilman vesileimaa ja tiliä.`,
     description:
       `${TEMPLATE_COUNT} free CV templates, no watermark and no account required. Preview each one with your own content and swap between them any time.`,
   },
@@ -279,11 +298,11 @@ export function localizedHead(head, locale) {
   }
 }
 
-// Every real path in either language → its view and language. The
-// builder's /cv has no language of its own (`locale: null`): it opens in
-// the one the visitor last used.
+// Every real path in either language → its view and language. The app
+// views (the builder's /cv, the share page's /view) have no language of
+// their own (`locale: null`): they open in the one the visitor last used.
 export const PATH_TO_VIEW = new Map(Object.entries(VIEW_HEAD).flatMap(([view, head]) => [
-  [head.path, { view, locale: view === 'builder' ? null : 'en' }],
+  [head.path, { view, locale: APP_VIEWS.has(view) ? null : 'en' }],
   ...(head.pathFi ? [[head.pathFi, { view, locale: 'fi' }]] : []),
 ]))
 

@@ -37,7 +37,7 @@ globalThis.window = {
 const utilsDir = resolvePath(dirname(fileURLToPath(import.meta.url)), '../src/utils')
 const importUtil = (name) => import(pathToFileURL(resolvePath(utilsDir, name)).href)
 
-const { demoCvData, createInitialCvData, parseImportedCvData } = await importUtil('cvForm.js')
+const { demoCvData, createInitialCvData, parseImportedCvData, createEmptyCoverLetter } = await importUtil('cvForm.js')
 const share = await importUtil('shareLinks.js')
 
 let failures = 0
@@ -183,6 +183,43 @@ for (const [label, value] of [
   }
   check(`import rejects styleVariantByTemplate as ${label}`, threw)
 }
+// The cover letter (1.7.9) is the sender's own text and never travels.
+{
+  const withLetter = { ...demo, coverLetter: { company: 'Acme', role: 'Designer', hiringManager: 'Jane', body: 'Dear Jane,' } }
+  check('a cover letter does not change the encoded link',
+    share.encodeCvStateForUrl(withLetter) === share.encodeCvStateForUrl({ ...demo, coverLetter: createEmptyCoverLetter() }))
+  check('the decoded CV has an empty cover letter',
+    JSON.stringify(share.decodeCvStateFromUrl(share.encodeCvStateForUrl(withLetter)).coverLetter)
+      === JSON.stringify(createEmptyCoverLetter()))
+}
+
+// cvLanguage (1.7.5) travels as 'cl', and only when the CV chose one.
+const finnishCv = parseImportedCvData({ ...structuredClone(demoCvData), cvLanguage: 'fi' })
+const finnishEncoded = share.encodeCvStateForUrl(finnishCv)
+check('cvLanguage survives the round trip', share.decodeCvStateFromUrl(finnishEncoded).cvLanguage === 'fi')
+check('cvLanguage travels as cl', rawPayload(finnishEncoded).d.cl === 'fi')
+check('a CV that follows the app language encodes no cl key', !('cl' in rawPayload(demoEncoded).d))
+check('a link without cl follows the app language', share.decodeCvStateFromUrl(demoEncoded).cvLanguage === '')
+check('an unknown cvLanguage imports as following the app',
+  parseImportedCvData({ ...structuredClone(demoCvData), cvLanguage: 'de' }).cvLanguage === '')
+const swedishCv = parseImportedCvData({ ...structuredClone(demoCvData), cvLanguage: 'sv' })
+const swedishEncoded = share.encodeCvStateForUrl(swedishCv)
+check('Swedish cvLanguage survives the round trip', share.decodeCvStateFromUrl(swedishEncoded).cvLanguage === 'sv')
+check('Swedish cvLanguage travels as cl', rawPayload(swedishEncoded).d.cl === 'sv')
+check('a Swedish cvLanguage imports as Swedish', swedishCv.cvLanguage === 'sv')
+{
+  let threw = false
+  try {
+    parseImportedCvData({ ...structuredClone(demoCvData), cvLanguage: 3 })
+  } catch {
+    threw = true
+  }
+  check('import rejects a non-text cvLanguage', threw)
+}
+const { cvLanguage: _omitLanguage, ...preLanguageCv } = structuredClone(demoCvData)
+check('a file from before 1.7.5 imports following the app language',
+  parseImportedCvData(preLanguageCv).cvLanguage === '')
+
 const { styleVariantByTemplate: _omitVariants, ...legacyCv } = structuredClone(demoCvData)
 check('a file from before Phase 3 imports with no stored variants',
   JSON.stringify(parseImportedCvData(legacyCv).styleVariantByTemplate) === '{}')
@@ -236,6 +273,66 @@ junkPayload.d = { ...junkPayload.d, tp: 42 }
 const junkLink = `https://portifycv.app/cv#data=${Buffer.from(JSON.stringify(junkPayload), 'utf8').toString('base64url')}`
 check('a non-string tp reads back templateId null', share.readCvStateFromLocation(junkLink).templateId === null)
 check('a URL without share data reads back null', share.readCvStateFromLocation('https://portifycv.app/cv') === null)
+
+// The sender's look and PDF settings, and the read-only /view page (1.7.12).
+function rawLink(extraKeys) {
+  const payload = rawPayload(share.encodeCvStateForUrl(demo, 'developer'))
+  payload.d = { ...payload.d, ...extraKeys }
+  return share.readCvStateFromLocation(
+    `https://portifycv.app/view#data=${Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url')}`,
+  )
+}
+const look = { accent: '#0f766e', fontId: 'arial', headingColor: '#1f2937', nameAlignment: 'left', atsFriendlyMode: true }
+const pdf = { paper: 'letter', fit: 'one-page' }
+const lookUrl = share.buildShareUrl(demo, { templateId: 'developer', look, pdf, currentHref: 'https://portifycv.app/cv' })
+check('share links open /view', new URL(lookUrl).pathname === '/view')
+const back = share.readCvStateFromLocation(lookUrl)
+check('look round-trips', JSON.stringify(back.look) === JSON.stringify(look))
+check('pdf settings round-trip', back.pdf.paper === 'letter' && back.pdf.fit === 'one-page')
+check('a fresh link is not an edit link', back.isEdit === false)
+const edit = share.shareEditUrl(lookUrl)
+check('edit url is /cv with edit=1', new URL(edit).pathname === '/cv' && share.readCvStateFromLocation(edit).isEdit === true)
+check('edit url keeps the same CV', diff(back.formData, share.readCvStateFromLocation(edit).formData).length === 0)
+const plain = share.encodeCvStateForUrl(demo, 'developer', { look: { nameAlignment: 'center', atsFriendlyMode: false, headingColor: '' }, pdf: { paper: 'a4', fit: 'auto' } })
+check('defaults add no keys', plain === share.encodeCvStateForUrl(demo, 'developer'))
+const old = share.readCvStateFromLocation(`https://portifycv.app/cv#data=${share.encodeCvStateForUrl(demo, 'developer')}`)
+check('old link: empty look, default pdf', Object.keys(old.look).length === 0 && old.pdf.paper === 'a4' && old.pdf.fit === 'auto')
+const junk = rawLink({ ac: 'red;}body{x', fo: 'comic', hc: 'blue', na: 'right', at: 'yes', pp: 'a3', pf: 'huge' })
+check('junk look values are dropped', Object.keys(junk.look).length === 0 && junk.pdf.paper === 'a4' && junk.pdf.fit === 'auto')
+check('junk look values keep the CV', junk.formData.fullName === demo.fullName)
+const { resolveSharedCvLook } = await importUtil('sharedCvLook.js')
+const { getTemplateVariant, resolveStyleVariantId } = await importUtil('templateVariants.js')
+const getVariantHeadingColorFor = (templateId, variantId) => getTemplateVariant(templateId, variantId)?.headingColor ?? ''
+const rawHc = (encoded) => rawPayload(encoded).d.hc
+const navy = getVariantHeadingColorFor('classicProfessional', 'navy')
+check('Classic Professional Navy has a headings colour', /^#[0-9a-f]{6}$/i.test(navy))
+const navyCv = { ...demo, styleVariantByTemplate: { classicProfessional: 'navy' } }
+const resetUrl = share.buildShareUrl(navyCv, {
+  templateId: 'classicProfessional',
+  look: { headingColor: '', variantHeadingColor: navy },
+  currentHref: 'https://portifycv.app/cv',
+})
+check('Default on a look with a colour is sent as hc "-"', rawHc(new URL(resetUrl).hash.slice('#data='.length)) === '-')
+const resetBack = share.readCvStateFromLocation(resetUrl)
+check('hc "-" decodes to an empty headings colour', resetBack.look.headingColor === '')
+check('hc "-" wins over the look\'s colour on /view', resolveSharedCvLook(resetBack.formData, 'classicProfessional', resetBack.look).cvHeadingColor === '')
+check('the look\'s own colour is not sent', rawHc(share.encodeCvStateForUrl(navyCv, 'classicProfessional', { look: { headingColor: navy, variantHeadingColor: navy } })) === undefined)
+check('the look\'s own colour differs only in case: not sent', rawHc(share.encodeCvStateForUrl(navyCv, 'classicProfessional', { look: { headingColor: navy.toUpperCase(), variantHeadingColor: navy } })) === undefined)
+check('another colour on a look with one is sent', rawHc(share.encodeCvStateForUrl(navyCv, 'classicProfessional', { look: { headingColor: '#123456', variantHeadingColor: navy } })) === '#123456')
+check('Default on a look without a colour sends nothing', rawHc(share.encodeCvStateForUrl(demo, 'developer', { look: { headingColor: '', variantHeadingColor: '' } })) === undefined)
+for (const bad of ['--', '-x', '', 'blue', '#12345g', ' #123456', '#123456;}']) {
+  check(`junk hc ${JSON.stringify(bad)} is dropped`, !('headingColor' in rawLink({ hc: bad }).look))
+}
+check('hc "-" with no colour of its own resolves to empty', resolveSharedCvLook(demo, 'developer', { headingColor: '' }).cvHeadingColor === '')
+const { defaultTemplateId } = await importUtil('cvTemplates.js')
+const expectedVariantFont = getTemplateVariant('developer', resolveStyleVariantId(demo, 'developer')).fontId
+const resolvedOld = resolveSharedCvLook(demo, 'retired-id', {})
+check('unknown template -> default template', resolvedOld.template === defaultTemplateId)
+check('retired classic id -> classicProfessional', resolveSharedCvLook(demo, 'classic', {}).template === 'classicProfessional')
+check('resolver uses link values first', resolveSharedCvLook(demo, 'developer', look).cvFontId === 'arial')
+check('resolver falls back to the stored look', resolveSharedCvLook(demo, 'developer', {}).cvFontId === expectedVariantFont)
+const resolvedDefaults = resolveSharedCvLook(demo, 'developer', {})
+check('resolver defaults: center, no ATS', resolvedDefaults.classicNameAlignment === 'center' && resolvedDefaults.atsFriendlyMode === false)
 
 console.log(`\n${failures === 0 ? 'All share-link checks passed.' : `${failures} check(s) failed.`}`)
 process.exit(failures === 0 ? 0 : 1)

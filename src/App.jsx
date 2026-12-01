@@ -9,13 +9,15 @@ import Modal from './components/Modal'
 import { UI_LOCALE_STORAGE_KEY } from './utils/designSystem'
 import { safeStorageGet, safeStorageSet } from './utils/cvForm'
 import { SHARE_QUERY_PARAM } from './utils/shareLinks'
-import { ROUTES, localizePath, pathLocale, templatePath } from './utils/routes'
+import { APP_ORIGIN, ROUTES, localizePath, pathLocale, siteUrl, templatePath } from './utils/routes'
 import { getCvTemplates } from './utils/cvTemplates'
-import { VIEW_HEAD, SITE_ORIGIN, DEFAULT_OG_IMAGE, buildViewSchema, localizedHead, PATH_TO_VIEW, TEMPLATE_VIEW_PREFIX, AD_FREE_VIEWS } from './utils/pageMeta'
+import { VIEW_HEAD, SITE_ORIGIN, DEFAULT_OG_IMAGE, buildViewSchema, localizedHead, PATH_TO_VIEW, TEMPLATE_VIEW_PREFIX, AD_FREE_VIEWS, APP_VIEWS } from './utils/pageMeta'
 import { LocaleContext } from './components/localeContext'
 import { APP_VERSION } from './utils/appVersion'
 import { allowUnload, hasUnsavedChanges, leaveBack, leavePage } from './utils/leaveGuard'
 import LeaveConfirmDialog from './components/LeaveConfirmDialog'
+import { common } from './i18n/common'
+import { normalizeLocale } from './i18n/index.js'
 
 const CONTACT_MAILTO = 'mailto:portifycv@gmail.com'
 
@@ -33,19 +35,19 @@ const ItCvExamplesPage = lazy(() => import('./pages/ItCvExamplesPage'))
 const CybersecurityCvExamplesPage = lazy(() => import('./pages/CybersecurityCvExamplesPage'))
 const FinnishCvExamplesPage = lazy(() => import('./pages/FinnishCvExamplesPage'))
 const TemplateDetailPage = lazy(() => import('./pages/TemplateDetailPage'))
+const SharedCvPage = lazy(() => import('./pages/SharedCvPage'))
 
 function NotFoundView({ locale, onNavigateToView }) {
   const isFinnish = locale === 'fi'
+  const t = (key) => common.t(locale, key)
 
   return (
     <div className="landing-section" style={{ textAlign: 'center' }}>
       <h1 className="landing-section__title">
-        {isFinnish ? 'Sivua ei löytynyt' : 'Page not found'}
+        {t('notFound.title')}
       </h1>
       <p className="landing-section__subtitle">
-        {isFinnish
-          ? 'Etsimääsi sivua ei ole olemassa tai se on siirretty.'
-          : "The page you're looking for doesn't exist or has moved."}
+        {t('notFound.body')}
       </p>
       <a
         href={isFinnish ? localizePath(ROUTES.landing, 'fi') : ROUTES.landing}
@@ -54,7 +56,7 @@ function NotFoundView({ locale, onNavigateToView }) {
           onNavigateToView('landing')
         }}
       >
-        {isFinnish ? 'Takaisin etusivulle' : 'Back to the homepage'}
+        {t('notFound.back')}
       </a>
     </div>
   )
@@ -82,16 +84,34 @@ const STATIC_PAGES = {
   notFound: NotFoundView,
 }
 
+// A share link made before 1.7.12 (/cv#data=…, no edit=1) opened from
+// outside: it moves to the read-only page a link opens now (/view). A
+// reload or Back/Forward of a builder tab with such an address stays in
+// the builder, where the visitor may have been editing it. The fragment's
+// edit flag is read the way shareLinks.js's readCvStateFromLocation reads
+// it, without decoding the CV twice (the builder decodes it again).
+function isOldShareLinkOpenedFresh(currentUrl) {
+  if (currentUrl.pathname !== ROUTES.builder) return false
+  const hashParams = new URLSearchParams(currentUrl.hash.replace(/^#/, ''))
+  if (!hashParams.get(SHARE_QUERY_PARAM) || hashParams.get('edit') === '1') return false
+  const navigationType = window.performance?.getEntriesByType?.('navigation')?.[0]?.type
+  return navigationType === undefined || navigationType === 'navigate'
+}
+
 // The view and language the address asks for (1.6.35: /fi/… is Finnish,
 // other content addresses English; the builder's /cv has no language of
 // its own, `locale: null`).
-function readRoute() {
+function readRoute({ initial = false } = {}) {
   if (typeof window === 'undefined') {
     return { view: 'landing', locale: 'en' }
   }
   const currentUrl = new URL(window.location.href)
   if (currentUrl.searchParams.has(SHARE_QUERY_PARAM)) {
     return { view: 'builder', locale: null }
+  }
+  if (initial && isOldShareLinkOpenedFresh(currentUrl)) {
+    window.history.replaceState(null, '', `${ROUTES.shareView}${currentUrl.hash}`)
+    return { view: 'shareView', locale: null }
   }
   const matched = PATH_TO_VIEW.get(currentUrl.pathname)
   if (matched) {
@@ -160,14 +180,17 @@ function setLanguageAlternates(alternates) {
   }
 }
 
+// og:locale per language ('sv' only in the builder, which has no head of its own).
+const OG_LOCALES = { en: 'en_US', fi: 'fi_FI', sv: 'sv_SE' }
+
 function useDocumentHead(view, locale) {
   useEffect(() => {
     const head = view === 'notFound' ? NOT_FOUND_HEAD : localizedHead(VIEW_HEAD[view] ?? VIEW_HEAD.landing, locale)
-    const url = head.path ? `${SITE_ORIGIN}${head.path}` : window.location.href
+    const url = head.path ? `${APP_VIEWS.has(view) ? APP_ORIGIN : SITE_ORIGIN}${head.path}` : window.location.href
 
     document.title = head.title
     setLanguageAlternates(head.alternates ?? null)
-    setMetaContent('meta[property="og:locale"]', locale === 'fi' ? 'fi_FI' : 'en_US')
+    setMetaContent('meta[property="og:locale"]', OG_LOCALES[normalizeLocale(locale)])
 
     const canonicalLink = document.querySelector('link[rel="canonical"]')
     if (canonicalLink) {
@@ -234,7 +257,25 @@ function pushViewUrl(nextView, search = '', locale = 'en') {
 
 function readStoredLocale() {
   const storedLocale = safeStorageGet(UI_LOCALE_STORAGE_KEY).value
-  return storedLocale === 'fi' ? 'fi' : 'en'
+  return normalizeLocale(storedLocale)
+}
+
+// The language a content page sent to the builder on the other host
+// (1.7.20, goToBuilder's ?lang=): stored, and taken out of the address.
+// An English content page can't see a Swedish choice made in the builder,
+// so 'en' keeps a stored 'sv', as within one host (1.7.14).
+function takeLocaleParam() {
+  if (typeof window === 'undefined') return null
+  const url = new URL(window.location.href)
+  const value = url.searchParams.get('lang')
+  if (value === null) return null
+  url.searchParams.delete('lang')
+  window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`)
+  if (normalizeLocale(value) !== value) return null
+  const keepSwedish = value === 'en' && readStoredLocale() === 'sv'
+  const next = keepSwedish ? readStoredLocale() : value
+  safeStorageSet(UI_LOCALE_STORAGE_KEY, next)
+  return next
 }
 
 function scrollToTop() {
@@ -246,16 +287,16 @@ function scrollToTop() {
 // guides in one menu, and FAQ (the landing page's #faq section), 1.6.31.
 // Template pages count as Templates, the field example pages as Examples.
 const PRIMARY_LINKS = [
-  { view: 'freeTemplates', en: 'Templates', fi: 'CV-pohjat', activeFor: (view) => view === 'freeTemplates' || view.startsWith(TEMPLATE_VIEW_PREFIX) },
-  { view: 'cvExamples', en: 'Examples', fi: 'Esimerkit', activeFor: (view) => ['cvExamples', 'developerCv', 'itCv', 'cybersecurityCv', 'finnishCv'].includes(view) },
+  { view: 'freeTemplates', label: 'links.templates', activeFor: (view) => view === 'freeTemplates' || view.startsWith(TEMPLATE_VIEW_PREFIX) },
+  { view: 'cvExamples', label: 'links.examples', activeFor: (view) => ['cvExamples', 'developerCv', 'itCv', 'cybersecurityCv', 'finnishCv'].includes(view) },
 ]
 
 const GUIDE_LINKS = [
-  { view: 'howToUse', en: 'How to use the builder', fi: 'Näin käytät CV-editoria' },
-  { view: 'howToWrite', en: 'How to write a CV', fi: 'Näin kirjoitat CV:n' },
-  { view: 'atsGuide', en: 'ATS-friendly CV guide', fi: 'ATS-ystävällinen CV-opas' },
-  { view: 'cvSkills', en: 'CV skills examples', fi: 'Taito-osion esimerkkejä' },
-  { view: 'coverLetterExamples', en: 'Cover letter examples', fi: 'Saatekirje-esimerkkejä' },
+  { view: 'howToUse', label: 'links.howToUse' },
+  { view: 'howToWrite', label: 'links.howToWrite' },
+  { view: 'atsGuide', label: 'links.atsGuide' },
+  { view: 'cvSkills', label: 'links.cvSkills' },
+  { view: 'coverLetterExamples', label: 'links.coverLetterExamples' },
 ]
 
 // The landing page's FAQ: scroll there, from the landing page or after
@@ -274,7 +315,7 @@ function goToFaq(event, activeView, onNavigate, locale) {
   // From About or the privacy policy it's a full page load (crossesAdEdge),
   // which keeps the hash only when it's in the address being loaded.
   if (crossesAdEdge(activeView, 'landing')) {
-    window.location.assign(faqUrl)
+    window.location.assign(siteUrl(faqUrl))
     return
   }
   onNavigate('landing')
@@ -292,7 +333,7 @@ function handleInAppLinkClick(event, view, onNavigate) {
 // The Guides menu: a disclosure button and a short list of links. Closes
 // on a link, Escape (focus back to the button), or a click outside.
 function GuidesMenu({ locale, activeView, onNavigate }) {
-  const isFinnish = locale === 'fi'
+  const t = (key) => common.t(locale, key)
   const [isOpen, setIsOpen] = useState(false)
   const rootRef = useRef(null)
   const buttonRef = useRef(null)
@@ -329,7 +370,7 @@ function GuidesMenu({ locale, activeView, onNavigate }) {
         aria-controls="header-guides-menu"
         onClick={() => setIsOpen((open) => !open)}
       >
-        {isFinnish ? 'Oppaat' : 'Guides'}
+        {t('header.guides')}
         <ChevronDown size={12} strokeWidth={2.5} aria-hidden="true" />
       </button>
       <div id="header-guides-menu" className="project-header__menu-panel" hidden={!isOpen}>
@@ -344,7 +385,7 @@ function GuidesMenu({ locale, activeView, onNavigate }) {
               handleInAppLinkClick(event, link.view, onNavigate)
             }}
           >
-            {isFinnish ? link.fi : link.en}
+            {t(link.label)}
           </a>
         ))}
       </div>
@@ -356,10 +397,10 @@ function GuidesMenu({ locale, activeView, onNavigate }) {
 // place, opening the same links as a plain vertical list in the shared
 // Modal component instead of building a bespoke drawer.
 function HeaderNav({ locale = 'en', activeView, onNavigate = () => {}, onGetStarted = () => {} }) {
-  const isFinnish = locale === 'fi'
+  const t = (key) => common.t(locale, key)
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false)
-  const navLabel = isFinnish ? 'Sivuston valikko' : 'Site menu'
-  const faqLabel = isFinnish ? 'UKK' : 'FAQ'
+  const navLabel = t('header.siteMenu')
+  const faqLabel = t('header.faq')
 
   function handleMobileNavigate(event, view) {
     handleInAppLinkClick(event, view, onNavigate)
@@ -377,7 +418,7 @@ function HeaderNav({ locale = 'en', activeView, onNavigate = () => {}, onGetStar
             aria-current={link.view === activeView ? 'page' : undefined}
             onClick={(event) => handleInAppLinkClick(event, link.view, onNavigate)}
           >
-            {isFinnish ? link.fi : link.en}
+            {t(link.label)}
           </a>
         ))}
         <GuidesMenu locale={locale} activeView={activeView} onNavigate={onNavigate} />
@@ -396,7 +437,7 @@ function HeaderNav({ locale = 'en', activeView, onNavigate = () => {}, onGetStar
         <Menu size={18} strokeWidth={2} aria-hidden="true" />
       </button>
 
-      <Modal closeLabel={isFinnish ? 'Sulje' : 'Close'} isOpen={isMobileNavOpen} onClose={() => setIsMobileNavOpen(false)} title={navLabel}>
+      <Modal closeLabel={t('header.close')} isOpen={isMobileNavOpen} onClose={() => setIsMobileNavOpen(false)} title={navLabel}>
         <nav className="project-header__mobile-nav" aria-label={navLabel}>
           <button
             type="button"
@@ -406,7 +447,7 @@ function HeaderNav({ locale = 'en', activeView, onNavigate = () => {}, onGetStar
               onGetStarted()
             }}
           >
-            {isFinnish ? 'Tee CV' : 'Build my CV'}
+            {t('header.buildCv')}
           </button>
           {PRIMARY_LINKS.map((link) => (
             <a
@@ -416,7 +457,7 @@ function HeaderNav({ locale = 'en', activeView, onNavigate = () => {}, onGetStar
               aria-current={link.view === activeView ? 'page' : undefined}
               onClick={(event) => handleMobileNavigate(event, link.view)}
             >
-              {isFinnish ? link.fi : link.en}
+              {t(link.label)}
             </a>
           ))}
           <a
@@ -429,7 +470,7 @@ function HeaderNav({ locale = 'en', activeView, onNavigate = () => {}, onGetStar
           >
             {faqLabel}
           </a>
-          <p className="project-header__mobile-nav-group">{isFinnish ? 'Oppaat' : 'Guides'}</p>
+          <p className="project-header__mobile-nav-group">{t('header.guides')}</p>
           {GUIDE_LINKS.map((link) => (
             <a
               key={link.view}
@@ -438,7 +479,7 @@ function HeaderNav({ locale = 'en', activeView, onNavigate = () => {}, onGetStar
               aria-current={link.view === activeView ? 'page' : undefined}
               onClick={(event) => handleMobileNavigate(event, link.view)}
             >
-              {isFinnish ? link.fi : link.en}
+              {t(link.label)}
             </a>
           ))}
         </nav>
@@ -452,53 +493,53 @@ function HeaderNav({ locale = 'en', activeView, onNavigate = () => {}, onGetStar
 // phones the guides were otherwise reachable only through the menu.
 const SITE_MAP_COLUMNS = [
   {
-    title: { en: 'Build', fi: 'Rakenna' },
+    title: 'siteMap.build',
     links: [
-      { view: 'builder', en: 'Start building', fi: 'Aloita rakentaminen' },
-      { view: 'howToUse', en: 'How to use the builder', fi: 'Näin käytät CV-editoria' },
-      { view: 'freeTemplates', en: 'Free CV templates', fi: 'Ilmaiset CV-pohjat' },
+      { view: 'builder', label: 'links.builder' },
+      { view: 'howToUse', label: 'links.howToUse' },
+      { view: 'freeTemplates', label: 'links.freeTemplates' },
     ],
   },
-  { title: { en: 'CV templates', fi: 'CV-pohjat' }, templates: true },
+  { title: 'siteMap.templates', templates: true },
   {
-    title: { en: 'Guides', fi: 'Oppaat' },
+    title: 'header.guides',
     links: [
-      { view: 'howToWrite', en: 'How to write a CV', fi: 'Näin kirjoitat CV:n' },
-      { view: 'atsGuide', en: 'ATS-friendly CV guide', fi: 'ATS-ystävällinen CV-opas' },
-      { view: 'cvSkills', en: 'CV skills examples', fi: 'Taito-osion esimerkkejä' },
-      { view: 'coverLetterExamples', en: 'Cover letter examples', fi: 'Saatekirje-esimerkkejä' },
-    ],
-  },
-  {
-    title: { en: 'Examples', fi: 'Esimerkit' },
-    links: [
-      { view: 'cvExamples', en: 'CV examples by field', fi: 'CV-esimerkkejä aloittain' },
-      { view: 'developerCv', en: 'Developer CV examples', fi: 'Kehittäjän CV-esimerkkejä' },
-      { view: 'itCv', en: 'IT CV examples', fi: 'IT-alan CV-esimerkkejä' },
-      { view: 'cybersecurityCv', en: 'Cybersecurity CV examples', fi: 'Tietoturva-alan CV-esimerkkejä' },
-      { view: 'finnishCv', en: 'Finnish CV examples', fi: 'Suomalaisen CV:n esimerkkejä' },
+      { view: 'howToWrite', label: 'links.howToWrite' },
+      { view: 'atsGuide', label: 'links.atsGuide' },
+      { view: 'cvSkills', label: 'links.cvSkills' },
+      { view: 'coverLetterExamples', label: 'links.coverLetterExamples' },
     ],
   },
   {
-    title: { en: 'PortifyCV', fi: 'PortifyCV' },
+    title: 'links.examples',
     links: [
-      { view: 'about', en: 'About', fi: 'Tietoa' },
-      { view: 'privacy', en: 'Privacy policy', fi: 'Tietosuojaseloste' },
-      { href: CONTACT_MAILTO, en: 'Contact', fi: 'Yhteystiedot' },
+      { view: 'cvExamples', label: 'links.cvExamples' },
+      { view: 'developerCv', label: 'links.developerCv' },
+      { view: 'itCv', label: 'links.itCv' },
+      { view: 'cybersecurityCv', label: 'links.cybersecurityCv' },
+      { view: 'finnishCv', label: 'links.finnishCv' },
+    ],
+  },
+  {
+    title: 'siteMap.portifycv',
+    links: [
+      { view: 'about', label: 'links.about' },
+      { view: 'privacy', label: 'links.privacy' },
+      { href: CONTACT_MAILTO, label: 'links.contact' },
     ],
   },
 ]
 
 function SiteMap({ locale = 'en', onNavigate = () => {}, onGetStarted = () => {} }) {
-  const lang = locale === 'fi' ? 'fi' : 'en'
+  const lang = normalizeLocale(locale)
   const templates = getCvTemplates(lang)
 
   return (
-    <nav className="site-map print:hidden" aria-label={lang === 'fi' ? 'Sivukartta' : 'Site map'}>
+    <nav className="site-map print:hidden" aria-label={common.t(lang, 'siteMap.label')}>
       <div className="site-map__inner">
         {SITE_MAP_COLUMNS.map((column) => (
-          <div key={column.title.en} className={`site-map__column${column.templates ? ' site-map__column--templates' : ''}`}>
-            <p className="site-map__title">{column.title[lang]}</p>
+          <div key={column.title} className={`site-map__column${column.templates ? ' site-map__column--templates' : ''}`}>
+            <p className="site-map__title">{common.t(lang, column.title)}</p>
             <ul className="site-map__list">
               {column.templates
                 ? templates.map((template) => (
@@ -514,7 +555,7 @@ function SiteMap({ locale = 'en', onNavigate = () => {}, onGetStarted = () => {}
                 : column.links.map((link) => (
                   <li key={link.view ?? link.href}>
                     {link.href ? (
-                      <a href={link.href}>{link[lang]}</a>
+                      <a href={link.href}>{common.t(lang, link.label)}</a>
                     ) : (
                       <a
                         href={localizePath(VIEW_HEAD[link.view].path, locale)}
@@ -522,7 +563,7 @@ function SiteMap({ locale = 'en', onNavigate = () => {}, onGetStarted = () => {}
                           ? handleInAppLinkClick(event, link.view, () => onGetStarted())
                           : handleInAppLinkClick(event, link.view, onNavigate))}
                       >
-                        {link[lang]}
+                        {common.t(lang, link.label)}
                       </a>
                     )}
                   </li>
@@ -536,35 +577,35 @@ function SiteMap({ locale = 'en', onNavigate = () => {}, onGetStarted = () => {}
 }
 
 function SiteFooter({ locale = 'en', onNavigate = () => {} }) {
-  const isFinnish = locale === 'fi'
+  const t = (key) => common.t(locale, key)
 
   return (
     <footer className="site-footer print:hidden">
       <div className="site-footer__inner">
         <span>
-          {isFinnish ? 'Ei kirjautumista. Ei tallennettua dataa.' : 'No login. No data saved.'}
+          {t('footer.tagline')}
           {' '}
           <span className="site-footer__version">{APP_VERSION}</span>
         </span>
-        <nav className="site-footer__links" aria-label={isFinnish ? 'Tietoa ja yhteystiedot' : 'About and contact'}>
+        <nav className="site-footer__links" aria-label={t('footer.navLabel')}>
           <a
             href={localizePath(VIEW_HEAD.about.path, locale)}
             className="site-footer__link"
             onClick={(event) => handleInAppLinkClick(event, 'about', onNavigate)}
           >
-            {isFinnish ? 'Tietoa' : 'About'}
+            {t('links.about')}
           </a>
           <a
             href={localizePath(VIEW_HEAD.privacy.path, locale)}
             className="site-footer__link"
             onClick={(event) => handleInAppLinkClick(event, 'privacy', onNavigate)}
           >
-            {isFinnish ? 'Tietosuojaseloste' : 'Privacy policy'}
+            {t('links.privacy')}
           </a>
           {/* 1.6.56: the contact address, on every page, rather than only
               at the bottom of About and the privacy policy. */}
           <a href={CONTACT_MAILTO} className="site-footer__link">
-            {isFinnish ? 'Yhteystiedot' : 'Contact'}
+            {t('links.contact')}
           </a>
         </nav>
       </div>
@@ -575,10 +616,10 @@ function SiteFooter({ locale = 'en', onNavigate = () => {} }) {
 // `route` is only passed by the build-time pre-render (src/prerender.jsx,
 // 1.6.49), which has no address to read.
 function App({ route = null }) {
-  const [initialRoute] = useState(() => route ?? readRoute())
+  const [initialRoute] = useState(() => route ?? readRoute({ initial: true }))
   // The address decides the language (1.6.35); only the builder's /cv,
   // which has none, falls back to the visitor's last choice.
-  const [locale, setLocale] = useState(() => initialRoute.locale ?? readStoredLocale())
+  const [locale, setLocale] = useState(() => initialRoute.locale ?? takeLocaleParam() ?? readStoredLocale())
   const [view, setView] = useState(initialRoute.view)
   // Read by the navigation callbacks at click time.
   const localeRef = useRef(locale)
@@ -651,6 +692,9 @@ function App({ route = null }) {
       if (typeof options.style === 'string' && options.style && options.style !== 'default') {
         params.set('style', options.style)
       }
+      // A guide's button names the tool to start on (1.7.16); the builder
+      // validates it against BUILDER_START_PANELS.
+      if (typeof options.open === 'string' && options.open) params.set('open', options.open)
       const query = params.toString() ? `?${params}` : ''
       const nextPath = `${VIEW_HEAD.builder.path}${query}`
 
@@ -659,7 +703,20 @@ function App({ route = null }) {
       // would otherwise have loaded already (ads aren't allowed on an app
       // screen like the builder). The language goes with it.
       if (viewRef.current !== 'builder') {
-        safeStorageSet(UI_LOCALE_STORAGE_KEY, localeRef.current)
+        // Content pages are English or Finnish only, so a stored Swedish
+        // survives the move from an English page; a /fi/ page still
+        // stores Finnish.
+        const keepSwedish = localeRef.current === 'en' && readStoredLocale() === 'sv'
+        if (!keepSwedish) safeStorageSet(UI_LOCALE_STORAGE_KEY, localeRef.current)
+        const target = siteUrl(nextPath)
+        if (target !== nextPath) {
+          // The builder's host (1.7.20) can't read this host's storage:
+          // the language goes in the address.
+          const url = new URL(target)
+          url.searchParams.set('lang', localeRef.current)
+          window.location.assign(url.toString())
+          return
+        }
         window.location.assign(nextPath)
         return
       }
@@ -683,7 +740,7 @@ function App({ route = null }) {
       return
     }
     allowUnload()
-    window.location.assign(url)
+    window.location.assign(siteUrl(url))
   }, [])
 
   const leave = useCallback((target) => {
@@ -782,6 +839,18 @@ function App({ route = null }) {
     return () => window.removeEventListener('popstate', handlePopState)
   }, [])
 
+  // The read-only share page (1.7.12): someone's CV, without the site's
+  // header nav or footer around it (and, being ad-free, no ads).
+  if (view === 'shareView') {
+    return (
+      <LocaleContext.Provider value={locale}>
+        <Suspense fallback={null}>
+          <SharedCvPage locale={locale} />
+        </Suspense>
+      </LocaleContext.Provider>
+    )
+  }
+
   if (view !== 'builder') {
     const templatePageId = view.startsWith(TEMPLATE_VIEW_PREFIX) ? VIEW_HEAD[view]?.templateId : null
     const PageComponent = templatePageId ? TemplateDetailPage : (STATIC_PAGES[view] ?? LandingPage)
@@ -819,14 +888,14 @@ function App({ route = null }) {
                   type="button"
                   className="action-button action-button--secondary flex items-center gap-1.5 border px-3 py-2 text-xs font-semibold uppercase tracking-[0.06em] transition"
                   onClick={handleToggleLocale}
-                  aria-label={locale === 'fi' ? 'Vaihda kieli' : 'Switch language'}
-                  title={locale === 'fi' ? 'Vaihda kieli' : 'Switch language'}
+                  aria-label={common.t(locale, 'header.switchLanguage')}
+                  title={common.t(locale, 'header.switchLanguage')}
                 >
                   <LocaleFlagIcon locale={locale} />
-                  {locale === 'fi' ? 'FI' : 'EN'}
+                  {common.t(locale, 'header.localeCode')}
                 </button>
                 <button type="button" className="project-header__cta" onClick={() => goToBuilder()}>
-                  {locale === 'fi' ? 'Tee CV' : 'Build my CV'}
+                  {common.t(locale, 'header.buildCv')}
                 </button>
               </div>
             </div>
@@ -891,6 +960,10 @@ function App({ route = null }) {
           onOpenSettings={headerProps.onOpenSettings}
           onOpenCoverLetter={headerProps.onOpenCoverLetter}
           onOpenImport={headerProps.onOpenImport}
+          savedCvStatus={headerProps.savedCvStatus}
+          onSaveCv={headerProps.onSaveCv}
+          onOpenSavedCvs={headerProps.onOpenSavedCvs}
+          onMarkApplied={headerProps.onMarkApplied}
           onClearCv={headerProps.onClearCv}
           isClearArmed={headerProps.isClearArmed}
           builderMode={headerProps.builderMode}

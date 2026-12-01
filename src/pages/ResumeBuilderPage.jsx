@@ -32,6 +32,8 @@ import {
 } from 'lucide-react'
 
 import useCvHistory from '../hooks/useCvHistory'
+import useApplications from '../hooks/useApplications'
+import useCvLibrary from '../hooks/useCvLibrary'
 import useCvSafekeeping from '../hooks/useCvSafekeeping'
 import usePreviewZoom from '../hooks/usePreviewZoom'
 import AppShell from '../components/AppShell'
@@ -40,8 +42,12 @@ import ATSScorePanel from '../components/ATSScorePanel'
 import AtsCheckModal from '../components/AtsCheckModal'
 import BadgeModal from '../components/BadgeModal'
 import CoverLetterModal from '../components/CoverLetterModal'
+import CoverLetterPage from '../components/CoverLetterPage'
 import ImportCvModal from '../components/ImportCvModal'
+import SavedCvsModal from '../components/SavedCvsModal'
 import PdfPreviewModal from '../components/PdfPreviewModal'
+import MarkAppliedModal from '../components/MarkAppliedModal'
+import ApplicationViewModal from '../components/ApplicationViewModal'
 import CVForm from '../components/CVForm'
 import CVPreview from '../components/CVPreview'
 import CVSuggestionsPanel from '../components/CVSuggestionsPanel'
@@ -70,8 +76,10 @@ import {
   safeSessionStorageRemove,
   safeStorageGet,
   safeStorageSet,
+  resolveCvLocale,
 } from '../utils/cvForm'
 import {
+  defaultTemplateId,
   getCvTemplates,
   getCvTemplate,
   resolveTemplateAccent,
@@ -80,11 +88,12 @@ import { getEffectiveCvTemplate } from '../utils/sectionColumns'
 import { prefetchTemplateShowcases } from '../components/templates'
 import { getCvFontStack, loadCvFont } from '../utils/cvFonts'
 import { getSectionsHiddenByTemplate, hasSectionContent, hideEmptySections } from '../utils/sectionContent'
-import { getSectionSchema } from '../utils/sectionSchema'
+import { getSectionLabel } from '../utils/sectionSchema'
 import { DEFAULT_STYLE_VARIANT_ID, getTemplateVariant, getTemplateVariants, getVariantSwatches, isStyleVariantModified, parseStyleVariantParam, resolveStyleVariantId } from '../utils/templateVariants'
 import { APP_VERSION_RAW } from '../utils/appVersion'
 import { cvFormReducer, FORM_ACTION } from '../reducers/cvFormReducer'
-import { uiReducer, createInitialUiState, readInitialTemplateId, UI_ACTION } from '../reducers/uiReducer'
+import { applyStoredLooks, pickTemplateLook, uiReducer, createInitialUiState, readInitialTemplateId, resolveTemplateId, UI_ACTION } from '../reducers/uiReducer'
+import { defaultCvName, MAX_CV_NAME_LENGTH } from '../utils/cvLibrary'
 import {
   createExportFileName,
 } from '../utils/cvSnapshot'
@@ -94,13 +103,22 @@ import {
   removeShareDataParamFromCurrentUrl,
   shareLinkOmitsImages,
 } from '../utils/shareLinks'
+import { evaluateAtsScore } from '../utils/atsScore'
+import { jobTitleFromAd, matchJobAd } from '../utils/jobMatch'
 import {
-  analyzeJobDescription,
-  evaluateAtsScore,
-} from '../utils/atsScore'
-import { evaluateCvFeedback } from '../utils/cvFeedback'
-import { generateCoverLetterDraft } from '../utils/coverLetter'
+  addApplication,
+  countApplications,
+  createApplicationRecord,
+  getApplication,
+  isApplicationLogAvailable,
+} from '../utils/applicationLog'
+import { BULLET_BLANK, countBlankBullets, evaluateCvFeedback } from '../utils/cvFeedback'
+import { generateCoverLetterDraft, getCoverLetterHeader } from '../utils/coverLetter'
+import { resolveCoverLetterLook } from '../utils/coverLetterLook'
 import { EXAMPLES, isTemplateExample, loadExampleCv } from '../utils/exampleCvs'
+import { CvLanguageContext } from '../components/cvLanguageContext'
+import { builder } from '../i18n/builder'
+import { normalizeLocale } from '../i18n/index.js'
 
 const MAX_IMPORT_FILE_SIZE_BYTES = 5 * 1024 * 1024
 const HISTORY_COMMIT_DELAY_MS = 600
@@ -122,37 +140,50 @@ const RESET_CONFIRM_WINDOW_MS = 4000
 // had) is reachable only by scrolling past everything else with no shortcut
 // and no search hit, on templates where it's a primary section.
 const NAV_SECTIONS = [
-  { id: 'personal', anchor: 'section-personal', icon: User, kind: 'scroll', sectionKey: null, label: { en: 'Personal Information', fi: 'Henkilötiedot' } },
-  { id: 'summary', anchor: 'section-summary', icon: FileText, kind: 'scroll', sectionKey: 'about', label: { en: 'Summary', fi: 'Yhteenveto' } },
-  { id: 'skills', anchor: 'section-skills', icon: Sparkles, kind: 'scroll', sectionKey: 'skills', label: { en: 'Skills', fi: 'Taidot' } },
-  { id: 'experience', anchor: 'section-experience', icon: Briefcase, kind: 'scroll', sectionKey: 'experience', label: { en: 'Experience', fi: 'Kokemus' } },
-  { id: 'education', anchor: 'section-education', icon: GraduationCap, kind: 'scroll', sectionKey: 'education', label: { en: 'Education', fi: 'Koulutus' } },
-  { id: 'coreStrengths', anchor: 'section-coreStrengths', icon: Target, kind: 'scroll', sectionKey: 'coreStrengths', label: { en: 'Core Strengths', fi: 'Vahvuudet' } },
-  { id: 'certificates', anchor: 'section-certificates', icon: Award, kind: 'scroll', sectionKey: 'certificates', label: { en: 'Certificates', fi: 'Sertifikaatit' } },
-  { id: 'projects', anchor: 'section-projects', icon: FolderKanban, kind: 'scroll', sectionKey: 'projects', label: { en: 'Projects', fi: 'Projektit' } },
-  { id: 'languages', anchor: 'section-languages', icon: LanguagesIcon, kind: 'scroll', sectionKey: 'languages', label: { en: 'Languages', fi: 'Kielet' } },
-  { id: 'interests', anchor: 'section-interests', icon: Heart, kind: 'scroll', sectionKey: 'interests', label: { en: 'Interests', fi: 'Kiinnostuksen kohteet' } },
-  { id: 'achievements', anchor: 'section-achievements', icon: Trophy, kind: 'scroll', sectionKey: 'achievements', label: { en: 'Achievements', fi: 'Saavutukset' } },
-  { id: 'openSource', anchor: 'section-openSource', icon: GitBranch, kind: 'scroll', sectionKey: 'openSource', label: { en: 'Open Source', fi: 'Avoin lähdekoodi' } },
-  { id: 'publications', anchor: 'section-publications', icon: BookOpen, kind: 'scroll', sectionKey: 'publications', label: { en: 'Publications', fi: 'Julkaisut' } },
-  { id: 'links', anchor: 'section-links', icon: Link2, kind: 'scroll', sectionKey: 'links', label: { en: 'Links', fi: 'Linkit' } },
-  { id: 'leadership', anchor: 'section-leadership', icon: Users, kind: 'scroll', sectionKey: 'leadership', label: { en: 'Leadership', fi: 'Johtaminen' } },
-  { id: 'memberships', anchor: 'section-memberships', icon: IdCard, kind: 'scroll', sectionKey: 'memberships', label: { en: 'Memberships', fi: 'Jäsenyydet' } },
-  { id: 'speaking', anchor: 'section-speaking', icon: Mic, kind: 'scroll', sectionKey: 'speaking', label: { en: 'Speaking', fi: 'Esiintymiset' } },
-  { id: 'volunteering', anchor: 'section-volunteering', icon: HandHeart, kind: 'scroll', sectionKey: 'volunteering', label: { en: 'Volunteering', fi: 'Vapaaehtoistyö' } },
-  { id: 'internships', anchor: 'section-internships', icon: Building2, kind: 'scroll', sectionKey: 'internships', label: { en: 'Internships', fi: 'Harjoittelut' } },
-  { id: 'caseStudies', anchor: 'section-caseStudies', icon: FileSearch, kind: 'scroll', sectionKey: 'caseStudies', label: { en: 'Case Studies', fi: 'Tapaustutkimukset' } },
-  { id: 'testimonials', anchor: 'section-testimonials', icon: Quote, kind: 'scroll', sectionKey: 'testimonials', label: { en: 'Testimonials', fi: 'Suositukset' } },
+  { id: 'personal', anchor: 'section-personal', icon: User, kind: 'scroll', sectionKey: null, labelKey: 'nav.personal' },
+  { id: 'summary', anchor: 'section-summary', icon: FileText, kind: 'scroll', sectionKey: 'about', labelKey: 'nav.summary' },
+  { id: 'skills', anchor: 'section-skills', icon: Sparkles, kind: 'scroll', sectionKey: 'skills', labelKey: 'nav.skills' },
+  { id: 'experience', anchor: 'section-experience', icon: Briefcase, kind: 'scroll', sectionKey: 'experience', labelKey: 'nav.experience' },
+  { id: 'education', anchor: 'section-education', icon: GraduationCap, kind: 'scroll', sectionKey: 'education', labelKey: 'nav.education' },
+  { id: 'coreStrengths', anchor: 'section-coreStrengths', icon: Target, kind: 'scroll', sectionKey: 'coreStrengths', labelKey: 'nav.coreStrengths' },
+  { id: 'certificates', anchor: 'section-certificates', icon: Award, kind: 'scroll', sectionKey: 'certificates', labelKey: 'nav.certificates' },
+  { id: 'projects', anchor: 'section-projects', icon: FolderKanban, kind: 'scroll', sectionKey: 'projects', labelKey: 'nav.projects' },
+  { id: 'languages', anchor: 'section-languages', icon: LanguagesIcon, kind: 'scroll', sectionKey: 'languages', labelKey: 'nav.languages' },
+  { id: 'interests', anchor: 'section-interests', icon: Heart, kind: 'scroll', sectionKey: 'interests', labelKey: 'nav.interests' },
+  { id: 'achievements', anchor: 'section-achievements', icon: Trophy, kind: 'scroll', sectionKey: 'achievements', labelKey: 'nav.achievements' },
+  { id: 'openSource', anchor: 'section-openSource', icon: GitBranch, kind: 'scroll', sectionKey: 'openSource', labelKey: 'nav.openSource' },
+  { id: 'publications', anchor: 'section-publications', icon: BookOpen, kind: 'scroll', sectionKey: 'publications', labelKey: 'nav.publications' },
+  { id: 'links', anchor: 'section-links', icon: Link2, kind: 'scroll', sectionKey: 'links', labelKey: 'nav.links' },
+  { id: 'leadership', anchor: 'section-leadership', icon: Users, kind: 'scroll', sectionKey: 'leadership', labelKey: 'nav.leadership' },
+  { id: 'memberships', anchor: 'section-memberships', icon: IdCard, kind: 'scroll', sectionKey: 'memberships', labelKey: 'nav.memberships' },
+  { id: 'speaking', anchor: 'section-speaking', icon: Mic, kind: 'scroll', sectionKey: 'speaking', labelKey: 'nav.speaking' },
+  { id: 'volunteering', anchor: 'section-volunteering', icon: HandHeart, kind: 'scroll', sectionKey: 'volunteering', labelKey: 'nav.volunteering' },
+  { id: 'internships', anchor: 'section-internships', icon: Building2, kind: 'scroll', sectionKey: 'internships', labelKey: 'nav.internships' },
+  { id: 'caseStudies', anchor: 'section-caseStudies', icon: FileSearch, kind: 'scroll', sectionKey: 'caseStudies', labelKey: 'nav.caseStudies' },
+  { id: 'testimonials', anchor: 'section-testimonials', icon: Quote, kind: 'scroll', sectionKey: 'testimonials', labelKey: 'nav.testimonials' },
 ]
 
 // Export deliberately has no entry here: the toolbar's Export control offers
 // PDF/HTML/JSON via a menu, and a rail shortcut previously bypassed that
 // choice and always triggered PDF-only, which looked like a second, buggier
 // export button next to the real one instead of a shortcut to it.
+// What ?open= may ask for (1.7.16): 'ats' opens the ATS check dialog,
+// 'skills' opens the Skills section (Direct Edit's popup, or Classic's form
+// section). Anything else is ignored.
+const BUILDER_START_PANELS = ['ats', 'skills']
+const START_PANEL_RETRY_MS = 100
+const START_PANEL_MAX_TRIES = 50
+
+function readBuilderStartPanel() {
+  if (typeof window === 'undefined') return ''
+  const value = new URLSearchParams(window.location.search).get('open')
+  return BUILDER_START_PANELS.includes(value) ? value : ''
+}
+
 const NAV_UTILITY_ITEMS = [
-  { id: 'settings', icon: SettingsIcon, kind: 'action', label: { en: 'Settings', fi: 'Asetukset' } },
-  { id: 'templates', icon: LayoutTemplate, kind: 'action', label: { en: 'Templates', fi: 'Pohjat' } },
-  { id: 'coverLetter', icon: Mail, kind: 'action', label: { en: 'Cover letter', fi: 'Hakemuskirje' } },
+  { id: 'settings', icon: SettingsIcon, kind: 'action', labelKey: 'nav.settings' },
+  { id: 'templates', icon: LayoutTemplate, kind: 'action', labelKey: 'nav.templates' },
+  { id: 'coverLetter', icon: Mail, kind: 'action', labelKey: 'nav.coverLetter' },
 ]
 
 const ALL_SCROLL_NAV_ITEMS = [...NAV_SECTIONS, ...NAV_UTILITY_ITEMS].filter((item) => item.kind === 'scroll')
@@ -163,6 +194,20 @@ function createToast(message, type = 'success') {
     message,
     type,
   }
+}
+
+// Appended to a download toast when a bullet still holds a [__] blank.
+function blankBulletsNote(count, locale) {
+  if (!count) return ''
+  return builder.t(locale, 'export.blankBullets', { count, blank: BULLET_BLANK })
+}
+
+// The toast after a download: the file, then the sections this template
+// leaves out and the bullets still holding a blank, when there are any.
+function downloadedToast(label, hiddenSections, blanks, locale) {
+  return builder.t(locale, 'export.downloaded', { label })
+    + (hiddenSections ? builder.t(locale, 'export.hiddenSections', { sections: hiddenSections }) : '')
+    + blankBulletsNote(blanks, locale)
 }
 
 function getScrollBehavior() {
@@ -267,8 +312,6 @@ function withStyleVariant(formData, templateId, variantId) {
 // `locale` is only for the opening toast's wording, which used to be
 // English on a Finnish page.
 function loadInitialCvSession(locale = 'en') {
-  const isFinnish = locale === 'fi'
-
   if (typeof window === 'undefined') {
     return {
       formData: initialCvData,
@@ -296,8 +339,9 @@ function loadInitialCvSession(locale = 'en') {
         // The sender's selected template (1.6.8); createInitialUiState
         // opens on it when it resolves.
         sharedTemplateId: shared.templateId,
+        sharedLook: shared.look,
         isOwnCv: true,
-        initialToast: createToast(isFinnish ? 'CV ladattu jakolinkistä.' : 'Loaded CV from share link.', 'success'),
+        initialToast: createToast(builder.t(locale, 'start.sharedLink'), 'success'),
         clearShareParam: false,
         storageIssue: hasStorageIssue,
         pendingExampleId: null,
@@ -346,12 +390,13 @@ function loadInitialCvSession(locale = 'en') {
         return {
           formData: restoredFormData,
           isOwnCv: true,
+          // The one start that may still be the saved CV this tab had open
+          // (hooks/useCvLibrary.js).
+          restoredFromSession: true,
           initialToast: createToast(
             hasPendingExample || hasPendingStyle
-              ? isFinnish
-                ? 'Palautettu CV säilytettiin. Aloita alusta valitsemalla Lataa demo-CV.'
-                : "Kept your restored CV. Use 'Load demo CV' to start over."
-              : isFinnish ? 'Edellinen istunto palautettu.' : 'Restored your last session.',
+              ? builder.t(locale, 'start.restoredKept')
+              : builder.t(locale, 'start.restored'),
             'success',
           ),
           clearShareParam: false,
@@ -404,7 +449,7 @@ function loadInitialCvSession(locale = 'en') {
   if (!hasSeenOnboarding) {
     return {
       formData: withStyleVariant(structuredClone(demoCvData), requestedTemplateId, requestedStyleId),
-      initialToast: createToast(isFinnish ? 'Esimerkki-CV ladattu avuksi alkuun.' : 'Loaded a sample CV to help you get started.', 'success'),
+      initialToast: createToast(builder.t(locale, 'start.sample'), 'success'),
       clearShareParam: false,
       storageIssue: hasStorageIssue,
       pendingExampleId: null,
@@ -423,10 +468,7 @@ function loadInitialCvSession(locale = 'en') {
 // The names of the sections `templateId` would leave out of this CV.
 function listSectionsHiddenByTemplate(formData, templateId, locale) {
   return getSectionsHiddenByTemplate(formData, getEffectiveCvTemplate(templateId, locale, formData))
-    .map((key) => {
-      const schema = getSectionSchema(key)
-      return locale === 'fi' ? schema.labelFi : schema.labelEn
-    })
+    .map((key) => getSectionLabel(key, locale))
     .join(', ')
 }
 
@@ -445,7 +487,7 @@ function ResumeBuilderPage({
     (session) => {
       const nextState = createInitialUiState(session)
 
-      if (initialLocale === 'fi' || initialLocale === 'en') {
+      if (normalizeLocale(initialLocale) === initialLocale) {
         return { ...nextState, locale: initialLocale }
       }
 
@@ -461,10 +503,6 @@ function ResumeBuilderPage({
     isImporting,
     pastedCvText,
     jobDescription,
-    coverLetterCompany,
-    coverLetterRole,
-    coverLetterHiringManager,
-    coverLetterBody,
     sessionRestoreEnabled,
     templateAccentColors,
     cvFontId,
@@ -494,7 +532,10 @@ function ResumeBuilderPage({
     cvHeadingColor,
   })
   const previewRef = useRef(null)
+  // The off-screen cover letter page the letter's PDF is captured from (1.7.9).
+  const letterRef = useRef(null)
   const importInputRef = useRef(null)
+  const importCvFileInputRef = useRef(null)
   const toastTimeoutsRef = useRef(new Map())
   const storageWarningShownRef = useRef(false)
   const shareWarningShownRef = useRef(false)
@@ -535,11 +576,33 @@ function ResumeBuilderPage({
   // Set by a rail click so scroll-spy doesn't immediately re-pick a
   // neighbouring section; cleared once the user scrolls by hand.
   const directEditNavLockRef = useRef(false)
+  // ?open= (1.7.16): a guide's button names the tool the builder should
+  // start on (BUILDER_START_PANELS). Read once; the strip effect below
+  // removes it from the address.
+  const [startPanel] = useState(() => readBuilderStartPanel())
+  const startPanelDoneRef = useRef(false)
   const [directEditToolbarHeight, setDirectEditToolbarHeight] = useState(0)
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
   // Direct Edit's ways into what Classic keeps in its form column.
   const [isImportOpen, setIsImportOpen] = useState(false)
-  const [isAtsCheckOpen, setIsAtsCheckOpen] = useState(false)
+  // null, 'save' (the name prompt), 'list' (My CVs) or 'applications'
+  // (My CVs' Applications tab).
+  const [savedCvsView, setSavedCvsView] = useState(null)
+  // The application whose sent PDF View sent shows (the full record).
+  const [viewedApplication, setViewedApplication] = useState(null)
+  const [savedCvsUnsaved, setSavedCvsUnsaved] = useState(false)
+  // The name the Save dialog suggests when it isn't the CV's own (a copy
+  // for a job, 1.7.2).
+  const [savedCvsSuggestedName, setSavedCvsSuggestedName] = useState(null)
+  // ?open=ats starts with the ATS check open (1.7.16).
+  const [isAtsCheckOpen, setIsAtsCheckOpen] = useState(() => startPanel === 'ats')
+  // Mark as applied (1.7.11). The log turns unusable once the browser
+  // refuses its database, so the dialog says so instead of offering Save.
+  const [isMarkAppliedOpen, setIsMarkAppliedOpen] = useState(false)
+  const [isApplicationLogUsable, setIsApplicationLogUsable] = useState(isApplicationLogAvailable)
+  // Bumped after each application is stored, so a list of them knows to
+  // read the database again.
+  const [applicationsVersion, setApplicationsVersion] = useState(0)
   const [isCoverLetterOpen, setIsCoverLetterOpen] = useState(false)
   const [isBadgeOpen, setIsBadgeOpen] = useState(false)
   // "Clear CV" (the toolbar's More menu since 1.6.67) is two-step: the
@@ -554,13 +617,16 @@ function ResumeBuilderPage({
 
   const errors = useMemo(
     () => ({
-      fullName: formData.fullName.trim() ? '' : locale === 'fi' ? 'Koko nimi on pakollinen.' : 'Full name is required.',
-      title: formData.title.trim() ? '' : locale === 'fi' ? 'Ammattinimike on pakollinen.' : 'Professional title is required.',
+      fullName: formData.fullName.trim() ? '' : builder.t(locale, 'validation.fullName'),
+      title: formData.title.trim() ? '' : builder.t(locale, 'validation.title'),
     }),
     [formData.fullName, formData.title, locale],
   )
 
   const exportFileName = createExportFileName(formData) || 'cv'
+  // The CV's own language (1.7.5): what the preview and every export are
+  // written in. The builder's own text stays in `locale`.
+  const cvLocale = resolveCvLocale(formData, locale)
   const currentTemplate = useMemo(
     () => getEffectiveCvTemplate(selectedTemplate, locale, formData),
     // Only the column overrides matter here, not every keystroke in formData.
@@ -575,7 +641,7 @@ function ResumeBuilderPage({
     [atsFriendlyMode, formData, locale],
   )
   const jobDescriptionAnalysis = useMemo(
-    () => analyzeJobDescription(formData, jobDescription),
+    () => matchJobAd(formData, jobDescription),
     [formData, jobDescription],
   )
   const showToast = (message, type = 'success') => {
@@ -598,9 +664,7 @@ function ResumeBuilderPage({
 
     storageWarningShownRef.current = true
     showToast(
-      locale === 'fi'
-        ? 'Tallennustila on rajoitettu. Muutokset eivät välttämättä säily päivityksen jälkeen.'
-        : 'Storage access is limited. Your changes may not persist after refresh.',
+      builder.t(locale, 'storage.limited'),
       'error',
     )
   }, [locale])
@@ -627,7 +691,7 @@ function ResumeBuilderPage({
   }, [])
 
   // Undo and redo (hooks/useCvHistory.js).
-  const { canUndo, canRedo, handleUndo, handleRedo, recordTemplateLookStep } = useCvHistory({
+  const { canUndo, canRedo, handleUndo, handleRedo, recordTemplateLookStep, resetHistory } = useCvHistory({
     formData,
     initialFormData: initialSession.formData,
     dispatchFormData,
@@ -653,7 +717,7 @@ function ResumeBuilderPage({
 
   // Session restore's kept copy and the ask-before-leaving guard
   // (hooks/useCvSafekeeping.js).
-  const { formDataRef, markCvSaved, markCvPristine } = useCvSafekeeping({
+  const { formDataRef, markCvSaved, markCvPristine, hasUnsavedCvChanges } = useCvSafekeeping({
     formData,
     initialSession,
     sessionRestoreEnabled,
@@ -662,6 +726,26 @@ function ResumeBuilderPage({
     setStorageValue,
     snapshotDelayMs: HISTORY_COMMIT_DELAY_MS,
   })
+
+  // CVs saved on this device, and the one open here (hooks/useCvLibrary.js).
+  const handleReattachSavedCv = useCallback(({ templateId }) => {
+    if (resolveTemplateId(templateId)) {
+      dispatchUi({ type: UI_ACTION.SET_SELECTED_TEMPLATE, templateId })
+    }
+  }, [])
+  const cvLibrary = useCvLibrary({
+    formData,
+    selectedTemplate,
+    locale,
+    showToast,
+    markCvSaved,
+    saveDelayMs: HISTORY_COMMIT_DELAY_MS,
+    canReattach: Boolean(initialSession.restoredFromSession) && sessionRestoreEnabled,
+    onReattach: handleReattachSavedCv,
+  })
+  const { detach: detachSavedCv } = cvLibrary
+  const applicationLog = useApplications({ version: applicationsVersion, locale, showToast })
+  const { refresh: refreshApplications } = applicationLog
 
   useEffect(() => {
     if (initialSession.storageIssue) {
@@ -675,9 +759,10 @@ function ResumeBuilderPage({
     }
   }, [initialSession])
 
-  // Strip ?example=/?blank=/?style= so a reload doesn't re-apply them on top of
-  // edits. Always strip, whether or not the example loaded: a restored
-  // session also ignores all three.
+  // Strip ?example=/?blank=/?style=/?open= so a reload doesn't re-apply them on
+  // top of edits. Always strip, whether or not the example loaded: a restored
+  // session also ignores the first three (?open= only opens a panel, so it
+  // still applies to a restored CV).
   useEffect(() => {
     const url = new URL(window.location.href)
     let paramsChanged = false
@@ -691,6 +776,10 @@ function ResumeBuilderPage({
     }
     if (url.searchParams.has('style')) {
       url.searchParams.delete('style')
+      paramsChanged = true
+    }
+    if (url.searchParams.has('open')) {
+      url.searchParams.delete('open')
       paramsChanged = true
     }
     if (paramsChanged) {
@@ -711,17 +800,19 @@ function ResumeBuilderPage({
         // comment. The builder stays on the blank CV it already showed;
         // this toast is just so the visitor knows the link didn't work,
         // rather than silently getting a blank CV with no explanation.
-        showToast(locale === 'fi' ? 'Esimerkkiä ei voitu ladata.' : "Couldn't load that example.", 'error')
+        showToast(builder.t(locale, 'start.exampleFailed'), 'error')
         return
       }
       // ?style= wins over any look the example stores for this template.
       const startCv = withStyleVariant(exampleCv, selectedTemplate, initialSession.pendingStyleVariantId ?? DEFAULT_STYLE_VARIANT_ID)
+      // Saved or opened while the example loaded: that CV must not get it.
+      detachSavedCv()
       dispatchFormData({ type: FORM_ACTION.SET_FORM_DATA, formData: startCv })
       markCvSaved(startCv)
       markCvPristine(startCv)
       applyStoredStyleVariantLook(startCv, selectedTemplate)
       const roleLabel = EXAMPLES[exampleId].role[locale === 'fi' ? 'fi' : 'en']
-      showToast(locale === 'fi' ? `Esimerkki ladattu: ${roleLabel}.` : `Loaded the ${roleLabel} example.`)
+      showToast(builder.t(locale, 'start.exampleLoaded', { role: roleLabel }))
     })
     return () => { cancelled = true }
     // Mount-only: the session decision is made once, like initialSession itself.
@@ -805,10 +896,17 @@ function ResumeBuilderPage({
   const [isPdfPreviewOpen, setIsPdfPreviewOpen] = useState(false)
   const [pdfPaper, setPdfPaper] = useState('a4')
   const [pdfFit, setPdfFit] = useState('auto')
+  // 'cv', or 'letter' when the cover letter dialog's Download PDF opened it
+  // (1.7.9); closing a letter's preview returns to the letter dialog.
+  const [pdfPreviewKind, setPdfPreviewKind] = useState('cv')
 
   const handleClosePdfPreview = useCallback(() => {
     setIsPdfPreviewOpen(false)
-  }, [])
+
+    if (pdfPreviewKind === 'letter') {
+      setIsCoverLetterOpen(true)
+    }
+  }, [pdfPreviewKind])
 
   // One render at a time: each lays the CV out in its own off-screen copy and
   // briefly re-lays-out the export source, so two at once (options flipped
@@ -828,9 +926,7 @@ function ResumeBuilderPage({
 
       if (!didSyncPreviewMode) {
         throw new Error(
-          locale === 'fi'
-            ? `Esikatselutila ei ole synkronoitu (${exportPdfMode.toUpperCase()}). Yritä hetken kuluttua uudelleen.`
-            : `Preview mode is not synced (${exportPdfMode.toUpperCase()}). Try exporting again in a moment.`,
+          builder.t(locale, 'export.previewModeNotSynced', { mode: exportPdfMode.toUpperCase() }),
         )
       }
 
@@ -846,9 +942,7 @@ function ResumeBuilderPage({
           || 'unknown'
 
         throw new Error(
-          locale === 'fi'
-            ? `Pohjan esikatselu ei ole vielä synkronoitu (odotettu ${expectedVariant}, saatu ${activeVariant}). Yritä uudelleen.`
-            : `Template preview is not synced yet (expected ${expectedVariant}, got ${activeVariant}). Try again.`,
+          builder.t(locale, 'export.previewVariantNotSynced', { expected: String(expectedVariant), actual: activeVariant }),
         )
       }
 
@@ -864,7 +958,7 @@ function ResumeBuilderPage({
         template: selectedTemplate,
         variant: selectedTemplate,
         atsFriendlyMode,
-        locale,
+        locale: cvLocale,
         paper,
         fit,
       })
@@ -873,7 +967,18 @@ function ResumeBuilderPage({
 
     pdfRenderQueueRef.current = next
     return next
-  }, [atsFriendlyMode, exportFileName, formData, locale, previewRef, selectedTemplate])
+  }, [atsFriendlyMode, cvLocale, exportFileName, formData, locale, previewRef, selectedTemplate])
+
+  // The preview's "What a parser reads" tab (1.7.4): the same PDF, read back
+  // by the CV file import's reader and parser, and compared with the CV.
+  const readPdfAsParser = useCallback(async (rendered) => {
+    const [{ renderedCvPdfToBlob }, { readCvPdfAsParser }] = await Promise.all([
+      import('../utils/exporters'),
+      import('../utils/parserView'),
+    ])
+
+    return readCvPdfAsParser(await renderedCvPdfToBlob(rendered), formData, cvLocale)
+  }, [cvLocale, formData])
 
   const handleDownloadPdfPreview = useCallback(async (rendered) => {
     const exportLabel = atsFriendlyMode ? 'ATS PDF' : 'Designer PDF'
@@ -886,18 +991,17 @@ function ResumeBuilderPage({
       const hiddenSections = listSectionsHiddenByTemplate(formData, selectedTemplate, locale)
 
       setIsPdfPreviewOpen(false)
+      const blanks = countBlankBullets(formData)
+
       showToast(
-        locale === 'fi'
-          ? `${exportLabel} on ladattu.${hiddenSections ? ` Tämä pohja ei näytä osioita: ${hiddenSections}.` : ''}`
-          : `${exportLabel} export downloaded.${hiddenSections ? ` This template doesn't show: ${hiddenSections}.` : ''}`,
+        downloadedToast(exportLabel, hiddenSections, blanks, locale),
+        blanks ? 'info' : 'success',
       )
     } catch (error) {
       showToast(
         error instanceof Error && error.message
           ? error.message
-          : locale === 'fi'
-            ? `${exportLabel}-vienti epäonnistui.`
-            : `Failed to export ${exportLabel}.`,
+          : builder.t(locale, 'export.failed', { label: exportLabel }),
         'error',
       )
     } finally {
@@ -921,12 +1025,12 @@ function ResumeBuilderPage({
 
     const toastLabel =
       type === 'pdf-designer'
-        ? locale === 'fi' ? 'Valmistellaan PDF-vientiä...' : 'Preparing PDF export...'
+        ? builder.t(locale, 'export.preparingPdf')
         : type === 'html'
-          ? locale === 'fi' ? 'Valmistellaan HTML-vientiä...' : 'Preparing HTML export...'
+          ? builder.t(locale, 'export.preparingHtml')
           : type === 'docx'
-            ? locale === 'fi' ? 'Valmistellaan Word-vientiä...' : 'Preparing Word export...'
-            : locale === 'fi' ? 'Valmistellaan JSON-vientiä...' : 'Preparing JSON export...'
+            ? builder.t(locale, 'export.preparingWord')
+            : builder.t(locale, 'export.preparingJson')
 
     if (type !== 'pdf-designer') {
       showToast(toastLabel, 'info')
@@ -942,9 +1046,7 @@ function ResumeBuilderPage({
       if (type === 'pdf-designer') {
         if (isCvBlank(formData)) {
           showToast(
-            locale === 'fi'
-              ? 'CV on vielä tyhjä. Lisää tietosi ja vie PDF sitten.'
-              : 'Your CV is still empty. Add your details, then export the PDF.',
+            builder.t(locale, 'export.emptyCv'),
             'error',
           )
           return
@@ -952,6 +1054,7 @@ function ResumeBuilderPage({
 
         // The preview checks the export source is in sync, builds the pages
         // and downloads them (renderPdfPreview, handleDownloadPdfPreview).
+        setPdfPreviewKind('cv')
         setIsPdfPreviewOpen(true)
         return
       }
@@ -962,14 +1065,14 @@ function ResumeBuilderPage({
       }
 
       if (type === 'html') {
-        exportCvAsHtml(formData, exportFileName, { locale, template: selectedTemplate })
+        exportCvAsHtml(formData, exportFileName, { locale: cvLocale, template: selectedTemplate })
       }
 
       if (type === 'docx') {
         const { exportCvAsDocx } = await import('../utils/docxExport')
         await exportCvAsDocx(formData, exportFileName, {
           template: selectedTemplate,
-          locale,
+          locale: cvLocale,
           accentColor: resolveTemplateAccent(templateAccentColors, selectedTemplate),
         })
       }
@@ -980,24 +1083,23 @@ function ResumeBuilderPage({
         ? listSectionsHiddenByTemplate(formData, selectedTemplate, locale)
         : ''
 
+      const blanks = countBlankBullets(formData)
+
       showToast(
-        locale === 'fi'
-          ? `${exportLabel} on ladattu.${hiddenSections ? ` Tämä pohja ei näytä osioita: ${hiddenSections}.` : ''}`
-          : `${exportLabel} export downloaded.${hiddenSections ? ` This template doesn't show: ${hiddenSections}.` : ''}`,
+        downloadedToast(exportLabel, hiddenSections, blanks, locale),
+        blanks ? 'info' : 'success',
       )
     } catch (error) {
       showToast(
         error instanceof Error
           ? error.message
-          : locale === 'fi'
-            ? `${exportLabel}-vienti epäonnistui.`
-            : `Failed to export ${exportLabel}.`,
+          : builder.t(locale, 'export.failed', { label: exportLabel }),
         'error',
       )
     } finally {
       dispatchUi({ type: UI_ACTION.SET_ACTIVE_EXPORT, value: '' })
     }
-  }, [atsFriendlyMode, exportFileName, formData, locale, markCvSaved, selectedTemplate, templateAccentColors])
+  }, [atsFriendlyMode, cvLocale, exportFileName, formData, locale, markCvSaved, selectedTemplate, templateAccentColors])
 
   const handleImportClick = useCallback(() => {
     importInputRef.current?.click()
@@ -1015,38 +1117,36 @@ function ResumeBuilderPage({
     try {
       if (file.size > MAX_IMPORT_FILE_SIZE_BYTES) {
         showToast(
-          locale === 'fi'
-            ? 'Tiedosto on liian suuri. Tuetun koko on enintään 5 Mt.'
-            : 'File is too large. Maximum supported size is 5MB.',
+          builder.t(locale, 'import.tooLarge'),
           'error',
         )
         return
       }
 
-      showToast(locale === 'fi' ? `Tuodaan ${file.name}...` : `Importing ${file.name}...`, 'info')
+      showToast(builder.t(locale, 'import.importingJson', { name: file.name }), 'info')
       const fileText = await file.text()
       const parsedValue = JSON.parse(fileText)
       const importedData = parseImportedCvData(parsedValue)
 
+      // A different CV: it must not be auto-saved over the saved one that was open.
+      detachSavedCv()
       dispatchFormData({ type: FORM_ACTION.SET_FORM_DATA, formData: importedData })
       markCvSaved(importedData)
       applyStoredStyleVariantLook(importedData, selectedTemplate)
       setStorageValue(CV_ONBOARDING_SEEN_STORAGE_KEY, 'true')
       setIsImportOpen(false)
-      showToast(locale === 'fi' ? `CV-tiedot tuotu tiedostosta ${file.name}.` : `Imported CV data from ${file.name}.`)
+      showToast(builder.t(locale, 'import.importedJson', { name: file.name }))
     } catch (error) {
       if (error instanceof SyntaxError) {
         showToast(
-          locale === 'fi'
-            ? 'Virheellinen JSON-tiedosto. Lataa kelvollinen PortifyCV-vienti, jossa on fullName, title, skills, experience, education ja links.'
-            : 'Invalid JSON file. Upload a valid PortifyCV export with fullName, title, skills, experience, education, and links.',
+          builder.t(locale, 'import.invalidJson'),
           'error',
         )
       } else {
         showToast(
           error instanceof Error
             ? error.message
-            : locale === 'fi' ? 'Valitun tiedoston tuonti epäonnistui.' : 'Failed to import the selected file.',
+            : builder.t(locale, 'import.failed'),
           'error',
         )
       }
@@ -1054,7 +1154,82 @@ function ResumeBuilderPage({
       dispatchUi({ type: UI_ACTION.SET_IMPORTING, value: false })
       event.target.value = ''
     }
-  }, [applyStoredStyleVariantLook, dispatchFormData, locale, markCvSaved, selectedTemplate, setStorageValue])
+  }, [applyStoredStyleVariantLook, detachSavedCv, dispatchFormData, locale, markCvSaved, selectedTemplate, setStorageValue])
+
+  const handleImportCvFileClick = useCallback(() => {
+    importCvFileInputRef.current?.click()
+  }, [])
+
+  // The user's existing CV as a PDF or Word file (1.7.0). Read and parsed in
+  // the browser — both modules, and pdf.js behind them, load only here.
+  const handleImportCvFile = useCallback(async (event) => {
+    const [file] = event.target.files ?? []
+
+    if (!file) {
+      return
+    }
+
+    dispatchUi({ type: UI_ACTION.SET_IMPORTING, value: true })
+
+    try {
+      if (file.size > MAX_IMPORT_FILE_SIZE_BYTES) {
+        showToast(
+          builder.t(locale, 'import.tooLarge'),
+          'error',
+        )
+        return
+      }
+
+      showToast(builder.t(locale, 'import.reading', { name: file.name }), 'info')
+      const [{ extractCvFileText }, { parseCvText }, { isLinkedInPdf, parseLinkedInText }] = await Promise.all([
+        import('../utils/cvFileText'),
+        import('../utils/cvTextImport'),
+        import('../utils/linkedInImport'),
+      ])
+      const lines = await extractCvFileText(file)
+      // A LinkedIn "Save to PDF" profile (1.7.10) has its own reader; when it
+      // finds nothing the file is read like any other CV.
+      const { data: importedData, summary } =
+        (isLinkedInPdf(lines) && parseLinkedInText(lines, { locale })) || parseCvText(lines, { locale })
+
+      // Same action as JSON import, so the toolbar undo arrow restores the
+      // previous CV. Unlike a JSON backup this is not marked saved: the
+      // imported CV exists nowhere but this tab.
+      detachSavedCv()
+      dispatchFormData({ type: FORM_ACTION.SET_FORM_DATA, formData: importedData })
+      applyStoredStyleVariantLook(importedData, selectedTemplate)
+      setStorageValue(CV_ONBOARDING_SEEN_STORAGE_KEY, 'true')
+      setIsImportOpen(false)
+
+      const found = [
+        builder.t(locale, 'import.counts.jobs', { count: summary.experience }),
+        builder.t(locale, 'import.counts.degrees', { count: summary.education }),
+        builder.t(locale, 'import.counts.skills', { count: summary.skills }),
+      ].join(', ')
+      showToast(
+        summary.source === 'linkedin'
+          ? builder.t(locale, 'import.linkedIn', { found })
+          : builder.t(locale, 'import.file', { name: file.name, found }),
+      )
+    } catch (error) {
+      const messages = {
+        unsupported: builder.t(locale, 'import.unsupported'),
+        'no-text': builder.t(locale, 'import.noText'),
+        unreadable: builder.t(locale, 'import.unreadable'),
+      }
+
+      showToast(
+        messages[error?.code]
+          ?? (error instanceof Error && error.message
+            ? error.message
+            : builder.t(locale, 'import.failed')),
+        'error',
+      )
+    } finally {
+      dispatchUi({ type: UI_ACTION.SET_IMPORTING, value: false })
+      event.target.value = ''
+    }
+  }, [applyStoredStyleVariantLook, detachSavedCv, dispatchFormData, locale, selectedTemplate, setStorageValue])
 
   const handleResetForm = useCallback(() => {
     window.clearTimeout(resetConfirmTimeoutRef.current)
@@ -1068,17 +1243,17 @@ function ResumeBuilderPage({
     }
 
     setResetConfirmArmed(false)
+    // Clearing empties the screen, not the saved CV that was open on it.
+    detachSavedCv()
     markCvPristine(createInitialCvData())
     dispatchFormData({ type: FORM_ACTION.RESET_FORM })
     // A cleared CV stores no variants, so every template goes back to its
     // original look (accent, plus the selected template's font/headings).
     applyStoredStyleVariantLook(null, selectedTemplate)
     showToast(
-      locale === 'fi'
-        ? 'CV tyhjennetty. Palauta työkalupalkin kumoa-nuolella.'
-        : 'CV cleared. Restore it with the toolbar undo arrow.',
+      builder.t(locale, 'clear.done'),
     )
-  }, [applyStoredStyleVariantLook, dispatchFormData, locale, markCvPristine, resetConfirmArmed, selectedTemplate])
+  }, [applyStoredStyleVariantLook, detachSavedCv, dispatchFormData, locale, markCvPristine, resetConfirmArmed, selectedTemplate])
 
   useEffect(() => () => window.clearTimeout(resetConfirmTimeoutRef.current), [])
 
@@ -1091,20 +1266,19 @@ function ResumeBuilderPage({
     const replacesOwnCv = JSON.stringify(current) !== JSON.stringify(demo)
       && (Boolean(current.fullName?.trim())
         || CV_SECTION_ORDER_KEYS.some((section) => hasSectionContent(current, section)))
+    detachSavedCv()
     dispatchFormData({ type: FORM_ACTION.SET_FORM_DATA, formData: demo })
     markCvSaved(demo)
     applyStoredStyleVariantLook(demo, selectedTemplate)
     setStorageValue(CV_ONBOARDING_SEEN_STORAGE_KEY, 'true')
     if (replacesOwnCv) {
       showToast(
-        locale === 'fi'
-          ? 'Demo-CV ladattu. Palauta oma CV:si työkalupalkin kumoa-nuolella.'
-          : 'Demo CV loaded. Get your own CV back with the toolbar undo arrow.',
+        builder.t(locale, 'demo.replaced'),
       )
     } else {
-      showToast(locale === 'fi' ? 'Demo-CV ladattu.' : 'Demo CV loaded.')
+      showToast(builder.t(locale, 'demo.loaded'))
     }
-  }, [applyStoredStyleVariantLook, dispatchFormData, formDataRef, locale, markCvPristine, markCvSaved, selectedTemplate, setStorageValue])
+  }, [applyStoredStyleVariantLook, detachSavedCv, dispatchFormData, formDataRef, locale, markCvPristine, markCvSaved, selectedTemplate, setStorageValue])
 
   const handlePasteCvImport = useCallback(() => {
     try {
@@ -1114,12 +1288,12 @@ function ResumeBuilderPage({
       dispatchUi({ type: UI_ACTION.SET_PASTED_CV_TEXT, value: '' })
       setStorageValue(CV_ONBOARDING_SEEN_STORAGE_KEY, 'true')
       setIsImportOpen(false)
-      showToast(locale === 'fi' ? 'Liitetty CV-teksti tuotu.' : 'Pasted CV text imported.')
+      showToast(builder.t(locale, 'import.pasted'))
     } catch (error) {
       showToast(
         error instanceof Error
           ? error.message
-          : locale === 'fi' ? 'Liitetyn CV-tekstin jäsentäminen epäonnistui.' : 'Failed to parse pasted CV text.',
+          : builder.t(locale, 'import.pasteFailed'),
         'error',
       )
     }
@@ -1129,14 +1303,27 @@ function ResumeBuilderPage({
     let shareUrl
 
     try {
-      shareUrl = buildShareUrl(formData, { templateId: selectedTemplate })
+      // The link carries what the sender sees (1.7.12): the template, its
+      // look as tweaked, and the PDF preview's paper and fit. The CV's
+      // language is sent resolved ('cl' always written), so a CV that
+      // follows a Finnish app stays Finnish for an English recipient.
+      shareUrl = buildShareUrl({ ...formData, cvLanguage: cvLocale }, {
+        templateId: selectedTemplate,
+        look: {
+          accent: resolveTemplateAccent(templateAccentColors, selectedTemplate),
+          fontId: cvFontId,
+          headingColor: cvHeadingColor,
+          variantHeadingColor: getTemplateVariant(selectedTemplate, styleVariantId)?.headingColor ?? '',
+          nameAlignment: classicNameAlignment,
+          atsFriendlyMode,
+        },
+        pdf: { paper: pdfPaper, fit: pdfFit },
+      })
     } catch (error) {
       showToast(
         error instanceof Error
           ? error.message
-          : locale === 'fi'
-            ? 'Tälle CV:lle ei voitu luoda jaettavaa linkkiä.'
-            : 'Failed to create a shareable link for this CV.',
+          : builder.t(locale, 'share.failed'),
         'error',
       )
       return
@@ -1149,9 +1336,7 @@ function ResumeBuilderPage({
       await window.navigator.clipboard.writeText(shareUrl)
     } catch {
       showToast(
-        locale === 'fi'
-          ? 'Leikepöydälle kopiointi epäonnistui. Kopioi linkki selaimen osoiterivilta.'
-          : 'Could not copy to the clipboard. Copy the link from your browser address bar instead.',
+        builder.t(locale, 'share.copyFailed'),
         'error',
       )
       return
@@ -1160,25 +1345,26 @@ function ResumeBuilderPage({
     if (!shareWarningShownRef.current) {
       shareWarningShownRef.current = true
       showToast(
-        locale === 'fi'
-          ? 'Huom: jakolinkki sisältää CV-tietosi URL:ssa. Jaa vain luotetuille vastaanottajille.'
-          : 'Note: the share link embeds your CV data in the URL. Share it only with trusted recipients.',
+        builder.t(locale, 'share.warning'),
         'info',
       )
     }
 
     if (shareLinkOmitsImages(formData)) {
       showToast(
-        locale === 'fi'
-          ? 'Jakolinkki kopioitu. Kuvat jäävät linkin ulkopuolelle — jaa JSON, jos ne tarvitaan.'
-          : 'Share link copied. Images are left out of the link — share the JSON export if they are needed.',
+        builder.t(locale, 'share.copiedNoImages'),
         'info',
       )
       return
     }
 
-    showToast(locale === 'fi' ? 'Jakolinkki kopioitu leikepöydälle.' : 'Share link copied to clipboard.')
-  }, [formData, locale, selectedTemplate])
+    showToast(
+      builder.t(locale, 'share.copied'),
+    )
+  }, [
+    atsFriendlyMode, classicNameAlignment, cvFontId, cvHeadingColor, cvLocale, formData, locale, pdfFit, pdfPaper,
+    selectedTemplate, styleVariantId, templateAccentColors,
+  ])
 
   const handleToggleAtsFriendlyMode = useCallback(() => {
     dispatchUi({ type: UI_ACTION.TOGGLE_ATS_MODE })
@@ -1191,6 +1377,10 @@ function ResumeBuilderPage({
   const handleTemplateAccentColorChange = useCallback((color) => {
     dispatchUi({ type: UI_ACTION.SET_TEMPLATE_ACCENT_COLOR, templateId: selectedTemplate, color })
   }, [selectedTemplate])
+
+  const handleCvLanguageChange = useCallback((cvLanguage) => {
+    dispatchFormData({ type: FORM_ACTION.SET_ROOT_FIELD, field: 'cvLanguage', value: cvLanguage })
+  }, [dispatchFormData])
 
   const handleClassicNameAlignmentChange = useCallback((alignment) => {
     dispatchUi({ type: UI_ACTION.SET_CLASSIC_NAME_ALIGNMENT, alignment })
@@ -1251,9 +1441,7 @@ function ResumeBuilderPage({
 
       if (hiddenSections) {
         showToast(
-          locale === 'fi'
-            ? `Tämä pohja ei näytä osioita: ${hiddenSections}. Tietosi säilyvät.`
-            : `This template doesn't show: ${hiddenSections}. Your data is kept.`,
+          builder.t(locale, 'template.hiddenSections', { sections: hiddenSections }),
           'info',
         )
       }
@@ -1300,21 +1488,235 @@ function ResumeBuilderPage({
     [dispatchUi],
   )
 
-  const handleOpenCoverLetter = useCallback(() => {
+  // The letter's latest value, read by every letter edit. Each user action
+  // dispatches ONE whole next letter built from this, so two fields changed in
+  // the same tick (prefill on open, generate) cannot overwrite each other.
+  const coverLetterRef = useRef(formData.coverLetter)
+  useEffect(() => {
+    coverLetterRef.current = formData.coverLetter
+  }, [formData.coverLetter])
+
+  const updateCoverLetter = useCallback((patch) => {
+    const next = { ...coverLetterRef.current, ...patch }
+    coverLetterRef.current = next
+    dispatchFormData({ type: FORM_ACTION.SET_ROOT_FIELD, field: 'coverLetter', value: next })
+  }, [dispatchFormData])
+
+  const openCoverLetterDialog = useCallback(() => {
+    if (!coverLetterRef.current.role.trim() && jobDescription.trim()) {
+      const adTitle = jobTitleFromAd(jobDescription)
+      if (adTitle) updateCoverLetter({ role: adTitle })
+    }
     setIsCoverLetterOpen(true)
-  }, [])
+  }, [jobDescription, updateCoverLetter])
+
+  const handleOpenCoverLetter = openCoverLetterDialog
 
   const handleOpenSettings = useCallback(() => {
+    // The Delete all applications row needs a count that is current.
+    refreshApplications()
     setIsSettingsOpen(true)
-  }, [])
+  }, [refreshApplications])
 
   const handleOpenImport = useCallback(() => setIsImportOpen(true), [])
+
+  // ── Saved CVs (1.7.1) ──
+  // Opening My CVs (either tab) reads the applications again, so one
+  // logged in another tab shows here.
+  const openSavedCvs = useCallback((view, suggestedName = null) => {
+    if (view !== 'save') refreshApplications()
+    setSavedCvsUnsaved(hasUnsavedCvChanges())
+    setSavedCvsSuggestedName(suggestedName)
+    setSavedCvsView(view)
+  }, [hasUnsavedCvChanges, refreshApplications])
+  const handleSavedCvsViewChange = useCallback((view) => {
+    if (view === 'applications') refreshApplications()
+    setSavedCvsView(view)
+  }, [refreshApplications])
+  const handleOpenSavedCvs = useCallback(() => {
+    cvLibrary.refreshSavedCvs()
+    openSavedCvs('list')
+  }, [cvLibrary, openSavedCvs])
+  // An application's full record, files included. Null (after a toast)
+  // when it is gone or the database can't be read.
+  const readApplication = useCallback(async (id) => {
+    try {
+      const record = await getApplication(id)
+      if (record) return record
+      refreshApplications()
+      showToast(
+        builder.t(locale, 'applications.gone'),
+        'error',
+      )
+    } catch {
+      showToast(builder.t(locale, 'applications.openFailed'), 'error')
+    }
+    return null
+  }, [locale, refreshApplications])
+  // View sent: one dialog at a time, so My CVs closes while it is open and
+  // comes back on the Applications tab when it closes.
+  const handleViewApplication = useCallback(async (id) => {
+    const record = await readApplication(id)
+    if (!record) return
+    setSavedCvsView(null)
+    setViewedApplication(record)
+  }, [readApplication])
+  const handleCloseViewedApplication = useCallback(() => {
+    setViewedApplication(null)
+    openSavedCvs('applications')
+  }, [openSavedCvs])
+  // Start new CV from it: the CV that was sent, as a new unsaved CV in the
+  // template (a retired one through its replacement, an unknown one as the
+  // default) and look it was sent in. One undo step, like a gallery Use,
+  // so Undo brings back the previous CV, template and look together; ATS
+  // mode and name alignment are set too, but not undone, as everywhere.
+  const handleStartFromApplication = useCallback(async (id) => {
+    const record = viewedApplication?.id === id ? viewedApplication : await readApplication(id)
+    if (!record) return
+
+    let data
+    try {
+      data = parseImportedCvData(record.source?.data)
+    } catch {
+      showToast(
+        builder.t(locale, 'applications.cvFailed'),
+        'error',
+      )
+      return
+    }
+
+    const templateId = resolveTemplateId(record.source?.templateId) ?? defaultTemplateId
+    const stored = record.source?.look ?? {}
+    // The look the CV's stored style variant gives, then what was really
+    // on screen when it was sent, where the record has it.
+    const look = pickTemplateLook(applyStoredLooks({ ...uiState, selectedTemplate: templateId }, data, templateId))
+    if (typeof stored.accentColor === 'string' && stored.accentColor) {
+      look.templateAccentColors = { ...look.templateAccentColors, [templateId]: stored.accentColor }
+    }
+    if (typeof stored.cvFontId === 'string' && stored.cvFontId) look.cvFontId = stored.cvFontId
+    if (typeof stored.cvHeadingColor === 'string') look.cvHeadingColor = stored.cvHeadingColor
+
+    // A different CV: it must not be auto-saved over the saved one that was open.
+    detachSavedCv()
+    recordTemplateLookStep({ skipNextCommit: data !== formData })
+    dispatchFormData({ type: FORM_ACTION.SET_FORM_DATA, formData: data })
+    dispatchUi({ type: UI_ACTION.RESTORE_TEMPLATE_LOOK, look })
+    if (typeof stored.atsFriendlyMode === 'boolean' && stored.atsFriendlyMode !== atsFriendlyMode) {
+      dispatchUi({ type: UI_ACTION.TOGGLE_ATS_MODE })
+    }
+    if (typeof stored.classicNameAlignment === 'string') {
+      dispatchUi({ type: UI_ACTION.SET_CLASSIC_NAME_ALIGNMENT, alignment: stored.classicNameAlignment })
+    }
+
+    setViewedApplication(null)
+    setSavedCvsView(null)
+    showToast(builder.t(locale, 'applications.startedFrom', { company: record.company }))
+  }, [atsFriendlyMode, detachSavedCv, dispatchFormData, formData, locale, readApplication, recordTemplateLookStep, uiState, viewedApplication])
+  const handleCloseSavedCvs = useCallback(() => setSavedCvsView(null), [])
+  // Opens the dialog once the database has answered, so a browser that
+  // blocks it shows why straight away rather than after Save.
+  const handleOpenMarkApplied = useCallback(async () => {
+    if (isApplicationLogUsable) {
+      try {
+        await countApplications()
+      } catch (error) {
+        if (error?.code === 'unavailable') setIsApplicationLogUsable(false)
+      }
+    }
+    setIsMarkAppliedOpen(true)
+  }, [isApplicationLogUsable])
+  const handleCloseMarkApplied = useCallback(() => setIsMarkAppliedOpen(false), [])
+  // The toolbar button. Not saved yet: ask for a name. Saved: the list.
+  // Paused by another tab's save: this press is the "keep mine" the toast
+  // asked for.
+  const handleSaveCvClick = useCallback(() => {
+    if (cvLibrary.activeCv && (cvLibrary.saveState === 'conflict' || cvLibrary.saveState === 'error')) {
+      cvLibrary.saveNow()
+    } else if (cvLibrary.activeCv) {
+      handleOpenSavedCvs()
+    } else {
+      openSavedCvs('save')
+    }
+  }, [cvLibrary, handleOpenSavedCvs, openSavedCvs])
+  const handleSaveCvAs = useCallback(async (name) => {
+    if (await cvLibrary.saveAs(name)) {
+      setStorageValue(CV_ONBOARDING_SEEN_STORAGE_KEY, 'true')
+      setSavedCvsView(null)
+    }
+  }, [cvLibrary, setStorageValue])
+  // Puts a saved CV on screen as a CV of its own: its template, a clean
+  // undo history, and nothing to ask about on leaving.
+  const applySavedCv = useCallback(({ data, templateId }) => {
+    const nextTemplateId = resolveTemplateId(templateId) ?? selectedTemplate
+
+    dispatchFormData({ type: FORM_ACTION.SET_FORM_DATA, formData: data })
+    if (nextTemplateId !== selectedTemplate) {
+      dispatchUi({ type: UI_ACTION.SET_SELECTED_TEMPLATE, templateId: nextTemplateId })
+    }
+    applyStoredStyleVariantLook(data, nextTemplateId)
+    resetHistory(data)
+    markCvSaved(data)
+    return nextTemplateId
+  }, [applyStoredStyleVariantLook, dispatchFormData, markCvSaved, resetHistory, selectedTemplate])
+  const handleOpenSavedCv = useCallback(async (id) => {
+    if (await cvLibrary.openCv(id, applySavedCv)) {
+      setStorageValue(CV_ONBOARDING_SEEN_STORAGE_KEY, 'true')
+      setSavedCvsView(null)
+      const opened = cvLibrary.savedCvs.find((cv) => cv.id === id)
+      showToast(opened?.name == null
+        ? builder.t(locale, 'savedCvs.openedUnnamed')
+        : builder.t(locale, 'savedCvs.opened', { name: opened.name }))
+    }
+  }, [applySavedCv, cvLibrary, locale, setStorageValue])
+  const handleDuplicateSavedCv = useCallback(async (id) => {
+    const copyId = await cvLibrary.duplicateCv(id)
+
+    if (copyId && await cvLibrary.openCv(copyId, applySavedCv)) {
+      setSavedCvsView(null)
+      showToast(builder.t(locale, 'savedCvs.copyOpened'))
+    }
+  }, [applySavedCv, cvLibrary, locale])
+  const handleNewCv = useCallback(() => {
+    const blank = createInitialCvData()
+
+    detachSavedCv()
+    dispatchFormData({ type: FORM_ACTION.SET_FORM_DATA, formData: blank })
+    applyStoredStyleVariantLook(null, selectedTemplate)
+    resetHistory(blank)
+    markCvPristine(blank)
+    markCvSaved(blank)
+    setSavedCvsView(null)
+    showToast(builder.t(locale, 'savedCvs.newCv'))
+  }, [applyStoredStyleVariantLook, detachSavedCv, dispatchFormData, locale, markCvPristine, markCvSaved, resetHistory, selectedTemplate])
+  const savedCvTemplateLabels = useMemo(
+    () => Object.fromEntries(templates.map((template) => [template.id, template.label])),
+    [templates],
+  )
+  const savedCvStatus = useMemo(() => ({
+    isSaved: Boolean(cvLibrary.activeCv),
+    name: cvLibrary.activeCv?.name ?? '',
+    needsAttention: cvLibrary.saveState === 'conflict' || cvLibrary.saveState === 'error',
+    count: cvLibrary.savedCvs.length,
+  }), [cvLibrary.activeCv, cvLibrary.saveState, cvLibrary.savedCvs.length])
+  // The job-ad box's "Save a copy for this job": a saved CV of its own to
+  // tailor, named after the ad's first line when that reads like a title.
+  // A saved CV that was open stays as it was last saved.
+  const handleSaveCopyForJob = useCallback(() => {
+    const jobTitle = jobTitleFromAd(jobDescription)
+    const base = cvLibrary.activeCv?.name ?? defaultCvName(formData, locale)
+    const suffix = jobTitle
+      ? jobTitle
+      : builder.t(locale, 'savedCvs.tailored')
+
+    setIsAtsCheckOpen(false)
+    openSavedCvs('save', `${base} – ${suffix}`.slice(0, MAX_CV_NAME_LENGTH))
+  }, [cvLibrary.activeCv, formData, jobDescription, locale, openSavedCvs])
   const handleCloseImport = useCallback(() => setIsImportOpen(false), [])
   const handleOpenAtsCheck = useCallback(() => setIsAtsCheckOpen(true), [])
   const handleCloseAtsCheck = useCallback(() => setIsAtsCheckOpen(false), [])
 
   const handleLocaleChange = useCallback((nextLocale) => {
-    dispatchUi({ type: UI_ACTION.SET_LOCALE, locale: nextLocale === 'fi' ? 'fi' : 'en' })
+    dispatchUi({ type: UI_ACTION.SET_LOCALE, locale: normalizeLocale(nextLocale) })
   }, [])
 
   const handleNavigate = useCallback((item) => {
@@ -1324,7 +1726,7 @@ function ResumeBuilderPage({
       } else if (item.id === 'settings') {
         setIsSettingsOpen(true)
       } else if (item.id === 'coverLetter') {
-        setIsCoverLetterOpen(true)
+        openCoverLetterDialog()
       }
       return
     }
@@ -1336,7 +1738,7 @@ function ResumeBuilderPage({
       scrollSectionIntoView(container, target)
       setActiveSectionId(item.id)
     }
-  }, [])
+  }, [openCoverLetterDialog])
 
   const handleManageSections = useCallback(() => {
     setIsSettingsOpen(false)
@@ -1380,12 +1782,10 @@ function ResumeBuilderPage({
   const handleCopyBadgeSnippet = useCallback(async (snippet) => {
     try {
       await window.navigator.clipboard.writeText(snippet)
-      showToast(locale === 'fi' ? 'Tunnuksen HTML kopioitu leikepöydälle.' : 'Badge HTML copied to clipboard.')
+      showToast(builder.t(locale, 'badge.copied'))
     } catch {
       showToast(
-        locale === 'fi'
-          ? 'Kopiointi epäonnistui. Kopioi HTML manuaalisesti.'
-          : 'Could not copy to the clipboard. Copy the HTML manually instead.',
+        builder.t(locale, 'badge.copyFailed'),
         'error',
       )
     }
@@ -1638,6 +2038,10 @@ function ResumeBuilderPage({
       onOpenSettings: handleOpenSettings,
       onOpenCoverLetter: handleOpenCoverLetter,
       onOpenImport: handleOpenImport,
+      savedCvStatus,
+      onSaveCv: handleSaveCvClick,
+      onOpenSavedCvs: handleOpenSavedCvs,
+      onMarkApplied: handleOpenMarkApplied,
       onClearCv: handleResetForm,
       isClearArmed: resetConfirmArmed,
       builderMode,
@@ -1655,6 +2059,7 @@ function ResumeBuilderPage({
     isFullscreenPreview, handleToggleFullscreenPreview,
     isResponsivePreview, handleToggleResponsivePreview,
     handleOpenSettings, handleOpenCoverLetter, handleOpenImport,
+    savedCvStatus, handleSaveCvClick, handleOpenSavedCvs, handleOpenMarkApplied,
     handleResetForm, resetConfirmArmed,
     builderMode, handleSetBuilderMode,
     onHeaderChange,
@@ -1671,9 +2076,7 @@ function ResumeBuilderPage({
   const handleAddMissingKeyword = useCallback((keyword) => {
     if (formData.skills.some((skill) => skill.toLowerCase() === keyword.toLowerCase())) {
       showToast(
-        locale === 'fi'
-          ? `"${keyword}" löytyy jo taidoista.`
-          : `"${keyword}" is already in your skills.`,
+        builder.t(locale, 'keywords.alreadyThere', { keyword }),
         'info',
       )
       return
@@ -1681,63 +2084,59 @@ function ResumeBuilderPage({
 
     dispatchFormData({ type: FORM_ACTION.ADD_SKILL, skill: keyword })
     showToast(
-      locale === 'fi'
-        ? `"${keyword}" lisätty taitoihin.`
-        : `Added "${keyword}" to skills.`,
+      builder.t(locale, 'keywords.added', { keyword }),
     )
   }, [dispatchFormData, formData.skills, locale])
 
   const handleCopyMissingKeywords = useCallback(async () => {
-    if (jobDescriptionAnalysis.missingKeywords.length === 0) {
+    if (jobDescriptionAnalysis.missing.length === 0) {
       return
     }
 
     try {
-      await window.navigator.clipboard.writeText(jobDescriptionAnalysis.missingKeywords.join(', '))
+      await window.navigator.clipboard.writeText(jobDescriptionAnalysis.missing.join(', '))
       showToast(
-        locale === 'fi'
-          ? 'Puuttuvat avainsanat kopioitu.'
-          : 'Missing keywords copied.',
+        builder.t(locale, 'keywords.copied'),
       )
     } catch {
       showToast(
-        locale === 'fi'
-          ? 'Avainsanojen kopiointi epäonnistui.'
-          : 'Failed to copy missing keywords.',
+        builder.t(locale, 'keywords.copyFailed'),
         'error',
       )
     }
-  }, [jobDescriptionAnalysis.missingKeywords, locale])
+  }, [jobDescriptionAnalysis.missing, locale])
 
   const handleClearJobDescription = useCallback(() => {
     dispatchUi({ type: UI_ACTION.SET_JOB_DESCRIPTION, value: '' })
   }, [])
 
-  const handleCoverLetterCompanyChange = useCallback((value) => {
-    dispatchUi({ type: UI_ACTION.SET_COVER_LETTER_COMPANY, value })
-  }, [])
+  const coverLetter = formData.coverLetter
+  const coverLetterBody = coverLetter.body
 
-  const handleCoverLetterRoleChange = useCallback((value) => {
-    dispatchUi({ type: UI_ACTION.SET_COVER_LETTER_ROLE, value })
-  }, [])
-
-  const handleCoverLetterHiringManagerChange = useCallback((value) => {
-    dispatchUi({ type: UI_ACTION.SET_COVER_LETTER_HIRING_MANAGER, value })
-  }, [])
-
-  const handleCoverLetterBodyChange = useCallback((value) => {
-    dispatchUi({ type: UI_ACTION.SET_COVER_LETTER_BODY, value })
-  }, [])
+  const handleCoverLetterCompanyChange = useCallback(
+    (value) => updateCoverLetter({ company: value }), [updateCoverLetter])
+  const handleCoverLetterRoleChange = useCallback(
+    (value) => updateCoverLetter({ role: value }), [updateCoverLetter])
+  const handleCoverLetterHiringManagerChange = useCallback(
+    (value) => updateCoverLetter({ hiringManager: value }), [updateCoverLetter])
+  const handleCoverLetterBodyChange = useCallback(
+    (value) => updateCoverLetter({ body: value }), [updateCoverLetter])
 
   const handleGenerateCoverLetter = useCallback(() => {
+    const letter = coverLetterRef.current
     const draft = generateCoverLetterDraft(formData, {
-      locale,
-      companyName: coverLetterCompany,
-      roleTitle: coverLetterRole,
-      hiringManagerName: coverLetterHiringManager,
+      locale: cvLocale,
+      jobAd: jobDescription,
+      companyName: letter.company,
+      roleTitle: letter.role,
+      hiringManagerName: letter.hiringManager,
     })
-    dispatchUi({ type: UI_ACTION.SET_COVER_LETTER_BODY, value: draft })
-  }, [coverLetterCompany, coverLetterHiringManager, coverLetterRole, formData, locale])
+    if (letter.body.trim() && letter.body !== draft) {
+      const message = builder.t(locale, 'coverLetter.replaceDraft')
+      if (!window.confirm(message)) return
+    }
+    updateCoverLetter({ body: draft })
+  }, [cvLocale, formData, jobDescription, locale, updateCoverLetter])
 
   const handleCopyCoverLetter = useCallback(async () => {
     if (!coverLetterBody.trim()) {
@@ -1746,16 +2145,17 @@ function ResumeBuilderPage({
 
     try {
       await window.navigator.clipboard.writeText(coverLetterBody)
-      showToast(locale === 'fi' ? 'Hakemuskirje kopioitu leikepöydälle.' : 'Cover letter copied to clipboard.')
+      showToast(builder.t(locale, 'coverLetter.copied'))
     } catch {
       showToast(
-        locale === 'fi'
-          ? 'Kopiointi epäonnistui. Kopioi teksti manuaalisesti.'
-          : 'Could not copy to the clipboard. Copy the text manually instead.',
+        builder.t(locale, 'coverLetter.copyFailed'),
         'error',
       )
     }
   }, [coverLetterBody, locale])
+
+  // The letter's file name (.txt and PDF), in the CV's language.
+  const letterFileName = `${exportFileName}-${builder.t(cvLocale, 'coverLetter.fileName')}`
 
   const handleDownloadCoverLetterText = useCallback(async () => {
     if (!coverLetterBody.trim()) {
@@ -1763,28 +2163,132 @@ function ResumeBuilderPage({
     }
 
     const { exportCoverLetterAsText } = await import('../utils/exporters')
-    exportCoverLetterAsText(coverLetterBody, `${exportFileName}-cover-letter`)
-  }, [coverLetterBody, exportFileName])
+    exportCoverLetterAsText(coverLetterBody, letterFileName)
+  }, [coverLetterBody, letterFileName])
 
-  const handleDownloadCoverLetterPdf = useCallback(async () => {
+  // The letter's PDF (1.7.9): the letter dialog gives way to the PDF
+  // preview, which captures the off-screen CoverLetterPage through the CV's
+  // own pipeline (renderCvPdf's letter mode). Paper only; a letter is never
+  // shrunk.
+  const handleDownloadCoverLetterPdf = useCallback(() => {
     if (!coverLetterBody.trim()) {
       return
     }
 
+    setIsCoverLetterOpen(false)
+    setPdfPreviewKind('letter')
+    setIsPdfPreviewOpen(true)
+  }, [coverLetterBody])
+
+  const renderLetterPdf = useCallback(({ paper }) => {
+    const renderPages = async () => {
+      const { renderCvPdf } = await import('../utils/exporters')
+
+      // The letter is drawn in the CV's font, which may still be loading.
+      await cvFontLoadPromiseRef.current
+      await window.document.fonts.ready
+
+      return renderCvPdf(letterRef.current, letterFileName, {
+        document: 'letter',
+        variant: 'cover-letter',
+        formData,
+        locale: cvLocale,
+        paper,
+        letterText: coverLetterBody,
+        letterHeader: getCoverLetterHeader(formData),
+      })
+    }
+    const next = pdfRenderQueueRef.current.catch(() => {}).then(renderPages)
+
+    pdfRenderQueueRef.current = next
+    return next
+  }, [coverLetterBody, cvLocale, formData, letterFileName])
+
+  // Mark as applied (1.7.11): the CV, and the letter when it has a body,
+  // rendered exactly as Download would with the dialog's paper and fit, then
+  // stored with the CV's data and look. Rejects (the dialog says why) when
+  // nothing was stored.
+  const markAppliedBusyRef = useRef(false)
+  const handleMarkApplied = useCallback(async ({ company, role, appliedOn, adUrl, paper, fit }) => {
+    if (markAppliedBusyRef.current) {
+      throw Object.assign(new Error(builder.t(locale, 'applications.busy')), { code: 'busy' })
+    }
+    markAppliedBusyRef.current = true
+
     try {
-      const { exportCoverLetterAsPdf } = await import('../utils/exporters')
-      await exportCoverLetterAsPdf(coverLetterBody, `${exportFileName}-cover-letter`)
+      const renderedCv = await renderPdfPreview({ paper, fit })
+      const renderedLetter = coverLetterBody.trim() ? await renderLetterPdf({ paper }) : null
+      const { renderedCvPdfToStoredFiles } = await import('../utils/exporters')
+      const cv = await renderedCvPdfToStoredFiles(renderedCv)
+      const letter = renderedLetter ? await renderedCvPdfToStoredFiles(renderedLetter) : null
+
+      try {
+        await addApplication(createApplicationRecord({
+          company,
+          role,
+          appliedOn,
+          adUrl,
+          cv,
+          // A letter is never shrunk, so it has no fit of its own.
+          letter: letter
+            ? { pdf: letter.pdf, fileName: letter.fileName, paper: letter.paper, pages: letter.pages }
+            : null,
+          source: {
+            data: structuredClone(formData),
+            templateId: selectedTemplate,
+            look: {
+              atsFriendlyMode,
+              cvFontId,
+              cvHeadingColor,
+              accentColor: resolveTemplateAccent(templateAccentColors, selectedTemplate),
+              classicNameAlignment,
+            },
+          },
+        }))
+      } catch (error) {
+        if (error?.code === 'unavailable') setIsApplicationLogUsable(false)
+        throw error
+      }
+
+      setIsMarkAppliedOpen(false)
+      setApplicationsVersion((version) => version + 1)
+      showToast(builder.t(locale, 'applications.saved'))
+    } finally {
+      markAppliedBusyRef.current = false
+    }
+  }, [
+    atsFriendlyMode, classicNameAlignment, coverLetterBody, cvFontId, cvHeadingColor, formData, locale,
+    renderLetterPdf, renderPdfPreview, selectedTemplate, templateAccentColors,
+  ])
+
+  const handleDownloadLetterPdf = useCallback(async (rendered) => {
+    try {
+      const { saveRenderedCvPdf } = await import('../utils/exporters')
+      await saveRenderedCvPdf(rendered)
+      setIsPdfPreviewOpen(false)
+      setIsCoverLetterOpen(true)
+      showToast(
+        builder.t(locale, 'coverLetter.pdfDownloaded'),
+        'success',
+      )
     } catch (error) {
       showToast(
-        error instanceof Error
+        error instanceof Error && error.message
           ? error.message
-          : locale === 'fi'
-            ? 'PDF-vienti epäonnistui.'
-            : 'PDF export failed.',
+          : builder.t(locale, 'coverLetter.pdfFailed'),
         'error',
       )
     }
-  }, [coverLetterBody, exportFileName, locale])
+  }, [locale])
+
+  const letterLook = resolveCoverLetterLook({
+    templateId: selectedTemplate,
+    styleVariantId,
+    atsFriendlyMode,
+    templateAccentColors,
+    cvFontId,
+    cvHeadingColor,
+  })
 
   const sidebarContent = useMemo(() => (
     <div className="editor-panel p-4 sm:p-6 lg:p-8" ref={editorScrollRef}>
@@ -1796,7 +2300,7 @@ function ResumeBuilderPage({
             disabled={isActionBusy}
             onClick={handleLoadDemo}
           >
-            {locale === 'fi' ? 'Lataa demo-CV' : 'Load demo CV'}
+            {builder.t(locale, 'sidebar.loadDemo')}
           </button>
           {/* No "Show preview" button here: below lg the bottom tab bar's
               Preview tab does the same thing (1.6.83). */}
@@ -1804,9 +2308,11 @@ function ResumeBuilderPage({
             className={`editor-status-pill ${ui.surfaceMuted} ${ui.textMuted}`}
             role="status"
           >
-            {sessionRestoreEnabled
-              ? locale === 'fi' ? 'Säilyy vain tässä välilehdessä' : 'Kept in this tab only'
-              : locale === 'fi' ? 'Ei tallenneta minnekään' : 'Nothing saved anywhere'}
+            {cvLibrary.activeCv
+              ? builder.t(locale, 'sidebar.statusSaved')
+              : sessionRestoreEnabled
+              ? builder.t(locale, 'sidebar.statusTab')
+              : builder.t(locale, 'sidebar.statusNowhere')}
           </div>
         </div>
 
@@ -1816,27 +2322,40 @@ function ResumeBuilderPage({
         <details className="editor-tools">
           <summary className="editor-tools__summary">
             <span className="editor-tools__label">
-              {locale === 'fi' ? 'Tuo CV' : 'Import CV'}
+              {builder.t(locale, 'sidebar.importCv')}
             </span>
           </summary>
 
           <div className="editor-tools__body stack-5">
             <section className={`p-4 sm:p-5 ${ui.surface}`} style={{ border: '1px solid var(--app-border)' }}>
-              <p className={`ds-kicker uppercase tracking-[0.14em] ${ui.textMuted}`}>{locale === 'fi' ? 'Pikatuonti' : 'Quick import'}</p>
+              <p className={`ds-kicker uppercase tracking-[0.14em] ${ui.textMuted}`}>{builder.t(locale, 'sidebar.uploadKicker')}</p>
               <p className={`mt-3 text-sm ${ui.textSecondary}`}>
-                {locale === 'fi'
-                  ? 'Liitä CV-katkelma nimen, tittelin, taitojen ja lyhyen yhteenvedon tunnistamiseksi.'
-                  : 'Paste a resume snippet to detect a name, title, skills, and a short summary.'}
+                {builder.t(locale, 'sidebar.uploadBody')}
+              </p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  className={`ui-button ${ui.button}`}
+                  disabled={isActionBusy}
+                  onClick={handleImportCvFileClick}
+                >
+                  {builder.t(locale, 'sidebar.chooseFile')}
+                </button>
+              </div>
+            </section>
+
+            <section className={`p-4 sm:p-5 ${ui.surface}`} style={{ border: '1px solid var(--app-border)' }}>
+              <p className={`ds-kicker uppercase tracking-[0.14em] ${ui.textMuted}`}>{builder.t(locale, 'sidebar.quickKicker')}</p>
+              <p className={`mt-3 text-sm ${ui.textSecondary}`}>
+                {builder.t(locale, 'sidebar.quickBody')}
               </p>
               <textarea
                 className={`mt-4 min-h-32 w-full border px-4 py-3 text-sm transition ${ui.input}`}
                 value={pastedCvText}
                 disabled={isActionBusy}
                 onChange={handlePastedCvTextChange}
-                aria-label={locale === 'fi' ? 'Liitetty CV-teksti' : 'Pasted CV text'}
-                placeholder={locale === 'fi'
-                  ? `Matti Meikäläinen\nSenior Product Designer\nTaidot: Figma, käyttäjätutkimus, design systemit`
-                  : `John Doe\nSenior Product Designer\nSkills: Figma, User Research, Design Systems`}
+                aria-label={builder.t(locale, 'sidebar.pasteLabel')}
+                placeholder={builder.t(locale, 'sidebar.pastePlaceholder')}
               />
               <div className="mt-4 flex flex-wrap gap-2">
                 <button
@@ -1845,7 +2364,7 @@ function ResumeBuilderPage({
                   disabled={isActionBusy}
                   onClick={handlePasteCvImport}
                 >
-                  {locale === 'fi' ? 'Tuo liitetty teksti' : 'Paste CV text'}
+                  {builder.t(locale, 'sidebar.pasteImport')}
                 </button>
                 <button
                   type="button"
@@ -1854,8 +2373,8 @@ function ResumeBuilderPage({
                   onClick={handleImportClick}
                 >
                   {isImporting
-                    ? locale === 'fi' ? 'Tuodaan JSON...' : 'Importing JSON...'
-                    : locale === 'fi' ? 'Tuo JSON' : 'Import JSON'}
+                    ? builder.t(locale, 'sidebar.importingJson')
+                    : builder.t(locale, 'sidebar.importJson')}
                 </button>
               </div>
             </section>
@@ -1869,7 +2388,7 @@ function ResumeBuilderPage({
         <details className="editor-tools">
           <summary className="editor-tools__summary">
             <span className="editor-tools__label">
-              {locale === 'fi' ? 'ATS-pisteet ja ehdotukset' : 'ATS score & suggestions'}
+              {builder.t(locale, 'sidebar.atsTools')}
             </span>
             <span className="editor-tools__stats">
               {atsScore ? (
@@ -1879,7 +2398,7 @@ function ResumeBuilderPage({
               ) : null}
               {feedback?.length ? (
                 <span className="editor-tools__stat">
-                  {feedback.length} {locale === 'fi' ? 'ehdotusta' : 'suggestions'}
+                  {builder.t(locale, 'sidebar.suggestionCount', { count: feedback.length })}
                 </span>
               ) : null}
             </span>
@@ -1897,6 +2416,8 @@ function ResumeBuilderPage({
               onCopyMissingKeywords={handleCopyMissingKeywords}
               onClearJobDescription={handleClearJobDescription}
               jobDescriptionAnalysis={jobDescriptionAnalysis}
+              onSaveCopyForJob={cvLibrary.isAvailable ? handleSaveCopyForJob : null}
+              savedCvName={cvLibrary.activeCv?.name ?? ''}
             />
 
             <CVSuggestionsPanel
@@ -1909,7 +2430,7 @@ function ResumeBuilderPage({
       </div>
 
       <AppErrorBoundary
-        panelTitle={locale === 'fi' ? 'CV-lomake' : 'CV form'}
+        panelTitle={builder.t(locale, 'page.formPanel')}
         locale={locale}
       >
         <CVForm
@@ -1935,7 +2456,10 @@ function ResumeBuilderPage({
     handleAddMissingKeyword,
     handleClearJobDescription,
     handleCopyMissingKeywords,
+    handleSaveCopyForJob,
+    cvLibrary.isAvailable,
     handleImportClick,
+    handleImportCvFileClick,
     handleJobDescriptionChange,
     handleLoadDemo,
     handlePasteCvImport,
@@ -1950,6 +2474,7 @@ function ResumeBuilderPage({
     secondaryButtonClassName,
     sectionSettingsExpandSignal,
     sessionRestoreEnabled,
+    cvLibrary.activeCv,
     selectedTemplate,
     dispatchFormData,
     ui.button,
@@ -1975,7 +2500,7 @@ function ResumeBuilderPage({
       return supportedByTemplate
     }
 
-    return supportedByTemplate.filter((item) => (item.label[locale] ?? item.label.en).toLowerCase().includes(query))
+    return supportedByTemplate.filter((item) => builder.t(locale, item.labelKey).toLowerCase().includes(query))
   }, [searchQuery, locale, templateSectionKeySet])
 
   const filteredNavUtilityItems = useMemo(() => {
@@ -1985,7 +2510,7 @@ function ResumeBuilderPage({
       return NAV_UTILITY_ITEMS
     }
 
-    return NAV_UTILITY_ITEMS.filter((item) => (item.label[locale] ?? item.label.en).toLowerCase().includes(query))
+    return NAV_UTILITY_ITEMS.filter((item) => builder.t(locale, item.labelKey).toLowerCase().includes(query))
   }, [searchQuery, locale])
 
   // Direct Edit renders only the sections the template supports AND the
@@ -2012,6 +2537,45 @@ function ResumeBuilderPage({
     // models under the synthetic key "identity".
     directEditOverlayRef.current?.openSectionFromNav(item.sectionKey ?? 'identity')
   }, [handleNavigate])
+
+  // Apply ?open=skills once. The Skills section is drawn by a lazy Showcase (Direct
+  // Edit) or below the fold (Classic), so it's retried for a few seconds and
+  // then given up on quietly, e.g. a template without a Skills section.
+  useEffect(() => {
+    // ?open=ats is applied by isAtsCheckOpen's initial state.
+    // Marked done only once it opens, so a re-run (React's dev double
+    // effect, a mode switch) that cancelled a pending retry tries again.
+    if (startPanel !== 'skills' || startPanelDoneRef.current) return undefined
+
+    const skillsItem = NAV_SECTIONS.find((item) => item.id === 'skills')
+    let tries = 0
+    let timer = 0
+    const attempt = () => {
+      let opened = false
+      if (builderMode === 'direct') {
+        opened = directEditOverlayRef.current?.openSectionFromNav(skillsItem.sectionKey) === true
+        if (opened) {
+          setActiveSectionId(skillsItem.id)
+          directEditNavLockRef.current = true
+        }
+      } else {
+        const target = editorScrollRef.current?.querySelector(`#${skillsItem.anchor}`)
+        if (target) {
+          handleNavigate(skillsItem)
+          target.querySelector('input, textarea')?.focus({ preventScroll: true })
+          opened = true
+        }
+      }
+      tries += 1
+      if (opened) {
+        startPanelDoneRef.current = true
+      } else if (tries < START_PANEL_MAX_TRIES) {
+        timer = window.setTimeout(attempt, START_PANEL_RETRY_MS)
+      }
+    }
+    attempt()
+    return () => window.clearTimeout(timer)
+  }, [startPanel, builderMode, handleNavigate])
 
   const directEditNavRail = useMemo(() => (
     <NavRail
@@ -2069,21 +2633,21 @@ function ResumeBuilderPage({
               className={`preview-zoom-bar__button${isFitWidthZoom ? ' preview-zoom-bar__button--active' : ''}`}
               onClick={handleFitWidth}
               aria-pressed={isFitWidthZoom}
-              aria-label={locale === 'fi' ? 'Sovita leveyteen' : 'Fit width'}
-              title={locale === 'fi' ? 'Sovita leveyteen' : 'Fit width'}
+              aria-label={builder.t(locale, 'zoom.fitWidth')}
+              title={builder.t(locale, 'zoom.fitWidth')}
             >
               <StretchHorizontal size={13} strokeWidth={2} aria-hidden="true" style={{ display: 'inline', marginRight: '0.3rem', verticalAlign: '-2px' }} />
-              {locale === 'fi' ? 'Leveys' : 'Fit Width'}
+              {builder.t(locale, 'zoom.fitWidthButton')}
             </button>
             <button
               type="button"
               className="preview-zoom-bar__button"
               onClick={handleFitPage}
-              aria-label={locale === 'fi' ? 'Sovita sivuun' : 'Fit page'}
-              title={locale === 'fi' ? 'Sovita sivuun' : 'Fit page'}
+              aria-label={builder.t(locale, 'zoom.fitPage')}
+              title={builder.t(locale, 'zoom.fitPage')}
             >
               <StretchVertical size={13} strokeWidth={2} aria-hidden="true" style={{ display: 'inline', marginRight: '0.3rem', verticalAlign: '-2px' }} />
-              {locale === 'fi' ? 'Sivu' : 'Fit Page'}
+              {builder.t(locale, 'zoom.fitPageButton')}
             </button>
           </div>
 
@@ -2112,7 +2676,7 @@ function ResumeBuilderPage({
               type="button"
               className="preview-zoom-bar__button"
               onClick={() => handleZoomBy(-10)}
-              aria-label={locale === 'fi' ? 'Loitonna' : 'Zoom out'}
+              aria-label={builder.t(locale, 'zoom.zoomOut')}
             >
               <Minus size={13} strokeWidth={2.5} aria-hidden="true" />
             </button>
@@ -2121,7 +2685,7 @@ function ResumeBuilderPage({
               type="button"
               className="preview-zoom-bar__button"
               onClick={() => handleZoomBy(10)}
-              aria-label={locale === 'fi' ? 'Lähennä' : 'Zoom in'}
+              aria-label={builder.t(locale, 'zoom.zoomIn')}
             >
               <Plus size={13} strokeWidth={2.5} aria-hidden="true" />
             </button>
@@ -2138,10 +2702,10 @@ function ResumeBuilderPage({
               background: 'var(--app-surface)', boxShadow: 'var(--shadow-md)',
             }}
             onClick={handleToggleFullscreenPreview}
-            aria-label={locale === 'fi' ? 'Poistu koko näytöstä' : 'Exit fullscreen'}
+            aria-label={builder.t(locale, 'zoom.exitFullscreen')}
           >
             <X size={14} strokeWidth={2} aria-hidden="true" style={{ display: 'inline', marginRight: '0.3rem', verticalAlign: '-2px' }} />
-            {locale === 'fi' ? 'Poistu' : 'Exit fullscreen'}
+            {builder.t(locale, 'zoom.exitFullscreenButton')}
           </button>
         ) : null}
 
@@ -2159,7 +2723,7 @@ function ResumeBuilderPage({
             }}
           >
             <AppErrorBoundary
-              panelTitle={locale === 'fi' ? 'CV-esikatselu' : 'CV preview'}
+              panelTitle={builder.t(locale, 'page.previewPanel')}
               locale={locale}
             >
               <CVPreview
@@ -2213,7 +2777,7 @@ function ResumeBuilderPage({
       <div
         className="mx-auto grid max-w-[110rem] grid-cols-3 gap-1.5"
         role="tablist"
-        aria-label={locale === 'fi' ? 'Näkymän valinta' : 'View selector'}
+        aria-label={builder.t(locale, 'views.label')}
       >
         <button
           type="button"
@@ -2226,7 +2790,7 @@ function ResumeBuilderPage({
             if (mobilePreviewVisible) handleToggleMobilePreview()
           }}
         >
-          {locale === 'fi' ? 'Editori' : 'Editor'}
+          {builder.t(locale, 'views.editor')}
         </button>
         <button
           type="button"
@@ -2239,7 +2803,7 @@ function ResumeBuilderPage({
             if (!mobilePreviewVisible) handleToggleMobilePreview()
           }}
         >
-          {locale === 'fi' ? 'Esikatselu' : 'Preview'}
+          {builder.t(locale, 'views.preview')}
         </button>
         <button
           type="button"
@@ -2248,7 +2812,7 @@ function ResumeBuilderPage({
           className={`ui-button ${ui.button}`}
           onClick={() => setIsTemplateGalleryOpen(true)}
         >
-          {locale === 'fi' ? 'Pohjat' : 'Templates'}
+          {builder.t(locale, 'views.templates')}
         </button>
       </div>
     </div>
@@ -2262,8 +2826,11 @@ function ResumeBuilderPage({
   ])
 
   return (
-    <>
-      <h1 className="sr-only">{locale === 'fi' ? 'Rakenna CV:si' : 'Build Your CV'}</h1>
+    // The CV's language for every field the CV is typed into (1.7.7):
+    // spell check and screen readers follow it, the builder's own text
+    // stays in `locale`.
+    <CvLanguageContext value={cvLocale}>
+      <h1 className="sr-only">{builder.t(locale, 'page.heading')}</h1>
       {/* One picker for both modes: Classic's Import CV panel and Direct
           Edit's Import CV dialog both open it (1.6.80). */}
       <input
@@ -2272,6 +2839,13 @@ function ResumeBuilderPage({
         accept=".json,application/json"
         className="hidden"
         onChange={handleImportFile}
+      />
+      <input
+        ref={importCvFileInputRef}
+        type="file"
+        accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        className="hidden"
+        onChange={handleImportCvFile}
       />
       {builderMode === 'direct' ? (
         <div
@@ -2283,7 +2857,7 @@ function ResumeBuilderPage({
           </div>
           <div className="direct-edit-layout__main">
             <AppErrorBoundary
-              panelTitle={locale === 'fi' ? 'Suoran muokkauksen esikatselu' : 'Direct Edit preview'}
+              panelTitle={builder.t(locale, 'page.directEditPanel')}
               locale={locale}
             >
               <DirectEditPreview
@@ -2384,6 +2958,59 @@ function ResumeBuilderPage({
         onTemplateAccentColorChange={handleTemplateAccentColorChange}
         classicNameAlignment={classicNameAlignment}
         onClassicNameAlignmentChange={handleClassicNameAlignmentChange}
+        cvLanguage={formData.cvLanguage ?? ''}
+        onCvLanguageChange={handleCvLanguageChange}
+        savedCvCount={cvLibrary.savedCvs.length}
+        onDeleteAllSavedCvs={cvLibrary.deleteAll}
+        applicationCount={applicationLog.count}
+        onDeleteAllApplications={applicationLog.removeAll}
+      />
+
+      <SavedCvsModal
+        isOpen={savedCvsView !== null}
+        view={savedCvsView ?? 'list'}
+        onViewChange={handleSavedCvsViewChange}
+        onClose={handleCloseSavedCvs}
+        locale={locale}
+        isAvailable={cvLibrary.isAvailable}
+        savedCvs={cvLibrary.savedCvs}
+        activeCv={cvLibrary.activeCv}
+        suggestedName={savedCvsSuggestedName ?? defaultCvName(formData, locale)}
+        hasUnsavedChanges={savedCvsUnsaved}
+        templateLabels={savedCvTemplateLabels}
+        onSaveAs={handleSaveCvAs}
+        onOpen={handleOpenSavedCv}
+        onDuplicate={handleDuplicateSavedCv}
+        onRename={cvLibrary.renameCv}
+        onDelete={cvLibrary.deleteCv}
+        onNewCv={handleNewCv}
+        isApplicationLogAvailable={isApplicationLogUsable && applicationLog.isAvailable}
+        applications={applicationLog.applications}
+        onUpdateApplication={applicationLog.update}
+        onDeleteApplication={applicationLog.remove}
+        onViewApplication={handleViewApplication}
+        onStartFromApplication={handleStartFromApplication}
+      />
+
+      <ApplicationViewModal
+        key={viewedApplication?.id ?? 'none'}
+        application={viewedApplication}
+        locale={locale}
+        onClose={handleCloseViewedApplication}
+        onStartNewCv={handleStartFromApplication}
+      />
+
+      <MarkAppliedModal
+        isOpen={isMarkAppliedOpen}
+        onClose={handleCloseMarkApplied}
+        locale={locale}
+        initialCompany={coverLetter.company}
+        initialRole={coverLetter.role || jobTitleFromAd(jobDescription) || ''}
+        initialPaper={pdfPaper}
+        initialFit={pdfFit}
+        onSubmit={handleMarkApplied}
+        isAvailable={isApplicationLogUsable && applicationLog.isAvailable}
+        hasLetter={coverLetterBody.trim() !== ''}
       />
 
       <ImportCvModal
@@ -2394,6 +3021,7 @@ function ResumeBuilderPage({
         onPastedCvTextChange={handlePastedCvTextChange}
         onPasteImport={handlePasteCvImport}
         onImportJson={handleImportClick}
+        onImportCvFile={handleImportCvFileClick}
         isImporting={isImporting}
         isBusy={isActionBusy}
       />
@@ -2412,6 +3040,8 @@ function ResumeBuilderPage({
         onCopyMissingKeywords={handleCopyMissingKeywords}
         onClearJobDescription={handleClearJobDescription}
         jobDescriptionAnalysis={jobDescriptionAnalysis}
+        onSaveCopyForJob={cvLibrary.isAvailable ? handleSaveCopyForJob : null}
+              savedCvName={cvLibrary.activeCv?.name ?? ''}
       />
 
       <BadgeModal
@@ -2426,10 +3056,11 @@ function ResumeBuilderPage({
         onClose={handleCloseCoverLetter}
         locale={locale}
         fullName={formData.fullName}
-        companyName={coverLetterCompany}
-        roleTitle={coverLetterRole}
-        hiringManagerName={coverLetterHiringManager}
+        companyName={coverLetter.company}
+        roleTitle={coverLetter.role}
+        hiringManagerName={coverLetter.hiringManager}
         letterBody={coverLetterBody}
+        hasJobAd={jobDescription.trim().length > 0}
         onCompanyNameChange={handleCoverLetterCompanyChange}
         onRoleTitleChange={handleCoverLetterRoleChange}
         onHiringManagerNameChange={handleCoverLetterHiringManagerChange}
@@ -2440,22 +3071,55 @@ function ResumeBuilderPage({
         onDownloadPdf={handleDownloadCoverLetterPdf}
       />
 
+      {/* What the cover letter's PDF captures (1.7.9): one off-screen,
+          inert letter page, outside both builder modes, drawn live from the
+          CV, the letter and the current template and look. */}
+      <div className="cover-letter-export-source" aria-hidden="true" inert>
+        <div ref={letterRef}>
+          <CoverLetterPage
+            formData={formData}
+            letter={coverLetter}
+            template={selectedTemplate}
+            atsFriendlyMode={atsFriendlyMode}
+            fontStack={letterLook.fontStack}
+            headingColor={letterLook.headingColor}
+            accent={letterLook.accent}
+            locale={cvLocale}
+          />
+        </div>
+      </div>
+
       {isPdfPreviewOpen ? (
-        <PdfPreviewModal
-          onClose={handleClosePdfPreview}
-          locale={locale}
-          atsFriendlyMode={atsFriendlyMode}
-          paper={pdfPaper}
-          fit={pdfFit}
-          onPaperChange={setPdfPaper}
-          onFitChange={setPdfFit}
-          onRender={renderPdfPreview}
-          onDownload={handleDownloadPdfPreview}
-        />
+        pdfPreviewKind === 'letter' ? (
+          <PdfPreviewModal
+            kind="letter"
+            onClose={handleClosePdfPreview}
+            locale={locale}
+            atsFriendlyMode={atsFriendlyMode}
+            paper={pdfPaper}
+            fit="actual"
+            onPaperChange={setPdfPaper}
+            onRender={renderLetterPdf}
+            onDownload={handleDownloadLetterPdf}
+          />
+        ) : (
+          <PdfPreviewModal
+            onClose={handleClosePdfPreview}
+            locale={locale}
+            atsFriendlyMode={atsFriendlyMode}
+            paper={pdfPaper}
+            fit={pdfFit}
+            onPaperChange={setPdfPaper}
+            onFitChange={setPdfFit}
+            onRender={renderPdfPreview}
+            onDownload={handleDownloadPdfPreview}
+            onReadAsParser={readPdfAsParser}
+          />
+        )
       ) : null}
 
       <ToastStack toasts={toasts} clearBottomBar={builderMode !== 'direct'} />
-    </>
+    </CvLanguageContext>
   )
 }
 

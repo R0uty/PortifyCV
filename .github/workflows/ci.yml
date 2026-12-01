@@ -2,10 +2,10 @@ name: CI
 
 on:
   push:
-    # v1.6.0 is the long-lived Phase 3 (template style variants) branch; it
+    # v1.7.0 is the current long-lived branch (CV file import onwards); it
     # pushes directly rather than through a PR, so without this its commits
     # never run CI at all. Update this when the next long-lived branch starts.
-    branches: [main, v1.6.0]
+    branches: [main, v1.7.0]
   pull_request:
 
 jobs:
@@ -55,6 +55,24 @@ jobs:
 
       - name: Thumbnail checks
         run: npm run check:thumbnails
+
+      - name: CV import checks
+        run: npm run check:cv-import
+
+      - name: Saved CV library checks
+        run: npm run check:cv-library
+
+      - name: Application log checks
+        run: npm run check:applications
+
+      - name: Job-ad matcher checks
+        run: npm run check:job-match
+
+      - name: Bullet ideas checks
+        run: npm run check:bullet-ideas
+
+      - name: Translation file checks
+        run: npm run check:i18n
 
   e2e:
     name: End-to-end smoke tests

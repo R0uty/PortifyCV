@@ -1,7 +1,9 @@
+import { useState } from 'react'
 import Modal from './Modal'
 import ToggleSwitch from './fields/ToggleSwitch'
 import { getTemplateAccent, resolveTemplateAccent } from '../utils/cvTemplates'
 import { getAccentSwatches } from '../utils/templateAccents'
+import { dialogs } from '../i18n/dialogs/index.js'
 
 function SettingsModal({
   isOpen,
@@ -17,25 +19,29 @@ function SettingsModal({
   onTemplateAccentColorChange,
   classicNameAlignment = 'center',
   onClassicNameAlignmentChange,
+  cvLanguage = '',
+  onCvLanguageChange,
+  savedCvCount = 0,
+  onDeleteAllSavedCvs,
+  applicationCount = 0,
+  onDeleteAllApplications,
 }) {
-  const isFinnish = locale === 'fi'
+  const t = (key, vars) => dialogs.t(locale, key, vars)
+  const [isDeleteAllArmed, setIsDeleteAllArmed] = useState(false)
+  const [isDeleteApplicationsArmed, setIsDeleteApplicationsArmed] = useState(false)
 
   return (
-    <Modal closeLabel={isFinnish ? 'Sulje' : 'Close'}
+    <Modal closeLabel={t('common.close')}
       isOpen={isOpen}
       onClose={onClose}
-      title={isFinnish ? 'Asetukset' : 'Settings'}
-      description={isFinnish
-        ? 'Muutokset päivittyvät esikatseluun välittömästi.'
-        : 'Changes apply to the live preview instantly.'}
+      title={t('settings.title')}
+      description={t('settings.description')}
     >
       <div className="settings-row">
         <div>
-          <p className="settings-row__label">{isFinnish ? 'ATS-ystävällinen tila' : 'ATS-friendly mode'}</p>
+          <p className="settings-row__label">{t('settings.atsLabel')}</p>
           <p className="settings-row__hint">
-            {isFinnish
-              ? 'Yksinkertaistaa esikatselun muotoilun jäsentelyohjelmia varten.'
-              : 'Simplifies the preview formatting for applicant-tracking parsers.'}
+            {t('settings.atsHint')}
           </p>
         </div>
         <ToggleSwitch checked={atsFriendlyMode} onChange={onToggleAtsFriendlyMode} />
@@ -43,29 +49,58 @@ function SettingsModal({
 
       <div className="settings-row">
         <div>
-          <p className="settings-row__label">{isFinnish ? 'Osioiden järjestys ja näkyvyys' : 'Section order & visibility'}</p>
+          <p className="settings-row__label">{t('settings.sectionsLabel')}</p>
           <p className="settings-row__hint">
-            {isFinnish
-              ? 'Raahaa osioita, piilota tai näytä niitä poistamatta tietoja.'
-              : 'Drag sections to reorder, or hide/show them without deleting data.'}
+            {t('settings.sectionsHint')}
           </p>
         </div>
         <button type="button" className="settings-link" onClick={onManageSections}>
-          {isFinnish ? 'Hallinnoi' : 'Manage'}
+          {t('settings.manage')}
         </button>
       </div>
 
       <div className="settings-row">
         <div>
-          <p className="settings-row__label">{isFinnish ? 'Palauta viimeisin istunto' : 'Restore last session'}</p>
+          <p className="settings-row__label">{t('settings.restoreLabel')}</p>
           <p className="settings-row__hint">
-            {isFinnish
-              ? 'Päällä oletuksena. Muokkaamastasi CV:stä pidetään työkopiota vain tässä selainvälilehdessä, jotta vahinkopäivitys ei tuhoa työtäsi. Kopio poistuu heti, kun suljet välilehden, eikä sitä koskaan lähetetä minnekään. Pois kytkeminen poistaa kopion heti.'
-              : "On by default. Keeps a working copy of the CV you've edited in this browser tab only, so an accidental refresh doesn't lose your work. It's cleared the moment you close the tab and is never sent anywhere. Turning this off deletes the copy at once."}
+            {t('settings.restoreHint')}
           </p>
         </div>
         <ToggleSwitch checked={sessionRestoreEnabled} onChange={onToggleSessionRestore} />
       </div>
+
+      {onCvLanguageChange ? (
+        <div className="settings-row">
+          <div>
+            <p className="settings-row__label" id="settings-cv-language">{t('settings.cvLanguageLabel')}</p>
+            <p className="settings-row__hint">
+              {t('settings.cvLanguageHint')}
+            </p>
+          </div>
+          <div className="settings-swatch-row" role="group" aria-labelledby="settings-cv-language">
+            {[
+              ['', t('settings.cvLanguageApp')],
+              ['en', 'English'],
+              ['fi', 'Suomi'],
+              ['sv', 'Svenska'],
+            ].map(([value, label]) => {
+              const isActive = cvLanguage === value
+              return (
+                <button
+                  key={value || 'app'}
+                  type="button"
+                  lang={value || undefined}
+                  className={`settings-choice${isActive ? ' settings-choice--active' : ''}`}
+                  aria-pressed={isActive}
+                  onClick={() => onCvLanguageChange(value)}
+                >
+                  {label}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      ) : null}
 
       {(() => {
         const accentConfig = getTemplateAccent(selectedTemplate)
@@ -74,14 +109,12 @@ function SettingsModal({
         return (
           <div className="settings-row">
             <div>
-              <p className="settings-row__label">{isFinnish ? 'Aksenttiväri' : 'Accent color'}</p>
+              <p className="settings-row__label">{t('settings.accentLabel')}</p>
               <p className="settings-row__hint">
-                {isFinnish
-                  ? 'Väri näkyy nimessä, otsikoissa ja aksenteissa.'
-                  : 'Colors the name, headings, and accents.'}
+                {t('settings.accentHint')}
               </p>
             </div>
-            <div className="settings-swatch-row" role="group" aria-label={isFinnish ? 'Aksenttiväri' : 'Accent color'}>
+            <div className="settings-swatch-row" role="group" aria-label={t('settings.accentLabel')}>
               {getAccentSwatches(accentConfig.swatchSet).map((swatch) => {
                 // Compare case-insensitively as a belt-and-suspenders guard
                 // against a future hex-case typo. The cvTemplates.js registry
@@ -110,17 +143,15 @@ function SettingsModal({
       {selectedTemplate === 'classicProfessional' ? (
         <div className="settings-row">
           <div>
-            <p className="settings-row__label">{isFinnish ? 'Nimen tasaus' : 'Name alignment'}</p>
+            <p className="settings-row__label">{t('settings.nameAlignmentLabel')}</p>
             <p className="settings-row__hint">
-              {isFinnish
-                ? 'Keskitä otsikkonimi tai tasaa se vasemmalle kirjelomaketyyliin.'
-                : 'Centre the header name, or left-align it letterhead-style.'}
+              {t('settings.nameAlignmentHint')}
             </p>
           </div>
-          <div className="settings-swatch-row" role="group" aria-label={isFinnish ? 'Nimen tasaus' : 'Name alignment'}>
+          <div className="settings-swatch-row" role="group" aria-label={t('settings.nameAlignmentLabel')}>
             {[
-              ['center', isFinnish ? 'Keskitä' : 'Centre'],
-              ['left', isFinnish ? 'Vasen' : 'Left'],
+              ['center', t('settings.alignCenter')],
+              ['left', t('settings.alignLeft')],
             ].map(([value, label]) => {
               const isActive = classicNameAlignment === value
               return (
@@ -136,6 +167,58 @@ function SettingsModal({
               )
             })}
           </div>
+        </div>
+      ) : null}
+      {savedCvCount > 0 && onDeleteAllSavedCvs ? (
+        <div className="settings-row">
+          <div>
+            <p className="settings-row__label">
+              {t('settings.savedCvsLabel', { count: savedCvCount })}
+            </p>
+            <p className="settings-row__hint">
+              {t('settings.savedCvsHint')}
+            </p>
+          </div>
+          <button
+            type="button"
+            className={`settings-link${isDeleteAllArmed ? ' settings-link--armed' : ''}`}
+            onClick={() => {
+              if (!isDeleteAllArmed) {
+                setIsDeleteAllArmed(true)
+                return
+              }
+              setIsDeleteAllArmed(false)
+              onDeleteAllSavedCvs()
+            }}
+          >
+            {isDeleteAllArmed ? t('settings.confirmDeleteAll') : t('settings.deleteAllSavedCvs')}
+          </button>
+        </div>
+      ) : null}
+      {applicationCount > 0 && onDeleteAllApplications ? (
+        <div className="settings-row">
+          <div>
+            <p className="settings-row__label">
+              {t('settings.applicationsLabel', { count: applicationCount })}
+            </p>
+            <p className="settings-row__hint">
+              {t('settings.applicationsHint')}
+            </p>
+          </div>
+          <button
+            type="button"
+            className={`settings-link${isDeleteApplicationsArmed ? ' settings-link--armed' : ''}`}
+            onClick={() => {
+              if (!isDeleteApplicationsArmed) {
+                setIsDeleteApplicationsArmed(true)
+                return
+              }
+              setIsDeleteApplicationsArmed(false)
+              onDeleteAllApplications()
+            }}
+          >
+            {isDeleteApplicationsArmed ? t('settings.confirmDeleteAllApplications') : t('settings.deleteAllApplications')}
+          </button>
         </div>
       ) : null}
     </Modal>

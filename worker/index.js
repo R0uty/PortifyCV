@@ -17,9 +17,11 @@
 //   4. returns a real 404 (with noindex) for paths that aren't a known
 //      route, instead of the soft-404 the SPA fallback produced (200,
 //      indexable, homepage content, for literally any typo'd URL).
-import { VIEW_HEAD, SITE_ORIGIN, AD_FREE_VIEWS, buildViewSchema, localizedHead, PATH_TO_VIEW, prerenderedPath } from '../src/utils/pageMeta.js'
+import { VIEW_HEAD, SITE_ORIGIN, AD_FREE_VIEWS, APP_VIEWS, buildViewSchema, localizedHead, PATH_TO_VIEW, prerenderedPath } from '../src/utils/pageMeta.js'
 import { LANDING_FAQ, faqAnswerText } from '../src/utils/landingFaq.js'
 import { ADSENSE_SCRIPT } from './adsense.js'
+import { contentSecurityPolicy } from '../src/utils/contentSecurityPolicy.js'
+import { APP_HOST, APP_ORIGIN, CONTENT_HOST, ROUTES, isAppPath } from '../src/utils/routes.js'
 
 // The Finnish front page's FAQPage JSON-LD (1.6.35): index.html carries
 // the English one, which must match the visible FAQ, so /fi gets its own.
@@ -127,7 +129,7 @@ class AppendToHead {
 // or null when there's none, as in `wrangler dev` before a full build.
 function rewriteForRoute(response, view, locale, body) {
   const head = localizedHead(VIEW_HEAD[view], locale)
-  const canonicalUrl = `${SITE_ORIGIN}${head.path}`
+  const canonicalUrl = `${APP_VIEWS.has(view) ? APP_ORIGIN : SITE_ORIGIN}${head.path}`
   const rewriter = new HTMLRewriter()
     .on('html', new SetAttr('lang', head.locale))
     .on('meta[property="og:locale"]', new SetAttr('content', head.locale === 'fi' ? 'fi_FI' : 'en_US'))
@@ -141,6 +143,11 @@ function rewriteForRoute(response, view, locale, body) {
     .on('meta[name="twitter:description"]', new SetAttr('content', head.description))
     .on('meta[property="og:image"]', new SetAttr('content', `${SITE_ORIGIN}${head.ogImage}`))
     .on('meta[name="twitter:image"]', new SetAttr('content', `${SITE_ORIGIN}${head.ogImage}`))
+
+  // A page that mustn't be indexed (the share page, 1.7.12) says so.
+  if (head.robots) {
+    rewriter.on('meta[name="robots"]', new SetAttr('content', head.robots))
+  }
 
   if (view !== 'landing') {
     rewriter.on('#ld-faq', new RemoveElement())
@@ -181,9 +188,20 @@ function rewriteForRoute(response, view, locale, body) {
   return rewriter.transform(response)
 }
 
-// The builder has no pre-render: it's an app, with nothing to read.
+// The page's Content-Security-Policy (1.7.19): strict on the app views,
+// the baseline on content pages and 404s. Set here rather than in
+// public/_headers, whose rules match the asset path, and every route's
+// HTML is fetched from the assets as '/'.
+function withSecurityPolicy(response, isAppView) {
+  const secured = new Response(response.body, response)
+  secured.headers.set('Content-Security-Policy', contentSecurityPolicy(isAppView))
+  return secured
+}
+
+// The app views (the builder, the share page) have no pre-render: they're
+// apps, with nothing to read.
 async function prerenderedBody(env, request, route) {
-  if (route.view === 'builder') return null
+  if (APP_VIEWS.has(route.view)) return null
   const response = await env.ASSETS.fetch(new Request(new URL(prerenderedPath(route.view, route.locale), request.url)))
   return response.ok ? response.text() : null
 }
@@ -205,6 +223,22 @@ export default {
     const normalized = normalizePath(pathname)
     const route = PATH_TO_VIEW.get(normalized)
 
+    // The two hosts (1.7.20, src/utils/routes.js): the builder and the share
+    // page only on app.portifycv.app, so their storage is not the ad
+    // pages' origin; everything else only on the apex. A redirect keeps the
+    // query, and the browser carries a #data= fragment across it, so every
+    // link made before the split still opens. The app host's own front
+    // door is the builder.
+    if (url.hostname === CONTENT_HOST && isAppPath(normalized)) {
+      return Response.redirect(`${APP_ORIGIN}${normalized}${url.search}`, 301)
+    }
+    if (url.hostname === APP_HOST && !isAppPath(normalized)) {
+      const target = normalized === ROUTES.landing
+        ? `${APP_ORIGIN}${ROUTES.builder}${url.search}`
+        : `https://${CONTENT_HOST}${pathname}${url.search}`
+      return Response.redirect(target, 301)
+    }
+
     if (route && normalized !== pathname) {
       const redirectUrl = new URL(request.url)
       redirectUrl.pathname = normalized
@@ -217,7 +251,10 @@ export default {
       // fetch "/" itself to get the shell's raw bytes rather than following
       // a redirect for every route.
       const assetResponse = await env.ASSETS.fetch(new Request(new URL('/', request.url), request))
-      return rewriteForRoute(assetResponse, route.view, route.locale ?? 'en', await prerenderedBody(env, request, route))
+      return withSecurityPolicy(
+        rewriteForRoute(assetResponse, route.view, route.locale ?? 'en', await prerenderedBody(env, request, route)),
+        APP_VIEWS.has(route.view),
+      )
     }
 
     // Not a real file and not a known route — a genuinely missing page.
@@ -237,10 +274,10 @@ export default {
       .on(ADSENSE_SCRIPT, new RemoveElement())
       .transform(notFoundResponse)
 
-    return new Response(rewritten.body, {
+    return withSecurityPolicy(new Response(rewritten.body, {
       status: 404,
       statusText: 'Not Found',
       headers: rewritten.headers,
-    })
+    }), false)
   },
 }

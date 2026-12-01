@@ -2,6 +2,7 @@
 // Re-exports formatDateRange and formatLinkLabel from the project-wide shared utils.
 
 import { formatDateRange, formatLinkLabel, formatLinkDisplayValue, getSafeHref } from '../../utils/shared'
+import { cv } from '../../i18n/cv'
 
 // Base CSS classes for section title text — tiny, uppercase, wide letter-spacing.
 // Individual templates override the color via their sectionTitle() config method.
@@ -261,19 +262,24 @@ const contactIcons = {
   ),
 }
 
+// Regex patterns for each skill category, per CV language. The first
+// matching pattern determines the category assignment; the Finnish and
+// Swedish sets keep the English words, since skills are often written in
+// English whatever the CV's language.
+const SKILL_CATEGORY_PATTERNS = {
+  en: { languages: /language|programming|lang/i, frameworks: /framework|library/i, databases: /database|db|sql/i, cloud: /cloud|aws|azure|gcp/i, devops: /devops|ci\/cd|docker|kubernetes|k8s|jenkins|pipeline/i, security: /security/i },
+  fi: { languages: /kiel|ohjelmointikiel|programming/i, frameworks: /framework|kehyk|library|kirjasto/i, databases: /tietokanta|database|db|sql/i, cloud: /pilvi|cloud|aws|azure|gcp/i, devops: /devops|ci\/cd|docker|kubernetes|k8s|jenkins|pipeline/i, security: /turva|security|tietoturva/i },
+  sv: { languages: /språk|programmering|programming|language/i, frameworks: /ramverk|bibliotek|framework|library/i, databases: /databas|database|db|sql/i, cloud: /moln|cloud|aws|azure|gcp/i, devops: /devops|ci\/cd|docker|kubernetes|k8s|jenkins|pipeline/i, security: /säkerhet|security/i },
+}
+
 // Groups an array of skill strings into categorized buckets using regex pattern matching.
 // Returns an array of { label, items } objects sorted by category definition order.
-// Supports Finnish and English category labels and matching patterns.
+// `locale` is the CV's language; its labels come from the cv namespace.
 // Skills that don't match any pattern fall into the "Other" bucket.
-function parseSkillCategories(skills, isFinnish) {
+function parseSkillCategories(skills, locale) {
   // Accumulator object — keys are category names, values are arrays of matching skill strings
   const categories = {}
-
-  // Regex patterns for each skill category, with Finnish and English variants.
-  // The first matching pattern determines the category assignment.
-  const categoryPatterns = isFinnish
-    ? { languages: /kiel|ohjelmointikiel|programming/i, frameworks: /framework|kehyk|library|kirjasto/i, databases: /tietokanta|database|db|sql/i, cloud: /pilvi|cloud|aws|azure|gcp/i, devops: /devops|ci\/cd|docker|kubernetes|k8s|jenkins|pipeline/i, security: /turva|security|tietoturva/i }
-    : { languages: /language|programming|lang/i, frameworks: /framework|library/i, databases: /database|db|sql/i, cloud: /cloud|aws|azure|gcp/i, devops: /devops|ci\/cd|docker|kubernetes|k8s|jenkins|pipeline/i, security: /security/i }
+  const categoryPatterns = SKILL_CATEGORY_PATTERNS[locale] ?? SKILL_CATEGORY_PATTERNS.en
 
   // Iterate each skill and test against category patterns in order
   for (const skill of skills) {
@@ -295,10 +301,16 @@ function parseSkillCategories(skills, isFinnish) {
     }
   }
 
-  // Human-readable labels for each category key, with Finnish translations
-  const categoryLabels = isFinnish
-    ? { languages: 'Kielet', frameworks: 'Kehykset', databases: 'Tietokannat', cloud: 'Pilvi', devops: 'DevOps', security: 'Turvallisuus', other: 'Muut' }
-    : { languages: 'Languages', frameworks: 'Frameworks', databases: 'Databases', cloud: 'Cloud', devops: 'DevOps', security: 'Security', other: 'Other' }
+  // Human-readable labels for each category key, in the CV's language
+  const categoryLabels = {
+    languages: cv.t(locale, 'skillCategories.languages'),
+    frameworks: cv.t(locale, 'skillCategories.frameworks'),
+    databases: cv.t(locale, 'skillCategories.databases'),
+    cloud: cv.t(locale, 'skillCategories.cloud'),
+    devops: cv.t(locale, 'skillCategories.devops'),
+    security: cv.t(locale, 'skillCategories.security'),
+    other: cv.t(locale, 'skillCategories.other'),
+  }
 
   // Convert the categories object into a sorted array of { key, label, items } pairs
   return Object.entries(categories).map(([key, items]) => ({
@@ -313,8 +325,8 @@ function parseSkillCategories(skills, isFinnish) {
 // (not a plain Map — a Map collapses duplicate skill text to one index, which
 // Round 5's final review found reachable via the app's JSON-import feature and
 // fixed). Used by every categorized-skills template's Direct Edit wiring.
-function buildEditableSkillCategories(skills, isFinnish) {
-  const grouped = parseSkillCategories(skills, isFinnish)
+function buildEditableSkillCategories(skills, locale) {
+  const grouped = parseSkillCategories(skills, locale)
   const indexQueueByText = new Map()
   skills.forEach((skill, index) => {
     const queue = indexQueueByText.get(skill)
@@ -370,6 +382,21 @@ function createSectionRouter(templateConfig, renderMainSection, renderSidebarSec
   }
 }
 
+// The kicker above the CV's name ("Developer Template", "Mall: Utvecklare"):
+// the cv namespace's one sentence with the template's name in place of
+// {template}, returned as text pieces, one per word and per space. React
+// renders each as its own text node, the way the kicker was drawn before
+// 1.7.14 (`{label} {word}`), so English and Finnish render exactly as
+// before (a merged string shapes a hair differently in the thumbnails).
+function kickerText(locale, templateLabel) {
+  const pieces = []
+  cv.t(locale, 'kicker.template').split('{template}').forEach((literal, index) => {
+    if (index > 0) pieces.push(templateLabel)
+    pieces.push(...literal.split(/(\s+)/).filter((piece) => piece !== ''))
+  })
+  return pieces
+}
+
 // Export all shared utilities for use by CVPreview.jsx and template configs
 export {
   devIcons,            // SVG icon components for link types
@@ -384,4 +411,5 @@ export {
   formatLinkDisplayValue, // Re-exported from utils/shared
   getSafeHref,         // Re-exported from utils/shared
   createSectionRouter, // Home-renderer routing for section column moves
+  kickerText,          // The kicker sentence with the template's name, as text pieces
 }

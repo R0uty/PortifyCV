@@ -1,5 +1,6 @@
+import { normalizeLocale } from '../i18n/index.js'
 import { CV_SESSION_RESTORE_ENABLED_STORAGE_KEY, safeStorageGet } from '../utils/cvForm'
-import { defaultTemplateId, getAllTemplateAccents, isValidTemplateId } from '../utils/cvTemplates'
+import { defaultTemplateId, getAllTemplateAccents, resolveTemplateId } from '../utils/cvTemplates'
 import { UI_LOCALE_STORAGE_KEY, UI_NAV_RAIL_COLLAPSED_STORAGE_KEY, UI_BUILDER_MODE_STORAGE_KEY } from '../utils/designSystem'
 import { DEFAULT_CV_FONT_ID } from '../utils/cvFonts'
 import { DEFAULT_CV_HEADING_COLOR } from '../utils/cvHeadingColors'
@@ -16,10 +17,6 @@ export const UI_ACTION = {
   SET_LOCALE: 'SET_LOCALE',
   SET_PASTED_CV_TEXT: 'SET_PASTED_CV_TEXT',
   SET_JOB_DESCRIPTION: 'SET_JOB_DESCRIPTION',
-  SET_COVER_LETTER_COMPANY: 'SET_COVER_LETTER_COMPANY',
-  SET_COVER_LETTER_ROLE: 'SET_COVER_LETTER_ROLE',
-  SET_COVER_LETTER_HIRING_MANAGER: 'SET_COVER_LETTER_HIRING_MANAGER',
-  SET_COVER_LETTER_BODY: 'SET_COVER_LETTER_BODY',
   TOGGLE_SESSION_RESTORE: 'TOGGLE_SESSION_RESTORE',
   SET_TEMPLATE_ACCENT_COLOR: 'SET_TEMPLATE_ACCENT_COLOR',
   SET_CV_FONT: 'SET_CV_FONT',
@@ -32,20 +29,9 @@ export const UI_ACTION = {
   RESTORE_TEMPLATE_LOOK: 'RESTORE_TEMPLATE_LOOK',
 }
 
-// Retired template ids that map onto a surviving template, so an old
-// `?template=` deep link or bookmark still opens something sensible.
-// `classic` merged into `classicProfessional` (v1.2.10) — its distinguishing
-// left-aligned name lives on as the `classicNameAlignment` option.
-const LEGACY_TEMPLATE_ALIASES = { classic: 'classicProfessional' }
-
-// A template id from outside — a `?template=<id>` deep link (e.g. "Use this
-// template" on the Free CV Templates page) or a share link's 'tp' (1.6.8) —
-// trusted only once checked against the real template map, after mapping a
-// retired id onto its successor. Null for anything unrecognized.
-export function resolveTemplateId(raw) {
-  const templateId = LEGACY_TEMPLATE_ALIASES[raw] ?? raw
-  return isValidTemplateId(templateId) ? templateId : null
-}
+// resolveTemplateId lives in cvTemplates.js (shared with the read-only
+// share page); re-exported here for the files that import it from the reducer.
+export { resolveTemplateId }
 
 // ?template=<id> opens the builder on that template; an unrecognized or
 // missing id falls back to defaultTemplateId exactly like before.
@@ -133,16 +119,12 @@ export function createInitialUiState(initialSession) {
     // ?template= in the same URL; otherwise ?template=, then the default.
     selectedTemplate: resolveTemplateId(initialSession?.sharedTemplateId) ?? readInitialTemplateId(),
     atsFriendlyMode: false,
-    locale: storedLocale === 'fi' ? 'fi' : 'en',
+    locale: normalizeLocale(storedLocale),
     mobilePreviewVisible: false,
     activeExport: '',
     isImporting: false,
     pastedCvText: '',
     jobDescription: '',
-    coverLetterCompany: '',
-    coverLetterRole: '',
-    coverLetterHiringManager: '',
-    coverLetterBody: '',
     sessionRestoreEnabled: storedSessionRestore !== 'false',
     templateAccentColors: getAllTemplateAccents(),
     cvFontId: DEFAULT_CV_FONT_ID,
@@ -154,7 +136,21 @@ export function createInitialUiState(initialSession) {
   }
 
   // A share link or restored session opens in its stored looks.
-  return applyStoredLooks(state, initialSession?.formData, state.selectedTemplate)
+  const stored = applyStoredLooks(state, initialSession?.formData, state.selectedTemplate)
+
+  // A share link's own look (1.7.12) wins over the stored one, field by
+  // field; whatever the link leaves out keeps the stored look.
+  const look = initialSession?.sharedLook
+  if (!look) return stored
+  const next = { ...stored }
+  if (look.accent) {
+    next.templateAccentColors = { ...stored.templateAccentColors, [stored.selectedTemplate]: look.accent }
+  }
+  if (look.fontId) next.cvFontId = look.fontId
+  if (look.headingColor !== undefined) next.cvHeadingColor = look.headingColor
+  if (look.nameAlignment) next.classicNameAlignment = look.nameAlignment
+  if (look.atsFriendlyMode !== undefined) next.atsFriendlyMode = look.atsFriendlyMode
+  return next
 }
 
 export function uiReducer(state, action) {
@@ -190,25 +186,13 @@ export function uiReducer(state, action) {
       return { ...state, selectedTemplate: action.templateId }
 
     case UI_ACTION.SET_LOCALE:
-      return { ...state, locale: action.locale }
+      return { ...state, locale: normalizeLocale(action.locale) }
 
     case UI_ACTION.SET_PASTED_CV_TEXT:
       return { ...state, pastedCvText: action.value }
 
     case UI_ACTION.SET_JOB_DESCRIPTION:
       return { ...state, jobDescription: action.value }
-
-    case UI_ACTION.SET_COVER_LETTER_COMPANY:
-      return { ...state, coverLetterCompany: action.value }
-
-    case UI_ACTION.SET_COVER_LETTER_ROLE:
-      return { ...state, coverLetterRole: action.value }
-
-    case UI_ACTION.SET_COVER_LETTER_HIRING_MANAGER:
-      return { ...state, coverLetterHiringManager: action.value }
-
-    case UI_ACTION.SET_COVER_LETTER_BODY:
-      return { ...state, coverLetterBody: action.value }
 
     case UI_ACTION.TOGGLE_SESSION_RESTORE:
       return { ...state, sessionRestoreEnabled: !state.sessionRestoreEnabled }

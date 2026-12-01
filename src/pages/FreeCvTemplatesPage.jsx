@@ -4,60 +4,12 @@ import StyleSwatchGroup from '../components/StyleSwatchGroup'
 import TemplateFieldFilter from '../components/TemplateFieldFilter'
 import TemplateThumbnailImage from '../components/TemplateThumbnailImage'
 import InternalNavLink from '../components/InternalNavLink'
-import { cvTemplates, getCvTemplates } from '../utils/cvTemplates'
+import { getCvTemplates, templateHasPhotoSlot } from '../utils/cvTemplates'
 import { ROUTES, templatePath } from '../utils/routes'
 import { TEMPLATE_VIEW_PREFIX } from '../utils/pageMeta'
 import { DEFAULT_STYLE_VARIANT_ID, getTemplateVariant, styleVariantSearch } from '../utils/templateVariants'
 import { filterTemplatesByField, parseFieldParam } from '../utils/templateFields'
-
-// Read off the template registry instead of a hardcoded number — this
-// count previously drifted out of sync with cvTemplates.js after a
-// template was added without this page's copy being updated to match.
-const TEMPLATE_COUNT = cvTemplates.length
-
-function getCopy(locale) {
-  if (locale === 'fi') {
-    return {
-      kicker: 'Pohjat',
-      title: 'Ilmaiset CV-pohjat',
-      intro:
-        `Kaikki ${TEMPLATE_COUNT} pohjaa ovat täysin ilmaisia, ilman vesileimaa ja ilman tiliä. Jokaisessa on kolme tyyliä (värit, fontti ja otsikoiden väri), jotka voit kokeilla suoraan kortilla. Vaihda pohjaa milloin tahansa rakentaessasi — sisältösi säilyy, vain asettelu vaihtuu.`,
-      useTemplate: 'Käytä tätä pohjaa',
-      viewExamples: 'Katso esimerkit',
-      style: 'Tyyli',
-      notSureTitle: 'Et ole varma mistä aloittaa?',
-      notSureBody:
-        'Valitse mikä tahansa pohja — voit vaihtaa toiseen milloin tahansa menettämättä yhtään kirjoittamaasi tekstiä. Jos hait rooliin, jossa hakemus kulkee hakijaseurantajärjestelmän läpi, kytke ATS-ystävällinen tila päälle mistä tahansa pohjasta ennen vientiä (editorin ATS-näkymä-painikkeella).',
-      ctaLabel: 'Aloita ilman pohjan valintaa',
-      linksLabel: 'Katso myös:',
-      howToWriteLink: 'Näin kirjoitat CV:n',
-      atsGuideLink: 'ATS-ystävällinen CV-opas',
-      cvSkillsLink: 'CV:n taito-osion esimerkkejä',
-      coverLetterLink: 'Saatekirje-esimerkkejä',
-      cvExamplesLink: 'CV-esimerkkejä aloittain',
-    }
-  }
-
-  return {
-    kicker: 'Templates',
-    title: 'Free CV Templates',
-    intro:
-      `All ${TEMPLATE_COUNT} templates are completely free, with no watermark and no account. Each comes in three looks (a colour palette, a font, and a heading colour) you can try right on its card. Swap templates any time while you build — your content stays, only the layout changes.`,
-    useTemplate: 'Use this template',
-    viewExamples: 'View examples',
-    style: 'Style',
-    notSureTitle: 'Not sure where to start?',
-    notSureBody:
-      'Pick any template — you can switch to another one at any point without losing a single word you’ve written. If you’re applying somewhere your application goes through an applicant tracking system, switch on ATS-friendly mode from any template before exporting (the builder’s ATS view button).',
-    ctaLabel: 'Start without picking a template',
-    linksLabel: 'See also:',
-    howToWriteLink: 'How to Write a CV',
-    atsGuideLink: 'ATS-Friendly CV Guide',
-    cvSkillsLink: 'CV Skills Examples',
-    coverLetterLink: 'Cover Letter Examples',
-    cvExamplesLink: 'CV Examples by Field',
-  }
-}
+import { freeTemplatesPage } from '../i18n/pages/freeTemplates'
 
 // A template page link's query: the card's ?style= plus the grid's
 // ?field=, either of which may be absent.
@@ -81,13 +33,21 @@ function readFieldParam() {
 
 function FreeCvTemplatesPage({ locale = 'en', onGetStarted = () => {}, onNavigateToView = () => {} }) {
   const resolvedLocale = locale === 'fi' ? 'fi' : 'en'
-  const copy = getCopy(resolvedLocale)
+  const copy = freeTemplatesPage.copy(resolvedLocale)
   const templates = useMemo(() => getCvTemplates(resolvedLocale), [resolvedLocale])
   // The look previewed on each card (Phase 4); every card starts on
   // Original. It carries into the card's links and "Use this template".
   const [looks, setLooks] = useState({})
   const [field, setField] = useState(readFieldParam)
   const shownTemplates = useMemo(() => filterTemplatesByField(templates, field), [templates, field])
+  // The photo section (1.7.15) names the text-only templates from the
+  // registry, joined the language's own way ("A and B" / "A ja B").
+  const textOnlyNames = useMemo(
+    () => new Intl.ListFormat(resolvedLocale, { type: 'conjunction' })
+      .format(templates.filter((template) => !templateHasPhotoSlot(template.id)).map((template) => template.label)),
+    [templates, resolvedLocale],
+  )
+  const portrait = templates.find((template) => template.id === 'portrait')
 
   // Like the template page's selectStyle: replace, don't push, so Back
   // leaves the page instead of stepping through chips. All is the absence
@@ -146,7 +106,11 @@ function FreeCvTemplatesPage({ locale = 'en', onGetStarted = () => {}, onNavigat
                     templateId={template.id}
                     styleVariantId={look}
                     locale={resolvedLocale}
-                    alt={`${template.label} CV template, ${getTemplateVariant(template.id, look).label[resolvedLocale]}`}
+                    alt={copy.thumbAlt({
+                      label: template.label,
+                      look: getTemplateVariant(template.id, look).label[resolvedLocale],
+                      photo: templateHasPhotoSlot(template.id),
+                    })}
                   />
                 </div>
                 <div className="templates-page-card__looks">
@@ -166,6 +130,9 @@ function FreeCvTemplatesPage({ locale = 'en', onGetStarted = () => {}, onNavigat
                 >
                   {template.label}
                 </InternalNavLink>
+                {templateHasPhotoSlot(template.id) ? (
+                  <span className="templates-page-card__badge">{copy.photoBadge}</span>
+                ) : null}
                 <p className="templates-page-card__description">{template.description}</p>
                 <div className="templates-page-card__actions">
                   <button
@@ -190,6 +157,45 @@ function FreeCvTemplatesPage({ locale = 'en', onGetStarted = () => {}, onNavigat
             )
           })}
         </div>
+      </div>
+
+      {/* What the Finnish searches ask (1.7.15): which templates take a
+          photo, and how the free PDF download works. Each claim is the
+          app's own behaviour; keep them true when exports change. */}
+      <div className="landing-section templates-page-guide">
+        <section className="templates-page-guide__part" aria-labelledby="templates-photo-title">
+          <h2 id="templates-photo-title" className="landing-section__title" style={{ fontSize: 'var(--text-title)' }}>
+            {copy.photoTitle}
+          </h2>
+          <p className="templates-page-guide__text">{copy.photoBody({ textOnly: textOnlyNames })}</p>
+          {portrait ? (
+            <InternalNavLink
+              to={templatePath(portrait.slug)}
+              onNavigate={() => onNavigateToView(`${TEMPLATE_VIEW_PREFIX}${portrait.id}`)}
+              className="templates-page-guide__link"
+            >
+              {copy.photoLink({ label: portrait.label })}
+            </InternalNavLink>
+          ) : null}
+        </section>
+        <section className="templates-page-guide__part" aria-labelledby="templates-download-title">
+          <h2 id="templates-download-title" className="landing-section__title" style={{ fontSize: 'var(--text-title)' }}>
+            {copy.downloadTitle}
+          </h2>
+          <ol className="templates-page-guide__steps">
+            {copy.downloadSteps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+          <p className="templates-page-guide__text">{copy.downloadNote}</p>
+          <InternalNavLink
+            to={ROUTES.howToUse}
+            onNavigate={() => onNavigateToView('howToUse')}
+            className="templates-page-guide__link"
+          >
+            {copy.downloadLink}
+          </InternalNavLink>
+        </section>
       </div>
 
       <div className="landing-section">

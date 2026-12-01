@@ -1,7 +1,7 @@
 {
   "name": "portifycv",
   "private": true,
-  "version": "1.6.89",
+  "version": "1.7.20",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -15,6 +15,12 @@
     "check:section-columns": "node scripts/check-section-columns.mjs",
     "check:template-pages": "node scripts/check-template-pages.mjs",
     "check:template-variants": "node scripts/check-template-variants.mjs",
+    "check:cv-import": "node scripts/check-cv-import.mjs",
+    "check:cv-library": "node scripts/check-cv-library.mjs",
+    "check:applications": "node scripts/check-applications.mjs",
+    "check:job-match": "node scripts/check-job-match.mjs",
+    "check:bullet-ideas": "node scripts/check-bullet-ideas.mjs",
+    "check:i18n": "node scripts/check-i18n.mjs",
     "preview": "vite preview",
     "test:e2e": "playwright test",
     "test:e2e:fast": "playwright test --grep-invert @slow",
@@ -36,7 +42,9 @@
     "file-saver": "^2.0.5",
     "html2canvas": "^1.4.1",
     "jspdf": "^4.2.1",
+    "jszip": "^3.10.2",
     "lucide-react": "^1.27.0",
+    "pdfjs-dist": "^6.5.438",
     "react": "^19.2.6",
     "react-dom": "^19.2.6"
   },

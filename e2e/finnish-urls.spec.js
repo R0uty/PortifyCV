@@ -82,3 +82,28 @@ test('template pages set their own share image, and it loads', async ({ page, re
   await page.locator('.template-page__breadcrumb a').first().click()
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://portifycv.app/PortifyCV.jpg')
 })
+
+// 1.7.15: the Finnish free-templates page answers what its searches ask
+// ("cv pohja kuvalla", "ilmainen cv:n lataus"): which templates take a
+// photo, and how the free PDF download works, in Finnish alt text too.
+test('the Finnish free-templates page covers photo templates and the free PDF download', async ({ page }) => {
+  await page.goto('/fi/ilmaiset-cv-pohjat')
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', VIEW_HEAD.freeTemplates.descriptionFi)
+  await expect(page.getByRole('heading', { level: 2, name: 'CV-pohja kuvalla' })).toBeVisible()
+  await expect(page.getByText('Minimalisti ja Klassinen ammattilainen ovat pelkkää typografiaa ilman kuvaa.', { exact: false })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 2, name: 'Näin lataat CV:n ilmaiseksi PDF:nä' })).toBeVisible()
+  await expect(page.locator('.templates-page-guide__steps li')).toHaveCount(3)
+
+  const card = (name) => page.locator('.templates-page-card').filter({ has: page.locator('a.templates-page-card__name', { hasText: new RegExp(`^${name}$`) }) })
+  await expect(card('Kehittäjä').locator('.templates-page-card__badge')).toHaveText('Kuvalla')
+  await expect(card('Minimalisti').locator('.templates-page-card__badge')).toHaveCount(0)
+  await expect(page.locator('.templates-page-card__badge')).toHaveCount(16)
+  await expect(card('Kehittäjä').locator('.templates-page-card__thumb img')).toHaveAttribute('alt', /^Kehittäjä – CV-pohja kuvalla, tyyli /)
+  await expect(card('Minimalisti').locator('.templates-page-card__thumb img')).toHaveAttribute('alt', /^Minimalisti – CV-pohja, tyyli /)
+
+  await page.getByRole('link', { name: 'Katso Muotokuva-pohja, jossa kuva on asettelun keskiössä' }).click()
+  await expect(page).toHaveURL(/\/fi\/ilmaiset-cv-pohjat\/portrait$/)
+  await page.goBack()
+  await page.getByRole('link', { name: 'Lue koko CV-editorin käyttöopas' }).click()
+  await expect(page).toHaveURL(/\/fi\/cv-editorin-kayttoopas$/)
+})

@@ -1,11 +1,14 @@
 // Asks before the builder's page unloads with edits the visitor can't
-// get back (1.6.66). Nothing is saved, so closing the tab, going back or
+// get back (1.6.66). Nothing is saved unless the visitor presses Save
+// (1.7.1, which marks the CV saved), so closing the tab, going back or
 // following a link used to lose the CV without a word. The builder
 // registers a check. In-app links and the Back button ask through App.jsx's
 // LeaveConfirmDialog (1.6.68/1.6.70), which reads hasUnsavedChanges() and
 // leaves through leavePage() or leaveBack(); the browser's own "Leave
 // site?" prompt is left for closing the tab or reloading, where browsers
 // allow nothing else.
+
+import { siteUrl } from './routes.js'
 
 let currentCheck = null
 let currentKeptInTab = null
@@ -61,7 +64,7 @@ export function allowUnload() {
 // browser-drawn prompt on the way out.
 export function leavePage(url) {
   isLeaving = true
-  window.location.assign(url)
+  window.location.assign(siteUrl(url))
 }
 
 // Back out of the builder past its guard entry (App.jsx's
@@ -70,7 +73,7 @@ export function leavePage(url) {
 // cleared if the page goes (or is kept in the back/forward cache).
 export function leaveBack(fallbackUrl) {
   isLeaving = true
-  const timer = window.setTimeout(() => window.location.assign(fallbackUrl), 600)
+  const timer = window.setTimeout(() => window.location.assign(siteUrl(fallbackUrl)), 600)
   window.addEventListener('pagehide', () => window.clearTimeout(timer), { once: true })
   window.history.go(-2)
 }

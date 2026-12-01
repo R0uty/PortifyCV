@@ -2065,8 +2065,12 @@ select.floating-field__control {
   gap: var(--space-2);
 }
 
+/* A small basis, because the toolbar wraps rather than shrinks: at 12rem
+   the 1.7.1 Save button tipped Classic's row onto two lines at 1280px
+   once the Design button carried its Modified dot. It still grows to the
+   search box's 16rem wherever there is room. */
 .app-toolbar__group--search {
-  flex: 1 1 12rem;
+  flex: 1 1 7rem;
   min-width: 0;
 }
 
@@ -3973,6 +3977,112 @@ html:lang(fi) .landing-title {
   user-select: none;
 }
 
+/* The share page's CV (1.7.12): readable text and working links. */
+.scaled-preview__page--interactive {
+  pointer-events: auto;
+  user-select: text;
+}
+
+/* The read-only share page (/view, 1.7.12): a bar with the name and the
+   two actions, which wraps at phone width, above the CV scaled to the
+   page's width with a 16px gutter. */
+.shared-cv {
+  min-height: 100vh;
+  background: var(--app-bg);
+  color: var(--app-text);
+}
+
+.shared-cv__bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--app-border);
+  background: var(--app-bg-elevated);
+}
+
+.shared-cv__name {
+  min-width: 0;
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  overflow-wrap: break-word;
+}
+
+.shared-cv__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.shared-cv__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--app-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--app-surface);
+  color: var(--app-text);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 120ms ease;
+}
+
+.shared-cv__button:hover:not(:disabled) {
+  background: var(--app-surface-strong);
+}
+
+.shared-cv__button--primary {
+  border-color: var(--accent-solid);
+  background: var(--accent-solid);
+  color: var(--accent-contrast);
+}
+
+.shared-cv__button--primary:hover:not(:disabled) {
+  background: var(--accent-solid-hover);
+}
+
+.shared-cv__button:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.shared-cv__error {
+  max-width: 60rem;
+  margin: var(--space-3) auto 0;
+  padding: 0 var(--space-4);
+  color: #b42318;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.shared-cv__preview {
+  max-width: 60rem;
+  margin: var(--space-4) auto 0;
+  padding: 0 var(--space-4);
+}
+
+.shared-cv__footer {
+  margin: 0;
+  padding: var(--space-4) var(--space-4) var(--space-6);
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--app-text-muted);
+}
+
+.shared-cv__footer a {
+  color: inherit;
+  text-decoration: underline;
+}
+
 @media (max-width: 1023px) {
   .template-page__layout {
     grid-template-columns: minmax(0, 1fr);
@@ -4061,6 +4171,66 @@ html:lang(fi) .landing-title {
   color: var(--app-text);
   text-decoration: underline;
   text-underline-offset: 0.2em;
+}
+
+/* Free CV Templates (1.7.15): the "With photo" marker under a card's name,
+   and the photo and free-download sections under the grid. */
+.templates-page-card__badge {
+  align-self: flex-start;
+  padding: 0.125rem var(--space-2);
+  border-radius: var(--radius-xs);
+  background: var(--accent-soft);
+  color: var(--app-text);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.templates-page-guide {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8);
+}
+
+.templates-page-guide__part .landing-section__title {
+  margin-bottom: var(--space-3);
+}
+
+.templates-page-guide__text,
+.templates-page-guide__steps {
+  max-width: 60ch;
+  font-size: var(--text-body);
+  line-height: 1.6;
+  color: var(--app-text-muted);
+}
+
+.templates-page-guide__steps {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  padding-left: 1.25rem;
+  list-style: decimal;
+}
+
+.templates-page-guide__link {
+  display: inline-block;
+  margin-top: var(--space-3);
+  font-size: var(--text-body-sm);
+  color: var(--app-text);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.templates-page-guide__link:focus-visible {
+  outline: 2px solid var(--accent-ring);
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+  .templates-page-guide {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+  }
 }
 
 .examples-hub-grid {
@@ -4963,4 +5133,511 @@ html:lang(fi) .landing-title {
   .toast-stack.toast-stack--above-bar {
     bottom: calc(4.25rem + env(safe-area-inset-bottom, 0px));
   }
+}
+
+/* ── My CVs: the CVs saved on this device (1.7.1) ── */
+
+.saved-cvs__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: var(--space-4);
+}
+
+.saved-cvs__actions--top {
+  margin-top: 0;
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--app-border);
+}
+
+.saved-cvs__empty {
+  padding-top: var(--space-4);
+}
+
+.saved-cvs__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.saved-cvs__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem var(--space-4);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--app-border);
+}
+
+.saved-cvs__item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.saved-cvs__text {
+  min-width: 0;
+  flex: 1 1 12rem;
+}
+
+.saved-cvs__text .settings-row__label {
+  overflow-wrap: anywhere;
+}
+
+.saved-cvs__badge {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--accent-border);
+  border-radius: 999px;
+  color: var(--accent-text);
+  font-size: 0.65rem;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+.saved-cvs__row-actions,
+.saved-cvs__rename {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.saved-cvs__rename {
+  flex: 1 1 100%;
+}
+
+.saved-cvs__rename input {
+  flex: 1 1 10rem;
+  width: auto;
+}
+
+.saved-cvs__delete--armed,
+.settings-link--armed {
+  border-color: #b42318;
+  color: #b42318;
+}
+
+.settings-link:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* ── My CVs › Applications (1.7.11) ── */
+
+.saved-cvs__tabs {
+  margin-bottom: var(--space-4);
+}
+
+.applications__fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem var(--space-4);
+  flex: 1 1 100%;
+}
+
+.applications__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.applications__field--note {
+  flex: 1 1 14rem;
+}
+
+.applications__note {
+  width: 100%;
+  resize: vertical;
+}
+
+.applications__confirm {
+  flex: 1 1 100%;
+}
+
+/* View sent: the stored PDF's ad link (ApplicationViewModal.jsx). */
+.application-view__ad {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-size: 0.82rem;
+}
+
+.application-view__ad-value {
+  overflow-wrap: anywhere;
+}
+
+/* ── Mark as applied (1.7.11) ── */
+
+.mark-applied__error {
+  color: #b42318;
+}
+
+.mark-applied__radios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  padding-top: 0.35rem;
+}
+
+.mark-applied__radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+}
+
+/* The toolbar's Save button: a text button the height of the icon buttons. */
+.app-toolbar__save {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 2.15rem;
+  padding: 0 0.65rem;
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-sm);
+  background: var(--app-surface);
+  color: var(--app-text);
+  font-size: 0.74rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: border-color 120ms ease, color 120ms ease;
+}
+
+.app-toolbar__save:hover {
+  border-color: var(--app-text-muted);
+}
+
+.app-toolbar__save--saved {
+  color: var(--accent-text);
+  border-color: var(--accent-border);
+}
+
+.app-toolbar__save--attention {
+  border-color: #b42318;
+  color: #b42318;
+}
+
+/* Small laptops: the title gives way so Save fits on Classic's one row. */
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .app-toolbar .app-toolbar__title {
+    display: none;
+  }
+}
+
+/* Phones: no room on the first row, so Save is the More menu's top item. */
+.app-toolbar__menu-item--save {
+  display: none;
+}
+
+@media (max-width: 639.98px) {
+  .app-toolbar__save {
+    display: none;
+  }
+
+  .app-toolbar__menu-item.app-toolbar__menu-item--save {
+    display: flex;
+  }
+}
+
+@media (max-width: 720px) {
+  .app-toolbar__save-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+/* Writing hints under an achievement bullet (1.7.3, fields/BulletHints.jsx). */
+.bullet-hints {
+  margin: 0.3rem 0 0.15rem;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.bullet-hints__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--app-text-muted);
+}
+
+.bullet-hints__icon {
+  flex: none;
+  margin-top: 0.15rem;
+  color: var(--accent-text);
+}
+
+/* "Get ideas" under a job's achievements (1.7.8, BulletIdeas.jsx). */
+.bullet-ideas {
+  margin-top: 0.5rem;
+  font-size: 0.78rem;
+}
+
+.bullet-ideas__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.1rem;
+  color: var(--accent-text);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.bullet-ideas__chevron {
+  transition: transform 120ms ease;
+}
+
+.bullet-ideas__chevron--open {
+  transform: rotate(180deg);
+}
+
+.bullet-ideas__panel {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--app-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--app-surface);
+}
+
+.bullet-ideas__note {
+  margin: 0;
+  color: var(--app-text-muted);
+  line-height: 1.4;
+}
+
+.bullet-ideas__picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.bullet-ideas__label {
+  color: var(--app-text-muted);
+  font-weight: 600;
+}
+
+.bullet-ideas__select {
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--app-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--app-surface);
+  color: inherit;
+  font-size: 0.78rem;
+}
+
+.bullet-ideas__list {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bullet-ideas__item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.bullet-ideas__text {
+  min-width: 0;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.bullet-ideas__add {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.5rem;
+  border: 1px dashed var(--app-border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--app-text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.bullet-ideas__add:hover {
+  color: var(--accent-text);
+  border-color: var(--accent-border);
+}
+
+.bullet-ideas__link {
+  justify-self: start;
+  color: var(--accent-text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+/* The PDF preview's view tabs and "What a parser reads" (1.7.4,
+   PdfParserView.jsx). */
+.pdf-preview__main {
+  min-width: 0;
+}
+
+.pdf-preview__tabs {
+  display: flex;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+  border-bottom: 1px solid var(--app-border);
+}
+
+.pdf-preview__tab {
+  padding: 0.5rem 0.85rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: none;
+  color: var(--app-text-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.pdf-preview__tab--active {
+  color: var(--app-text);
+  border-bottom-color: var(--app-text);
+}
+
+.pdf-preview__tab:focus-visible {
+  outline: 2px solid var(--accent-border);
+  outline-offset: 2px;
+}
+
+.pdf-parser {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 44rem;
+  margin: 0 auto;
+}
+
+.pdf-parser__intro,
+.pdf-parser__hint {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--app-text-muted);
+}
+
+.pdf-parser__summary {
+  margin: 0;
+  font-weight: 700;
+  color: var(--app-text);
+}
+
+.pdf-parser__message {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-6) auto;
+  font-size: 0.85rem;
+  color: var(--app-text);
+}
+
+.pdf-parser__rows {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pdf-parser__row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-sm);
+  background: var(--app-surface);
+}
+
+.pdf-parser__icon {
+  flex: none;
+  margin-top: 0.1rem;
+  color: var(--app-text-muted);
+}
+
+.pdf-parser__row--ok .pdf-parser__icon {
+  color: #15803d;
+}
+
+.pdf-parser__row--missing .pdf-parser__icon {
+  color: #b42318;
+}
+
+.pdf-parser__row--unrecognised .pdf-parser__icon,
+.pdf-parser__row--partial .pdf-parser__icon {
+  color: #b45309;
+}
+
+.pdf-parser__text {
+  min-width: 0;
+}
+
+.pdf-parser__field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.6rem;
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--app-text);
+}
+
+.pdf-parser__status {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--app-text-muted);
+}
+
+.pdf-parser__value {
+  display: -webkit-box;
+  margin: 0.15rem 0 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: 0.8rem;
+  color: var(--app-text-muted);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.pdf-parser__raw summary {
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--app-text);
+}
+
+.pdf-parser__lines {
+  max-height: 22rem;
+  margin: var(--space-2) 0 0;
+  padding: var(--space-3);
+  overflow: auto;
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-sm);
+  background: var(--app-surface);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }

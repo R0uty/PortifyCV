@@ -1,5 +1,7 @@
 // @ts-check
 import { createCvSnapshot } from './cvSnapshot'
+import { feedback } from '../i18n/feedback/index.js'
+import { normalizeLocale } from '../i18n/index.js'
 
 /** @typedef {import('../types/cv').CvData} CvData */
 
@@ -33,6 +35,20 @@ const WEAK_PHRASES = [
   'olin mukana',
   'osallistuin',
 ]
+
+// Swedish (1.7.14): the same duty-list phrasing, matched as whole words
+// (not as substrings like the lists above, whose Finnish entries rely on
+// compounds such as "päävastuualue"): "arbetade med" sits inside
+// "samarbetade med", and "deltog i" starts "deltog inte". "Ansvarar för"
+// (present tense) is not on it: like Finnish "Vastaan", it's the usual
+// active way to describe a current role.
+const WHOLE_WORD_WEAK_PHRASES = [
+  'ansvarade för',
+  'ansvarig för',
+  'arbetade med',
+  'deltog i',
+  'var med och',
+].map((phrase) => ({ phrase, pattern: new RegExp(`(?<!\\p{L})${phrase}(?!\\p{L})`, 'u') }))
 
 // Common strong resume action verbs, past tense. Used to check the opening
 // word of a description or bullet — not exhaustive, just enough to catch the
@@ -68,6 +84,19 @@ const STRONG_ACTION_VERBS = new Set([
   'organisoin', 'myin', 'hankin', 'säästin', 'hallinnoin', 'sijoituin', 'avustin',
   'johdan', 'vastaan', 'rakennan', 'kehitän', 'suunnittelen', 'ohjaan', 'opetan',
   'koulutan', 'valvon', 'hoidan', 'seuraan', 'annan',
+  // Swedish (1.7.14): past tense, as a Swedish CV writes its bullets, plus
+  // the present for a current role ("Leder", "Utvecklar"). None is an
+  // English or Finnish word, so en/fi results don't change.
+  'ledde', 'byggde', 'lanserade', 'minskade', 'ökade', 'förbättrade', 'utvecklade',
+  'införde', 'skapade', 'designade', 'implementerade', 'automatiserade',
+  'effektiviserade', 'optimerade', 'planerade', 'genomförde', 'samordnade',
+  'koordinerade', 'etablerade', 'grundade', 'startade', 'levererade', 'förhandlade',
+  'handledde', 'utbildade', 'rekryterade', 'analyserade', 'migrerade', 'moderniserade',
+  'standardiserade', 'förenklade', 'omarbetade', 'skrev', 'sänkte', 'höjde', 'halverade',
+  'fördubblade', 'säkrade', 'vann', 'drev', 'styrde', 'hanterade', 'tog', 'sålde',
+  'expanderade', 'samarbetade', 'strukturerade', 'digitaliserade', 'producerade', 'publicerade',
+  'leder', 'bygger', 'utvecklar', 'driver', 'planerar', 'samordnar', 'utbildar',
+  'hanterar', 'skapar', 'designar', 'styr',
 ])
 
 function trimValue(value) {
@@ -95,7 +124,9 @@ function hasMetric(text) {
 function findWeakPhrase(text) {
   const lowerText = text.toLowerCase()
 
-  return WEAK_PHRASES.find((phrase) => lowerText.includes(phrase)) ?? null
+  return WEAK_PHRASES.find((phrase) => lowerText.includes(phrase))
+    ?? WHOLE_WORD_WEAK_PHRASES.find(({ pattern }) => pattern.test(lowerText))?.phrase
+    ?? null
 }
 
 function startsWithActionVerb(text) {
@@ -126,23 +157,19 @@ function createSectionBadge(items, locale = 'en') {
   return {
     label:
       warningCount > 0
-        ? locale === 'fi'
-          ? `${warningCount} varoitus${warningCount > 1 ? 'ta' : ''}`
-          : `${warningCount} warning${warningCount > 1 ? 's' : ''}`
-        : locale === 'fi'
-          ? `${items.length} vinkkiä`
-          : `${items.length} tip${items.length > 1 ? 's' : ''}`,
+        ? feedback.t(locale, 'sectionBadge.warnings', { count: warningCount })
+        : feedback.t(locale, 'sectionBadge.tips', { count: items.length }),
     tone: warningCount > 0 ? 'warning' : 'tip',
   }
 }
 
 /**
  * @param {CvData} formData
- * @param {{ locale?: 'en' | 'fi' }} [options]
+ * @param {{ locale?: 'en' | 'fi' | 'sv' }} [options]
  */
 export function evaluateCvFeedback(formData, options = {}) {
-  const locale = options.locale === 'fi' ? 'fi' : 'en'
-  const isFinnish = locale === 'fi'
+  const locale = normalizeLocale(options.locale)
+  const t = (key, vars) => feedback.t(locale, key, vars)
   const snapshot = createCvSnapshot(formData)
   const profileItems = []
   const skillsItems = []
@@ -156,10 +183,8 @@ export function evaluateCvFeedback(formData, options = {}) {
         id: 'about-missing',
         type: 'tip',
         section: 'profile',
-        title: isFinnish ? 'Lisää vahvempi yhteenveto' : 'Add a stronger summary',
-        message: isFinnish
-          ? 'Kirjoita 2-3 riviä vahvuuksistasi, painotuksestasi ja tuottamastasi arvosta.'
-          : 'Write 2-3 lines about your strengths, focus, and the kind of value you deliver.',
+        title: t('tips.aboutMissingTitle'),
+        message: t('tips.aboutMissing'),
       }),
     )
   }
@@ -170,10 +195,8 @@ export function evaluateCvFeedback(formData, options = {}) {
         id: 'about-too-long',
         type: 'warning',
         section: 'profile',
-        title: isFinnish ? 'Tiivistä yhteenvetoa' : 'Tighten your summary',
-        message: isFinnish
-          ? 'Pidä esittelyosio tiiviinä, jotta rekrytoija pystyy silmäilemään sen nopeasti.'
-          : 'Keep the About section concise so recruiters can scan it quickly.',
+        title: t('tips.aboutTooLongTitle'),
+        message: t('tips.aboutTooLong'),
       }),
     )
   }
@@ -184,10 +207,8 @@ export function evaluateCvFeedback(formData, options = {}) {
         id: 'about-metrics',
         type: 'tip',
         section: 'profile',
-        title: isFinnish ? 'Lisää mitattava tulos' : 'Add a quantified outcome',
-        message: isFinnish
-          ? 'Mainitse esimerkiksi kasvu, säästetty aika tai konversioparannus vahvistaaksesi yhteenvetoa.'
-          : 'Mention a result such as growth, time saved, or conversion lift to make the summary stronger.',
+        title: t('tips.aboutMetricsTitle'),
+        message: t('tips.aboutMetrics'),
         category: 'metrics',
       }),
     )
@@ -199,10 +220,8 @@ export function evaluateCvFeedback(formData, options = {}) {
         id: 'skills-missing',
         type: 'warning',
         section: 'skills',
-        title: isFinnish ? 'Lisää ydintaidot' : 'Add core skills',
-        message: isFinnish
-          ? 'CV tarvitsee näkyvän taito-osion, jotta rekrytointi voi kohdistaa sinut rooleihin nopeammin.'
-          : 'Your CV needs a visible skills section so hiring teams can match you to roles faster.',
+        title: t('tips.skillsMissingTitle'),
+        message: t('tips.skillsMissing'),
       }),
     )
   } else if (snapshot.skills.length < MIN_SKILL_COUNT) {
@@ -211,10 +230,8 @@ export function evaluateCvFeedback(formData, options = {}) {
         id: 'skills-thin',
         type: 'warning',
         section: 'skills',
-        title: isFinnish ? 'Laajenna taitolistaa' : 'Expand your skills list',
-        message: isFinnish
-          ? `Pyri vähintään ${MIN_SKILL_COUNT} relevanttiin taitoon osaamisen laajuuden ja avainsanojen kattavuuden parantamiseksi.`
-          : `Aim for at least ${MIN_SKILL_COUNT} relevant skills to show range and improve keyword coverage.`,
+        title: t('tips.skillsThinTitle'),
+        message: t('tips.skillsThin', { min: MIN_SKILL_COUNT }),
       }),
     )
   }
@@ -225,10 +242,8 @@ export function evaluateCvFeedback(formData, options = {}) {
         id: 'experience-empty',
         type: 'warning',
         section: 'experience',
-        title: isFinnish ? 'Lisää työkokemusta' : 'Add work experience',
-        message: isFinnish
-          ? 'Jo yksi vahva rooli tuloskeskeisellä kuvauksella tekee CV:stä uskottavamman.'
-          : 'Even one strong role with a result-focused description makes the CV more credible.',
+        title: t('tips.experienceEmptyTitle'),
+        message: t('tips.experienceEmpty'),
       }),
     )
   }
@@ -254,10 +269,8 @@ export function evaluateCvFeedback(formData, options = {}) {
           id: `experience-description-${index}`,
           type: 'warning',
           section: 'experience',
-          title: isFinnish ? `Lisää vaikutus rooliin ${index + 1}` : `Add impact for role ${index + 1}`,
-          message: isFinnish
-            ? 'Kuvaa mitä toimitit, paransit tai omistit, jotta rooli näkyy aidosti kokemuksena.'
-            : 'Describe what you shipped, improved, or owned so this role reads as real experience.',
+          title: t('tips.descriptionTitle', { number: index + 1 }),
+          message: t('tips.description'),
         }),
       )
 
@@ -270,10 +283,8 @@ export function evaluateCvFeedback(formData, options = {}) {
           id: `experience-too-long-${index}`,
           type: 'warning',
           section: 'experience',
-          title: isFinnish ? `Tiivistä kokemus ${index + 1}` : `Trim experience ${index + 1}`,
-          message: isFinnish
-            ? 'Lyhyet saavutuksia kuvaavat lauseet ovat helpommin silmäiltäviä kuin pitkät kappaleet.'
-            : 'Shorter accomplishment statements are easier to scan than long paragraphs.',
+          title: t('tips.tooLongTitle', { number: index + 1 }),
+          message: t('tips.tooLong'),
         }),
       )
     }
@@ -284,10 +295,8 @@ export function evaluateCvFeedback(formData, options = {}) {
           id: `experience-metrics-${index}`,
           type: 'tip',
           section: 'experience',
-          title: isFinnish ? `Lisää lukuja kokemukseen ${index + 1}` : `Add numbers to experience ${index + 1}`,
-          message: isFinnish
-            ? 'Lisää mittari, kuten käyttöönotto, liikevaihto, säästetty aika tai kasvu, osoittamaan mitattava vaikutus.'
-            : 'Include a metric like adoption, revenue, time saved, or growth to show measurable impact.',
+          title: t('tips.metricsTitle', { number: index + 1 }),
+          message: t('tips.metrics'),
           category: 'metrics',
         }),
       )
@@ -302,10 +311,8 @@ export function evaluateCvFeedback(formData, options = {}) {
           id: `experience-weak-phrase-${index}`,
           type: 'tip',
           section: 'experience',
-          title: isFinnish ? `Vahvista sanamuotoa roolissa ${index + 1}` : `Strengthen the wording in role ${index + 1}`,
-          message: isFinnish
-            ? `Korvaa passiivinen ilmaisu kuten "${weakPhrase}" konkreettisella tuloksella, esim. "Paransin..." tai "Toteutin...".`
-            : `Swap passive phrasing like "${weakPhrase}" for a specific outcome, e.g. "Reduced...", "Led...", or "Built...".`,
+          title: t('tips.weakPhraseTitle', { number: index + 1 }),
+          message: t('tips.weakPhrase', { phrase: weakPhrase }),
           category: 'phrasing',
         }),
       )
@@ -317,10 +324,8 @@ export function evaluateCvFeedback(formData, options = {}) {
           id: `experience-action-verb-${index}`,
           type: 'tip',
           section: 'experience',
-          title: isFinnish ? `Aloita toimintaverbillä roolissa ${index + 1}` : `Open with an action verb in role ${index + 1}`,
-          message: isFinnish
-            ? 'Aloita kuvaus tai luetelmakohta vahvalla verbillä, kuten "Johdin", "Rakensin" tai "Paransin", passiivisen kielen sijaan.'
-            : 'Start the description or bullet with a strong verb like "Led," "Built," or "Improved" instead of a passive opener.',
+          title: t('tips.actionVerbTitle', { number: index + 1 }),
+          message: t('tips.actionVerb'),
           category: 'phrasing',
         }),
       )
@@ -348,4 +353,143 @@ export function evaluateCvFeedback(formData, options = {}) {
     experience: createSectionBadge([...experienceItems, ...flattenedExperienceItems], locale),
     },
   }
+}
+
+// ── Bullet hints (1.7.3) ──
+// One achievement bullet at a time, shown under that bullet where it is
+// edited (Classic's Achievements list, Direct Edit's entry popup). The
+// role-level tips above say a role needs work; these say which bullet and
+// why. Every rule is a closed list or a count, so a bullet the lists don't
+// cover gets no hint rather than a wrong one.
+
+// Stands in for a figure in an example bullet the visitor has to fill in.
+export const BULLET_BLANK = '[__]'
+
+const BULLET_WORD_LIMIT = 30
+const MAX_HINTS_PER_BULLET = 2
+// A bullet this short is still being written, or a label; no number hint.
+const NUMBER_HINT_MIN_WORDS = 6
+
+// Openers that describe the person or a duty, not what they did.
+const WEAK_OPENERS = new Set([
+  'i', 'my', 'we', 'our', 'was', 'were', 'did', 'worked', 'helped', 'assisted',
+  'participated', 'involved', 'tasked', 'took',
+  // Not "tein": "Tein 90+ asiakashaastattelua" is how Finnish says "Ran".
+  'minä', 'me', 'olin', 'olen', 'työskentelin', 'autoin', 'osallistuin',
+  // Swedish (1.7.14). "Var" is also English ("var" in code) but no English
+  // bullet opens with it.
+  'jag', 'vi', 'var', 'arbetade', 'hjälpte', 'deltog', 'assisterade',
+])
+
+// Words that take space without saying anything a reader can check.
+const FILLER_WORDS = [
+  'successfully', 'various', 'a variety of', 'etc', 'and more', 'and so on',
+  'menestyksekkäästi', 'onnistuneesti', 'erilaisia', 'erilaisten', 'yms', 'jne',
+  // Swedish (1.7.14). Not "diverse": it is also an English word with a
+  // meaning ("a diverse team"), and these lists serve every language.
+  'framgångsrikt', 'olika', 'm.m.', 'osv', 'med mera',
+]
+
+function firstWordOf(text) {
+  const word = text.trim().replace(/^[-•*–\d.)\s]+/, '').split(/\s+/)[0] ?? ''
+  return word.toLowerCase().replace(/[^a-zäöå]/g, '')
+}
+
+// Punctuation becomes a space on both sides, so "etc." matches "etc" and
+// "m.m." matches "m.m." (as "m m"); the hint quotes the list's own spelling.
+const stripPunctuation = (text) => text.replace(/[.,;:!?()]/g, ' ')
+
+function findFiller(text) {
+  const lowerText = ` ${stripPunctuation(text.toLowerCase())} `
+  return FILLER_WORDS.find((word) => lowerText.includes(` ${stripPunctuation(word).trim()} `)) ?? null
+}
+
+/**
+ * Hints for each bullet of one experience entry, in the bullets' order.
+ * @param {string[]} bullets the entry's achievements
+ * @param {{ locale?: 'en' | 'fi' | 'sv' }} [options] the UI language of the hints
+ * @returns {{ id: string, message: string }[][]}
+ */
+export function getBulletHints(bullets, options = {}) {
+  const t = (key, vars) => feedback.t(options.locale, key, vars)
+  const openers = (Array.isArray(bullets) ? bullets : []).map((bullet) => firstWordOf(String(bullet ?? '')))
+
+  return (Array.isArray(bullets) ? bullets : []).map((bullet, index) => {
+    const text = normalizeText(String(bullet ?? ''))
+    if (!text) return []
+
+    const hints = []
+    const words = countWords(text)
+    const opener = openers[index]
+    const hasBlank = text.includes(BULLET_BLANK)
+
+    if (hasBlank) {
+      hints.push({
+        id: 'blank',
+        message: t('hints.blank', { blank: BULLET_BLANK }),
+      })
+    }
+    const weakPhrase = findWeakPhrase(text)
+
+    if (weakPhrase) {
+      hints.push({
+        id: 'weak-phrase',
+        message: t('hints.weakPhrase', { phrase: weakPhrase }),
+      })
+    } else if (WEAK_OPENERS.has(opener)) {
+      hints.push({
+        id: 'weak-opener',
+        message: t('hints.weakOpener'),
+      })
+    }
+
+    const filler = findFiller(text)
+    if (filler) {
+      hints.push({
+        id: 'filler',
+        message: t('hints.filler', { filler }),
+      })
+    }
+
+    if (words > BULLET_WORD_LIMIT) {
+      hints.push({
+        id: 'too-long',
+        message: t('hints.tooLong', { words, limit: BULLET_WORD_LIMIT }),
+      })
+    }
+
+    const earlier = opener ? openers.slice(0, index).indexOf(opener) : -1
+    if (earlier !== -1 && !WEAK_OPENERS.has(opener)) {
+      hints.push({
+        id: 'repeated-opener',
+        message: t('hints.repeatedOpener', { number: earlier + 1 }),
+      })
+    }
+
+    if (!hasBlank && words >= NUMBER_HINT_MIN_WORDS && !/\d/.test(text)) {
+      hints.push({
+        id: 'no-number',
+        message: t('hints.noNumber'),
+      })
+    }
+
+    return hints.slice(0, MAX_HINTS_PER_BULLET)
+  })
+}
+
+/**
+ * How many achievements in the exported jobs still hold a blank.
+ * A switched-off Experience section exports no jobs, so it counts 0, like a
+ * hidden job (the exporters' `sectionVisibility[key] !== false` rule).
+ * @param {{ experience?: { achievements?: string[] }[], sectionVisibility?: Record<string, boolean>, sectionItemVisibility?: { experience?: Record<string, boolean> } }} formData
+ * @returns {number}
+ */
+export function countBlankBullets(formData) {
+  if (formData?.sectionVisibility?.experience === false) return 0
+  const visibility = formData?.sectionItemVisibility?.experience
+  return (Array.isArray(formData?.experience) ? formData.experience : []).reduce((total, job, index) => {
+    if (visibility?.[String(index)] === false) return total
+    const bullets = Array.isArray(job?.achievements) ? job.achievements : []
+    return total + bullets.filter((bullet) => String(bullet ?? '').includes(BULLET_BLANK)).length
+  }, 0)
 }

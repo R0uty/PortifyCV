@@ -1,4 +1,4 @@
-export type Locale = 'en' | 'fi'
+export type Locale = 'en' | 'fi' | 'sv'
 
 export interface CvExperienceItem {
   role: string
@@ -219,6 +219,13 @@ export interface CvSectionItemVisibility {
   testimonials: Record<string, boolean>
 }
 
+export interface CoverLetter {
+  company: string
+  role: string
+  hiringManager: string
+  body: string
+}
+
 export interface CvData {
   fullName: string
   title: string
@@ -233,6 +240,10 @@ export interface CvData {
   sectionColumnsByTemplate: Record<string, Record<string, 'main' | 'sidebar'>>
   /** Per template id, the chosen style variant (templateVariants.js). Variant #1 ('default') is never stored. */
   styleVariantByTemplate: Record<string, string>
+  /** The CV's own language (1.7.5); '' follows the app's language. */
+  cvLanguage: '' | 'en' | 'fi' | 'sv'
+  /** The cover letter (1.7.9); kept in JSON and saved CVs, never in a share link. */
+  coverLetter: CoverLetter
   sectionOrder: CvSectionKey[]
   skills: string[]
   experience: CvExperienceItem[]

@@ -1,6 +1,10 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { ChevronDown, ChevronUp, Plus, X } from 'lucide-react'
 import AutoGrowTextarea from '../AutoGrowTextarea'
+import BulletHints from './BulletHints'
+import BulletIdeas from './BulletIdeas'
+import { useCvTextProps } from '../cvLanguageContext'
+import { form } from '../../i18n/form'
 
 function ReorderableListInput({
   items = [],
@@ -9,8 +13,15 @@ function ReorderableListInput({
   addLabel = 'Add',
   itemAriaLabel = 'Item',
   locale = 'en',
+  // Optional writing hints per item, in items' order (achievements only).
+  hints = null,
+  // Optional example bullets for the job's role ({ roleText }, achievements only).
+  ideas = null,
 }) {
-  const isFinnish = locale === 'fi'
+  const cvTextProps = useCvTextProps()
+  const hintIdBase = useId()
+  // The row being typed in shows no hints until the caret leaves it.
+  const [focusedIndex, setFocusedIndex] = useState(null)
   const itemName = itemAriaLabel.toLowerCase()
   // Items are plain strings with no identity of their own, but reordering
   // needs a key that follows the moved value (not its slot) so keyboard
@@ -79,14 +90,23 @@ function ReorderableListInput({
 
   return (
     <div className="reorderable-list">
-      {items.map((item, index) => (
-        <div className="reorderable-list__row" key={ids[index] ?? index}>
+      {items.map((item, index) => {
+        const rowHints = focusedIndex === index ? [] : (hints?.[index] ?? [])
+        const hintId = `${hintIdBase}-hint-${index}`
+
+        return (
+        <div className="reorderable-list__item" key={ids[index] ?? index}>
+        <div className="reorderable-list__row">
           <AutoGrowTextarea
+            {...cvTextProps}
             className="reorderable-list__input"
             value={item}
             placeholder={placeholder}
             minHeight={40}
             aria-label={`${itemAriaLabel} ${index + 1}`}
+            aria-describedby={rowHints.length > 0 ? hintId : undefined}
+            onFocus={() => setFocusedIndex(index)}
+            onBlur={() => setFocusedIndex(null)}
             onChange={(event) => updateAt(index, event.target.value)}
           />
           <div className="reorderable-list__actions">
@@ -95,7 +115,7 @@ function ReorderableListInput({
               className="reorderable-list__icon-button"
               onClick={() => moveBy(index, -1)}
               disabled={index === 0}
-              aria-label={isFinnish ? `Siirrä ylös: ${itemName} ${index + 1}` : `Move ${itemName} ${index + 1} up`}
+              aria-label={form.t(locale, 'list.moveUp', { item: itemName, number: index + 1 })}
             >
               <ChevronUp size={14} strokeWidth={2} aria-hidden="true" />
             </button>
@@ -104,7 +124,7 @@ function ReorderableListInput({
               className="reorderable-list__icon-button"
               onClick={() => moveBy(index, 1)}
               disabled={index === items.length - 1}
-              aria-label={isFinnish ? `Siirrä alas: ${itemName} ${index + 1}` : `Move ${itemName} ${index + 1} down`}
+              aria-label={form.t(locale, 'list.moveDown', { item: itemName, number: index + 1 })}
             >
               <ChevronDown size={14} strokeWidth={2} aria-hidden="true" />
             </button>
@@ -112,17 +132,32 @@ function ReorderableListInput({
               type="button"
               className="reorderable-list__icon-button reorderable-list__icon-button--danger"
               onClick={() => removeAt(index)}
-              aria-label={isFinnish ? `Poista: ${itemName} ${index + 1}` : `Remove ${itemName} ${index + 1}`}
+              aria-label={form.t(locale, 'list.remove', { item: itemName, number: index + 1 })}
             >
               <X size={14} strokeWidth={2} aria-hidden="true" />
             </button>
           </div>
         </div>
-      ))}
+        <BulletHints id={hintId} hints={rowHints} />
+        </div>
+        )
+      })}
       <button type="button" className="reorderable-list__add" onClick={addItem}>
         <Plus size={14} strokeWidth={2.5} aria-hidden="true" />
         {addLabel}
       </button>
+      {ideas && (
+        <BulletIdeas
+          roleText={ideas.roleText}
+          items={items}
+          locale={locale}
+          onAdd={(text) => {
+            setIds([...ids, nextId])
+            setNextId(nextId + 1)
+            onChange([...items, text])
+          }}
+        />
+      )}
     </div>
   )
 }

@@ -19,6 +19,12 @@ npm run check:section-schema   # validates the Direct Edit popup's section schem
 npm run check:section-columns  # exercises the section column-move rules (src/utils/sectionColumns.js)
 npm run check:template-pages   # validates per-template page slugs, examples, copy, and field tags (src/utils/templatePageCopy.js, src/utils/templateMetaDescriptions.js, src/utils/exampleCvs.js, src/utils/templateFields.js)
 npm run check:template-variants  # validates the style-variant registry against each template's CSS defaults, plus contrast (src/utils/templateVariants.js)
+npm run check:cv-library   # exercises the saved-CV library's names, records and save rules (src/utils/cvLibrary.js)
+npm run check:applications  # exercises the application log's records, validation, sorting and edits (src/utils/applicationLog.js)
+npm run check:job-match    # exercises the ATS panel's job-ad matcher in English and Finnish (src/utils/jobMatch.js, src/utils/jobTerms.js)
+npm run check:bullet-ideas  # exercises the example-bullet blanking, role ranking and loading (src/utils/bulletIdeas.js)
+npm run check:cv-import    # exercises the PDF/Word import's text parser and column detection (src/utils/cvTextImport.js, src/utils/cvFileText.js)
+npm run check:i18n         # translation files: parity, unused keys, plural cases, and no inline language branch outside the allowlist (src/i18n/, scripts/check-i18n.mjs)
 npm run check:thumbnails   # the pre-rendered thumbnails in public/thumbnails/ exist, match their manifest, and are up to date with the template code
 npm run thumbnails         # regenerate public/thumbnails/ (Vite dev server + Playwright Chromium, ~20s); commit the result
 
@@ -41,11 +47,17 @@ rule-based feedback engine (`check:feedback`), the Word exporter
 rules and their import validation (`check:section-columns`), the
 per-template pages' slugs, examples, copy, and field tags, plus `index.html`'s static template count (`check:template-pages`), or
 a template's style variants or palette variables (`check:template-variants`),
-or anything a template thumbnail is rendered from (`check:thumbnails`). A
+anything a template thumbnail is rendered from (`check:thumbnails`), or the
+CV file import's parser or PDF column detection (`check:cv-import`), or the
+saved-CV library (`check:cv-library`), or the application log
+(`check:applications`), or the job-ad matcher and its term
+list (`check:job-match`), or the example bullets' number blanking and
+role ranking (`check:bullet-ideas`), or any interface text or a
+translation file (`check:i18n`). A
 mistyped short key in `shareLinks.js` silently drops a field from every
 link the app generates, so `check:share` in particular is cheap insurance.
-CI (`.github/workflows/ci.yml`) runs all nine on every push to `main` and
-`v1.6.0` (the current long-lived branch) and on every pull request.
+CI (`.github/workflows/ci.yml`) runs all fifteen on every push to `main` and
+`v1.7.0` (the current long-lived branch) and on every pull request.
 
 `test:e2e` (and its `:fast`/`:slow` variants) build and serve the app first
 (`playwright.config.js`'s `webServer`), deliberately not the dev server, so
@@ -62,14 +74,139 @@ test title) rather than adding a third script.
 
 ## Architecture
 
-**No backend, no persistence.** This is a static SPA (Vite + React 19) with
-no server and no database. CV data lives in React state for the life of
-the tab and is never sent anywhere. The only things that survive a
-reload are the UI locale, an onboarding-seen flag, and a session-restore
-snapshot of an edited CV (on by default since 1.6.82, off in Settings;
-`sessionStorage`, so it goes when the tab closes; the rest in
-`localStorage` — see `src/utils/cvForm.js` for the storage keys). Sharing a CV means encoding it into a URL (below), not
-uploading it anywhere.
+**No backend; nothing saved unless the visitor chooses to.** This is a
+static SPA (Vite + React 19) with no server and no database. CV data lives
+in React state for the life of the tab and is never sent anywhere. The
+only things that survive a reload without asking are the UI locale, an
+onboarding-seen flag, and a session-restore snapshot of an edited CV (on
+by default since 1.6.82, off in Settings; `sessionStorage`, so it goes
+when the tab closes; the rest in `localStorage` — see `src/utils/cvForm.js`
+for the storage keys). Sharing a CV means encoding it into a URL (below),
+not uploading it anywhere.
+
+**The builder has its own host (1.7.20).** `/cv` and `/view` are served
+only on `app.portifycv.app`, every other page only on `portifycv.app`
+(`APP_HOST`/`CONTENT_HOST`/`siteUrl` in `routes.js`), so saved CVs,
+applications and the session copy live in a different origin from the
+pages that run AdSense. The worker answers the wrong host with a 301 (the
+query is kept; the browser keeps a `#data=` fragment, so old share links
+open), and the app host's `/` goes to `/cv`. `goToBuilder`, `loadPage`
+and `leaveGuard.js` load `siteUrl(path)`; plain `href`s may stay relative,
+the redirect covers them. Storage isn't shared across hosts, so the
+language goes in `?lang=` (`takeLocaleParam` in `App.jsx`, which keeps a
+stored `sv` against `en`). Canonicals for `APP_VIEWS` use `APP_ORIGIN`,
+and the sitemap lists `https://app.portifycv.app/cv`. Outside the two
+production hosts (localhost, the e2e preview) `siteUrl` changes nothing,
+so the suite runs on one origin; `e2e/app-host.spec.js` checks the
+address rules and `?lang=`. The app host is a custom domain on the worker,
+set in the Cloudflare dashboard, not in `wrangler.jsonc`.
+
+**Saved CVs (1.7.1) live in IndexedDB, and only after Save.**
+`src/utils/cvLibrary.js` is the store (db `portifycv`, store `cvs`, one
+record per CV with its template; writes check `updatedAt` so a second tab
+can't silently overwrite the first; since 1.7.18, version 2, a `summaries`
+store written in the same transaction holds what the list shows, so listing
+never reads CV data, and the upgrade fills it from the stored CVs). `src/hooks/useCvLibrary.js` holds
+the "active" saved CV: once the visitor presses the toolbar's Save and
+names it, edits auto-save after `HISTORY_COMMIT_DELAY_MS`; another tab's
+save pauses this tab until Save is pressed again. Anything that replaces
+the whole CV on screen (clear, demo, JSON or file import, New CV) must call
+`detach()` first, or the replacement would be auto-saved over the saved CV.
+Opening a saved CV resets undo history (`useCvHistory`'s `resetHistory`),
+so Undo never crosses CVs. A reload reattaches only when session restore
+brought the same CV back (`ACTIVE_CV_SESSION_KEY` in `sessionStorage`).
+`e2e/saved-cvs.spec.js` covers the flows, the two-tab conflict and a
+browser that blocks IndexedDB.
+
+**The job-ad match (1.7.2) is a term list, not word counting.**
+`src/utils/jobMatch.js`'s `matchJobAd(formData, ad)` returns the ad's
+requirements in ad order, split into `found` (with where in the CV:
+skills, experience, summary, other), `missing` and `skillsOnly`. A
+requirement is a `jobTerms.js` entry, a tech name or acronym recognised by
+its shape (TypeScript, Next.js, CI/CD, C#, WCAG), or one of the CV's own
+skills; plain capitalised words (cities, companies) never are. Finnish
+endings are a closed list (`ENDINGS`), so "Reactista" is React while
+"JavaScript" is never Java. When an ad reads badly, add it as a case to
+`scripts/check-job-match.mjs` first. The panel's "Save a copy for this
+job" opens the Save dialog with a suggested name; `saveAs` flushes the
+open saved CV first, so that one keeps its state and the copy becomes the
+active CV.
+
+**Guides open the builder on the tool they name (1.7.16).** `goToBuilder`'s
+`options.open` writes `?open=`, which `ResumeBuilderPage.jsx` accepts only
+from `BUILDER_START_PANELS` (`'ats'`, `'skills'`) and strips with
+`?example=`/`?style=`: `ats` starts with the ATS check dialog open, `skills`
+opens Direct Edit's Skills popup (`openSectionFromNav` returns `false`
+until the lazy Showcase has drawn it, so it retries for about five seconds)
+or scrolls Classic to the Skills form and focuses it. Unlike the others it
+also applies over a restored session, since it changes no CV data. The ATS
+guide's and the skills guide's closing buttons use it
+(`e2e/guide-start-panels.spec.js`).
+
+**Bullet hints (1.7.3) are per achievement, beside the field.**
+`cvFeedback.js`'s `getBulletHints(bullets, { locale })` returns up to two
+hints per bullet (duty phrase, weak opener, filler, over 30 words, repeated
+opening verb, no number), every rule a closed list or a count.
+`fields/BulletHints.jsx` renders them under the bullet in Classic's
+`ReorderableListInput` and Direct Edit's popup list (`SectionEditorPopup`),
+hidden on the bullet being typed in and linked with `aria-describedby`.
+`check:feedback` also requires that no example CV bullet gets a phrasing
+hint, so a new example has to model the advice.
+
+**Bullet ideas (1.7.8) come from the example CVs, numbers blanked.**
+`src/utils/bulletIdeas.js`'s `loadBulletIdeas(locale)` reads every
+`EXAMPLES[id].load()` the first time a panel opens (cached per language, so
+the example chunks aren't downloaded before then) and returns each role's
+bullets with every number turned into `[__]`, except after a closed list of
+standard names (`STANDARD_NAMES`: WCAG, ISO, SOC …). `rankIdeaRoles` orders
+the roles by word overlap with the job's role, else the CV title (in
+Finnish a shared compound tail of 6+ letters, "-kehittäjä", "-hoitaja",
+also counts, below an exact match).
+`fields/BulletIdeas.jsx` is the panel, used by Classic's
+`ReorderableListInput` and Direct Edit's `SectionEditorPopup`.
+`getBulletHints` adds a `blank` hint for a bullet still holding `[__]`, and
+`countBlankBullets` feeds the PDF/HTML/Word download toasts. Cases live in
+`check:bullet-ideas` (which also requires each English idea and its Finnish
+twin to blank the same number of figures, and no figure written as a word,
+so write example figures as digits) and `check:feedback`; `e2e/bullet-ideas.spec.js` covers
+the panel.
+
+**The cover letter (1.7.9) is CV data, drawn in the CV's look.**
+`formData.coverLetter` (`{ company, role, hiringManager, body }`, factory
+`createEmptyCoverLetter` in `cvForm.js`) is part of `CvData`, so Save, JSON
+export/import and session restore keep it and "Load demo"/New CV replace it.
+`shareLinks.js` has no key for it on purpose: a link never carries the
+letter. `generateCoverLetterDraft(formData, { locale, jobAd, … })` in
+`src/utils/coverLetter.js` drafts it in the CV's language (`cvLanguage`);
+given the ATS panel's pasted ad it fills the role from `jobTitleFromAd` and
+lists up to four requirements `matchJobAd` found in the CV (cases in
+`check:job-match`). `CoverLetterModal.jsx` asks before Regenerate replaces
+an edited letter. The PDF comes from an off-screen `CoverLetterPage.jsx`
+(the template's font, heading colour and accent, resolved by
+`coverLetterLook.js`; plain in ATS mode) captured by `renderCvPdf(…,
+{ document: 'letter' })` (the `letter` entry of `PDF_MODES`, fit always
+`actual`, so a long letter takes a second page) and previewed by
+`PdfPreviewModal kind="letter"` (paper size only). The letter's name is
+exactly the colour the CV paints its name in: the chosen headings colour,
+else the look's own name colour, read from its palette through
+`cvHeadingColors.js`'s `NAME_DEFAULT_COLOR_VARIABLES`; the four templates
+in `NAME_OWN_COLOR_VARIABLES` give it the solid colour their own name shows.
+The accent is only the thin rule under the letter's header.
+`check:template-variants` requires every template in one of those tables. If the page can't be captured, `exportCoverLetterAsPdf`
+in `exporters.js` writes the jsPDF text letter with the name and contact
+line. Covered by `e2e/cover-letter.spec.js` (the all-template colour
+comparison and the PDF checks are `@slow`); `e2e/export-fields.spec.js`
+doesn't sweep it, since the letter is not CV content.
+
+**"What a parser reads" (1.7.4) reuses the CV import on the exact PDF.**
+The PDF preview's second tab (`PdfParserView.jsx`) turns the rendered
+pages into the download's bytes (`renderedCvPdfToBlob`), reads them back
+with `cvFileText.js` + `cvTextImport.js` and compares the result with the
+CV (`src/utils/parserView.js`'s `compareParsedCv`: per field `ok`,
+`partial`, `unrecognised` = in the text but not placed, `missing` = not in
+the text). It runs only when the tab opens, and again after a paper/fit
+change; the browser's text-only fallback PDF shows a note instead. Cases
+live in `check:cv-import`; `e2e/pdf-parser-view.spec.js` covers the tab.
 
 **Hand-rolled routing, no react-router.** `src/App.jsx` owns view state
 directly (`useState` + `history.pushState`/`popstate`), matching the current
@@ -77,8 +214,11 @@ path against `ROUTES`/`VIEW_HEAD` (`src/utils/routes.js`,
 `src/utils/pageMeta.js` — the single source of truth for every real path,
 title, and description). Static content pages are keyed into one
 `STATIC_PAGES` map and share one shell (header, footer, consent banner); the
-CV builder (`src/pages/ResumeBuilderPage.jsx`) is the one non-static view.
-Every page component is lazy-loaded.
+CV builder (`src/pages/ResumeBuilderPage.jsx`) and the shared-CV page
+(`SharedCvPage.jsx`, 1.7.12) are the two non-static views (`APP_VIEWS`).
+Every page component except the landing page and the privacy policy
+(`LandingPage`, `PrivacyPolicyPage`, imported eagerly by `App.jsx`) is
+lazy-loaded.
 
 Production is Cloudflare Workers (`wrangler.jsonc`, `main: worker/index.js`,
 serving `dist/` as static assets). `worker/index.js` re-matches the same
@@ -98,7 +238,15 @@ as the fallback. A page component must therefore render without
 since Cloudflare serves any other path matching a `dist/` file directly,
 and the worker may only export functions (the runtime reads each export
 as an entry point; shared constants live in their own module, e.g.
-`worker/adsense.js`). It also returns a
+`worker/adsense.js`). Since 1.7.19 it also sets the Content-Security-Policy
+(`src/utils/contentSecurityPolicy.js`): strict, scripts and connections
+from this site only, on `APP_VIEWS`; a baseline that leaves AdSense alone
+(no plugins, `<base>`, foreign form posts or framing) everywhere else.
+Not in `public/_headers`, whose rules match the asset path and every
+route's HTML is fetched as `/`. `vite preview` sends the same header
+(`vite.config.js`), and `e2e/fixtures/base.js` fails any test that trips
+the policy, so something new the builder loads must fit it
+(`e2e/security-policy.spec.js`). It also returns a
 real 404 (with `noindex`) for unknown paths and redirects case/trailing-slash
 variants to the canonical path. If you change a route or its metadata,
 `routes.js`/`pageMeta.js` is the one place to edit — both the client
@@ -240,15 +388,115 @@ branches of Timeline/Navy/Modern Orange (`src/utils/atsDetails.js`), and
 `docxExport.js`/`docxArchetypes.js`/`exporters.js` carry it. Designer PDFs
 aren't covered: each Showcase chooses what it shows.
 
+**CV file import (PDF and Word) is two lazy modules, and never a server.**
+`src/utils/cvFileText.js` reads a `.pdf` (pdf.js, its worker bundled and
+served from our own origin) or a `.docx` (jszip + `DOMParser`) into text
+lines; `src/utils/cvTextImport.js` turns lines into `CvData` with
+heading tables and patterns in English and Finnish. Both are reached only
+through the `import()` in `ResumeBuilderPage.jsx`'s `handleImportCvFile`,
+so pdf.js (about 1.9 MB with its worker) is downloaded when someone picks a
+file and not before; don't import either module statically, and don't give
+pdf.js a `manualChunks` entry (same reason as html2canvas/jsPDF, see
+`vite.config.js`). The parser's rule is that a field it is unsure of stays
+empty. A two-column PDF is split at its gutter before parsing
+(`pdfPagesToLines`), with a `COLUMN_BREAK` line between the columns; page
+one decides whether a CV has columns. When a layout imports badly, add its
+lines as a case in `scripts/check-cv-import.mjs` first, then fix the
+parser. `e2e/cv-file-import-roundtrip.spec.js` (`@slow`) exports the demo CV
+from every template and imports the PDF back, so a template change that
+alters how its PDF reads shows up there. The import applies with
+`SET_FORM_DATA`, like JSON import, so undo restores the previous CV; the
+paste box is separate and still merges (`parsePastedCvText`).
+
+**A LinkedIn profile PDF (1.7.10) has its own reader.** LinkedIn's "Save to
+PDF" puts the company above the job title, a duration on every date line
+and the profile address over two lines, so `src/utils/linkedInImport.js`
+reads it instead of `parseCvText`. `isLinkedInPdf(lines)` needs two of
+three marks (an address labelled "(LinkedIn)", the "Top Skills" heading, a
+"Page N of M" footer); `parseLinkedInText` returns `null` when it finds no
+job and no degree, and `handleImportCvFile` then falls back to
+`parseCvText`. It is lazy like the other import modules (same `import()`),
+and reuses `readDates`/`parseLanguages`/`squashKeepingGaps` from
+`cvTextImport.js` without changing them. Its cases in `check:cv-import`
+follow a real export line for line (made-up people only; never commit a
+real profile). The PDF lists only the member's top three skills, which the
+import toast says.
+
+**Applications (1.7.11) keep the PDF that was sent.** "Mark as applied"
+(More actions; `MarkAppliedModal.jsx`) renders the CV, and the cover letter
+when its body isn't blank, the way Download does, and keeps those PDFs with
+the CV's data. `src/utils/applicationLog.js` is the store, its own
+database `portifycv-applications` and not a second store in `portifycv`,
+since a tab still running old code can't open an upgraded `portifycv` and
+clearing one never touches the other. Like `portifycv`, it has a
+`summaries` store (version 2, 1.7.18) that the list reads instead of the
+records. One record per application: `cv` and
+`letter` (`{ pdf, fileName, paper, pages }`, the CV's with `fit`; `letter`
+is `null` without a letter) and `source` (`{ data, templateId, look }`).
+`src/hooks/useApplications.js` feeds My CVs' Applications tab (status and
+note, kept after a short pause in typing, on blur and on close). `ApplicationViewModal.jsx` (View sent)
+never re-renders: it shows the stored page images and downloads the stored
+blob, so today's CV or template code can't change it. Its paper and margin
+constants are copied from `exporters.js`'s `PDF_PAPER_SIZES`/`PDF_MODES`
+(a lazy chunk), so change them together. Start new CV applies `source` in
+one undo step (`recordTemplateLookStep`, then `SET_FORM_DATA` and the look;
+ATS mode and the Classic name alignment are set but not undone), after
+`detach()` like any whole-CV replacement. Settings' "Delete all
+applications" is separate from "Delete all saved CVs". Cases live in
+`check:applications`; `e2e/applications.spec.js` covers the flows, and its
+`@slow` tests compare View sent's download with the PDF preview's
+(page count and text layer) and read a stored letter's text.
+
 **Share links carry the whole CV in the URL, never a server.**
 `src/utils/shareLinks.js` encodes CV state with short single/double-letter
 keys (`ROOT_STRING_KEYS`, etc.) to keep links short — never repurpose an
 existing key, since older generated links decode against the same table.
-Uploaded images are stripped from the payload (too large for a URL) with the
-recipient told they're missing; export JSON instead when images need to
-travel too. The per-template style-variant choice travels under the `va`
-key, and the sender's selected template under `tp` (1.6.8; the link opens
-on it — older links without it open on the default template).
+Uploaded images are stripped from the payload (too large for a URL); the
+sender is told so in the toast when copying the link (`/view` doesn't
+mention missing photos), and JSON export is the way to send images. The per-template style-variant choice travels under the `va`
+key, and the sender's selected template under `tp` (1.6.8; the link
+opens on it — older links without it open on the default template). Since
+1.7.12 a link opens the read-only `/view` page (below), not the builder.
+
+**The share page (1.7.12) is `/view#data=…`, read-only, and writes nothing.**
+`shareLinks.js` builds links as `/view#data=…` and also carries the
+sender's look and PDF settings under new keys, each written only when it
+differs from its default (permanent like the others): `ac` accent, `fo` font
+id, `hc` headings colour, `na` name alignment (`'left'` only), `at` ATS mode
+(`1` only), `pp` paper (`'letter'` only), `pf` fit (anything but `'auto'`);
+`ac`/`fo` are written whenever non-empty. `hc` is written when the sender's
+headings colour differs from the stored look's own (`variantHeadingColor`,
+passed by `handleCopyShareLink`), and Default on a look that has a colour
+travels as `hc: '-'`, which decodes to `headingColor: ''` (an explicit
+value: `resolveSharedCvLook` and `createInitialUiState` only fall back when
+it is `undefined`). `handleCopyShareLink` sends the resolved CV language
+(`cvLocale`), so `cl` is always written: a CV that follows a Finnish app
+reaches an English recipient in Finnish, and Edit a copy then has its CV
+language pinned. A junk value in one of them falls
+back to that one default (accent and headings colour are validated before
+they can reach a style). `readCvStateFromLocation` returns `{ formData,
+templateId, look, pdf, isEdit }`, `resolveSharedCvLook`
+(`sharedCvLook.js`) turns the keys into the CV's look, and
+`resolveTemplateId`/`LEGACY_TEMPLATE_ALIASES` live in `cvTemplates.js`.
+`shareEditUrl` makes `/cv#data=…&edit=1`, the builder address.
+`SharedCvPage.jsx` reads the fragment with `useSyncExternalStore`, shows
+the CV in a `ScaledPreview` with the new `interactive` prop (the preview
+stays selectable and clickable, and `CvIsPageContext` lets the CV's name
+be the page's one `<h1>`; Showcases still render it through `CvHeading`
+with `data-cv-name`), and renders a separate off-screen inert copy for
+Download PDF (`renderCvPdf`/`saveRenderedCvPdf` with the link's paper and
+fit). "Edit a copy" opens the builder in a new tab (`noopener`), where
+`createInitialUiState` applies the link's look. The page follows the CV's
+own language (`cvLanguage`) without writing the visitor's locale, and writes
+no `sessionStorage`, saved CV or other storage. `VIEW_HEAD.shareView` is
+`noindex, nofollow` (the worker rewrites robots from `head.robots`), the
+view is in `AD_FREE_VIEWS` and `APP_VIEWS` (English path only, no Finnish
+twin, never pre-rendered) and not in the sitemap. A link made before 1.7.12
+(`/cv#data=…`) opened fresh is replaced with `/view` by `App.jsx`, but only
+on the first route read and only without `edit=1`, so a reload or
+back/forward of an old `/cv#data=` tab stays in the builder where the
+visitor may have been editing. Covered by `e2e/share-view.spec.js` (one
+`@slow` test) and `e2e/helpers/shareLinks.js`.
 
 **CV data shape and mutations** are centralized in `src/utils/cvForm.js`
 (the `CvData` shape, including `styleVariantByTemplate`, the chosen look per
@@ -259,9 +507,112 @@ TypeScript build). All form/UI state changes go through
 CV array-item type to `ARRAY_ITEM_FACTORIES` there, not ad hoc in a
 component.
 
-**Bilingual throughout (`en`/`fi`).** Locale is threaded as a prop from
-`App.jsx` down; most user-facing strings are inline `isFinnish ? '...' :
-'...'` pairs rather than a translation-file/i18n library.
+**Trilingual builder (`en`/`fi`/`sv`), from translation files (1.7.13, Swedish 1.7.14).**
+Locale is threaded as a prop from `App.jsx` down, and interface text lives
+in `src/i18n/`, our own small module, no library. `src/i18n/index.js` has
+`LOCALES`, `DEFAULT_LOCALE`, `normalizeLocale` and
+`createNamespace(name, { en, fi, sv }, { kind, locales })`, which returns
+`ns.t(locale, key, vars)` (a dotted key; the locale's text, else English,
+else the key; `{name}` filled from `vars`; a `{ one, other }` value picked
+by `Intl.PluralRules` on `vars.count`; a function value called with
+`vars`) and `ns.copy(locale)` (a whole copy object). `locales` (default: all of
+`LOCALES`) names the languages a namespace has files for; any other
+language reads English. The module is plain JS with no `window`, so it
+runs in the Node pre-render and in the check scripts (`src/i18n/index.js` also exports
+`INTL_LOCALES`, which maps each language to its `Intl` tag). Each namespace is a folder,
+`src/i18n/<namespace>/en.js`, `fi.js`, `sv.js` and an
+`index.js` that calls `createNamespace`, and only the modules that show
+its text import it, so a lazy page's text stays in that page's chunk. The
+lazy ones are `cv` (CVPreview, the Showcases, `atsDetails.js`), `exports`
+(`createExportCopy`), `letter` (`coverLetter.js`), `builder`, `form`,
+`dialogs`, `feedback`, `share` and one `pages/<page>` per content page
+except `pages/landing` and `pages/privacy`, which are in the entry because
+`App.jsx` imports those two pages eagerly (`kind: 'page'`, read whole with `copy(locale)`, its shape kept: nested
+arrays, functions such as `minRead`). The content pages have no Swedish
+address, so every `pages/*` namespace passes `locales: ['en', 'fi']` and
+is listed in `CONTENT_ONLY_NAMESPACES` in `check-i18n.mjs` (a namespace
+lacking a language must be listed, and a listed one must still lack it);
+a Swedish app language reading a content page gets English. A few small ones exist only so the
+lazy text stays out of the entry or a shared chunk: `common` (App.jsx's
+shell), `builderShell` (Toolbar, its switchers, the leave dialog) and
+`cvForm` (`cvForm.js`) are in the entry; `formInline` (`EditableList.jsx`,
+in the CV preview's shared chunk) and `fieldFilter`
+(`TemplateFieldFilter.jsx`, also on the marketing pages) are separate for
+the same reason; don't import a lazy namespace from those modules. Text
+drawn on the CV or in an export uses the CV's language (a Showcase's
+`locale`, `cvLocale`), everything else the app's; the code calls
+`ns.t(locale, …)` with the locale it already has. `src/i18n/react.jsx`
+also has `useT(ns)` (the page's `LocaleContext`) and `<T ns k parts>`
+for a sentence with a link or `<strong>` in it (numbered tags,
+`'Read the <0>guide</0>.'`, no nesting); nothing uses them yet. A key
+built at runtime (`` `sections.${id}` ``) must sit under a prefix in
+`src/i18n/dynamicKeys.js`'s `DYNAMIC_KEYS`, whose `ids` come from the
+module that owns them, so a new section without a label fails the check.
+`check:i18n` (`scripts/check-i18n.mjs`) checks parity (every language has
+English's keys, array lengths, functions, plurals with `one`/`other`,
+`{placeholders}` and `<n>` tags), that every key of a `kind: 'strings'`
+namespace appears as a literal in `src/`, the plural cases
+(`pluralCases`: the exact text for counts 0, 1 and 2 in each language),
+and scans `src/` for an inline language branch (`isFinnish ? …`,
+`isSwedish`, `locale === 'fi' ? …`, `=== 'sv'`, `{ en: …, fi: … }`,
+`sv:` maps, `labelFi`, `x[locale]`).
+Its `ALLOWLIST` names the branches that stay, each with a reason (a stale
+entry fails): logic (locale codes, Intl formatting locales, Finnish or
+English addresses, the flag icon, the skill-category regexes, the date
+format in `GuideLayout.jsx`) and the per-language data the scan sees:
+route metadata (`pageMeta.js`, `routes.js`), `templatePageCopy.js`,
+`landingFaq.js`, `exampleCvs.js`, and the `{ en, fi }` label maps in
+`templateVariants.js`, `templateAccents.js`, `templateFields.js`,
+`cvHeadingColors.js` and `cvTemplates.js` (now `{ en, fi, sv }`; checks
+and e2e read `.label.en`) with their readers. Also per-language data on purpose,
+though the scan doesn't see them: the example CVs in
+`src/utils/examples/`, `templateMetaDescriptionsFi.js`, the sitemap, the
+import tables in `cvTextImport.js`/`linkedInImport.js`,
+`jobTerms.js`/`jobMatch.js` and `bulletIdeas.js`, none of which has
+Swedish: for `sv` the example CVs, bullet ideas, paste parser and
+PDF/Word import, job-ad match, `templatePageCopy.js` and `landingFaq.js`
+fall back to English (a Swedish "Kompetenser:" line is not read);
+`worker/` and `index.html` are outside `src/` and keep their own copy. To add a string, put the key (dotted by place, `toolbar.save`)
+in `en.js`, `fi.js` and `sv.js` of the namespace that chunk already imports, call
+`ns.t`, keep a sentence whole with `{placeholders}` (never Finnish or Swedish
+built from fragments), give a plural a `pluralCases` entry, and run
+`check:i18n`. To add a language, add its file to every namespace folder
+and to that `index.js`'s `createNamespace` call (or leave it out of a
+content namespace's `locales` and list that in `CONTENT_ONLY_NAMESPACES`),
+add it to `LOCALES` and `INTL_LOCALES` (`src/i18n/index.js`; parity then
+fails on any namespace that lacks it), `CV_LANGUAGES` (`src/utils/cvForm.js`),
+to `LANGUAGE_CHOICES` in `Toolbar.jsx`, the CV-language list in
+`SettingsModal.jsx`, `OG_LOCALES` in `App.jsx` and `LocaleFlagIcon`,
+give every registry label map its key,
+add the language's lists in `cvFeedback.js` (`WHOLE_WORD_WEAK_PHRASES`
+and the other closed phrase lists) and the skill patterns in `shared.jsx`,
+and extend the allowlisted places above. Swedish was written without a
+native reviewer; `docs/superpowers/notes/2026-11-28-swedish-review.md`
+lists what to read. The builder's toolbar has a language menu (English,
+Suomi, Svenska) and Settings › CV language offers all three. Content
+pages stay English and Finnish: the content-page header's language switch
+treats a stored `sv` as "not Finnish" (it goes to the Finnish twin, then
+back to English), and entering the builder from an English content page
+keeps a stored `sv` (`goToBuilder` writes nothing then), while a `/fi/`
+page still stores `fi`.
+
+**The CV has its own language (1.7.5).** `formData.cvLanguage` (`''` =
+follow the app, `'en'`, `'fi'`, `'sv'`; Settings › CV language) decides the
+language of everything drawn on the CV page and of every export.
+`CVPreview` resolves it itself (`resolveCvLocale` in `cvForm.js`) from its
+`locale` prop, which stays the app's language and still feeds
+`DirectEditProvider` (popups, menus); the builder page passes `cvLocale`
+to the PDF/HTML/Word exports and the parser view. Hints, the ATS panel and
+the importer stay in the app's language. Share links carry it as `cl`
+(since 1.7.12 always, resolved from the app's language when `''`).
+Since 1.7.7 the builder also provides it as `CvLanguageContext`
+(`src/components/cvLanguageContext.js`): every control the CV is typed
+into (`FloatingField`'s child, `EditableField`, the Direct Edit popup,
+list/tag/chip inputs) spreads `useCvTextProps()`, which sets `lang` so the
+browser spell-checks in the CV's language, with spell check off for names,
+contact details, organisations, tech names and dates (`NO_SPELLING_FIELDS`;
+Classic's inputs say `spellCheck={false}` themselves). A new CV text input
+should use the hook too.
 
 **Finnish pages have their own addresses (1.6.35).** Every content page and
 template page also lives under `/fi/…` (`ROUTES_FI` in `routes.js`;

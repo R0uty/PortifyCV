@@ -26,7 +26,27 @@ export const test = base.extend({
       // which that filter doesn't recognize and would fail the test.
       await page.route(pattern, (route) => route.abort('blockedbyclient'))
     }
+
+    // 1.7.19: the preview sends the production Content-Security-Policy
+    // (vite.config.js), and any test that trips it fails here, so a new
+    // feature that loads something the policy blocks can't pass the suite.
+    // The AdSense tag is the one exception: the preview serves index.html
+    // to the builder with it, where production's worker removes it.
+    const violations = []
+    await page.exposeFunction('__reportCspViolation', (violation) => violations.push(violation))
+    await page.addInitScript(() => {
+      document.addEventListener('securitypolicyviolation', (event) => {
+        window.__reportCspViolation?.({
+          page: location.pathname,
+          directive: event.effectiveDirective,
+          blocked: event.blockedURI,
+        })
+      })
+    })
+
     await runWithPage(page)
+
+    expect(violations.filter((violation) => !violation.blocked.includes('googlesyndication'))).toEqual([])
   },
 })
 
