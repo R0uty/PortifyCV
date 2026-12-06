@@ -87,18 +87,27 @@ export default {
         + 'storage on this device, and your later edits to it are saved '
         + 'there automatically. It does not leave your device, and '
         + 'PortifyCV never sees it.',
-        'Saved CVs stay between visits until you delete them: one at a '
+        'Saved CVs stay between visits until you delete them, or your '
+        + 'browser does (see the next paragraph). You can delete them one at a '
         + 'time from My CVs, all at once from Settings, or by clearing '
         + "your browser's site data for this domain. They do not move to "
         + 'another browser or device; export JSON if you want a copy '
         + 'elsewhere.',
+        'Your browser can also delete them without asking. Safari deletes '
+        + "a site's stored data, saved CVs and applications included, "
+        + 'after 7 days of using Safari without visiting that site, and '
+        + 'other browsers may clear it when the device runs low on space. '
+        + 'When you save, the builder asks the browser to keep the data, '
+        + 'but not every browser agrees. PortifyCV has no copy to restore '
+        + 'from, so the only backup is one you keep yourself: export each '
+        + 'CV as JSON, and download the PDF you sent from View sent.',
         'When you mark a CV as applied (Mark as applied), the application '
         + 'is stored in its own IndexedDB database in this browser: the '
         + 'company, role, date applied, ad link, status and your notes, the '
         + 'PDF of the CV that was sent (and of the cover letter, when it has '
         + 'text) with pictures of its pages, and the CV data, template and '
         + 'look it was made from. None of it is sent anywhere. Applications '
-        + 'stay until you delete them: one at a time from My CVs › '
+        + 'stay until you delete them (or your browser does, as above): one at a time from My CVs › '
         + 'Applications, all at once from Settings, or by clearing your '
         + "browser's site data for this domain. Deleting your saved CVs "
         + 'does not delete applications, and deleting applications does not '
