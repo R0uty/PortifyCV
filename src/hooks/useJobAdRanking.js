@@ -31,12 +31,18 @@ export default function useJobAdRanking({ savedCvs = [], activeCv = null, formDa
 
   // The compare in flight may only land if nothing was reset since it began.
   const latestRef = useRef({ savedCvs, activeId, dataKey })
+  const requestRef = useRef(0)
   useEffect(() => {
     latestRef.current = { savedCvs, activeId, dataKey }
   })
+  // Any reset invalidates a compare still reading, even if the key comes back.
+  useEffect(() => {
+    requestRef.current += 1
+  }, [dataKey])
 
   const compare = useCallback(async () => {
     const { savedCvs: list, activeId: openId, dataKey: startKey } = latestRef.current
+    const request = ++requestRef.current
     setState({ ...idle(startKey), status: 'loading' })
 
     const results = await Promise.all(
@@ -52,7 +58,7 @@ export default function useJobAdRanking({ savedCvs = [], activeCv = null, formDa
           }
         }),
     )
-    if (latestRef.current.dataKey !== startKey) return
+    if (request !== requestRef.current) return
 
     const entries = results.filter(Boolean)
     setState({ key: startKey, status: 'ready', entries, skippedCount: results.length - entries.length })
