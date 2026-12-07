@@ -250,17 +250,12 @@ export function jobTitleFromAd(ad) {
 }
 
 /**
- * @param {CvData} formData
- * @param {string} [jobAd='']
- * @returns {JobMatch}
+ * The ad's requirements in ad order, capped at MAX_REQUIREMENTS. The CV-skill
+ * pass reads the union of every list given, so several CVs share one list.
+ * @param {ReturnType<typeof toWords>} adWords
+ * @param {string[][]} skillLists
  */
-export function matchJobAd(formData, jobAd = '') {
-  if (!String(jobAd ?? '').trim()) {
-    return { hasInput: false, coverageScore: 0, total: 0, found: [], missing: [], skillsOnly: [] }
-  }
-
-  const adWords = toWords(jobAd)
-  const { skillList, sections } = cvSections(formData)
+function findRequirements(adWords, skillLists) {
   /** @type {Map<string, { label: string, term: ReturnType<typeof createTerm>, position: number }>} */
   const requirements = new Map()
   const claimed = new Set()
@@ -276,7 +271,7 @@ export function matchJobAd(formData, jobAd = '') {
   for (const term of DICTIONARY) add(term, findTerm(adWords, term, true))
 
   // The CV's own skills, longest first, where the ad names them too.
-  const cvTerms = [...new Set(skillList)]
+  const cvTerms = [...new Set(skillLists.flat())]
     .filter((skill) => skill.split(/\s+/).length <= 4)
     .map(createTerm)
     .filter((term) => term.words.length > 0)
@@ -294,10 +289,18 @@ export function matchJobAd(formData, jobAd = '') {
     add(term, [entry.index])
   }
 
-  const ordered = [...requirements.values()]
+  return [...requirements.values()]
     .sort((a, b) => a.position - b.position)
     .slice(0, MAX_REQUIREMENTS)
+}
 
+/**
+ * What of the requirements one CV says.
+ * @param {CvData} formData
+ * @param {ReturnType<typeof findRequirements>} ordered
+ */
+function scoreAgainst(formData, ordered) {
+  const { skillList, sections } = cvSections(formData)
   const found = []
   const missing = []
   // A skill the CV has is shown the way the CV writes it.
@@ -315,6 +318,22 @@ export function matchJobAd(formData, jobAd = '') {
     else missing.push(label)
   }
 
+  return { found, missing }
+}
+
+/**
+ * @param {CvData} formData
+ * @param {string} [jobAd='']
+ * @returns {JobMatch}
+ */
+export function matchJobAd(formData, jobAd = '') {
+  if (!String(jobAd ?? '').trim()) {
+    return { hasInput: false, coverageScore: 0, total: 0, found: [], missing: [], skillsOnly: [] }
+  }
+
+  const ordered = findRequirements(toWords(jobAd), [cvSections(formData).skillList])
+  const { found, missing } = scoreAgainst(formData, ordered)
+
   return {
     hasInput: true,
     coverageScore: ordered.length > 0 ? Math.round((found.length / ordered.length) * 100) : 0,
@@ -323,4 +342,25 @@ export function matchJobAd(formData, jobAd = '') {
     missing,
     skillsOnly: found.filter((item) => item.where.length === 1 && item.where[0] === 'skills').map((item) => item.label),
   }
+}
+
+/**
+ * Scores every CV against one requirement list built from the ad and all the
+ * CVs' skills, so the counts compare. Most found first, then by name.
+ * @param {{ id: string, name: string, formData: CvData, onScreen?: boolean }[]} entries
+ * @param {string} jobAd
+ * @returns {{ total: number, rows: { id: string, name: string, onScreen: boolean, found: number, missing: string[] }[] }}
+ */
+export function rankCvsForJobAd(entries, jobAd = '') {
+  if (!String(jobAd ?? '').trim()) return { total: 0, rows: [] }
+
+  const ordered = findRequirements(toWords(jobAd), entries.map((entry) => cvSections(entry.formData).skillList))
+  const rows = entries.map((entry) => {
+    const { found, missing } = scoreAgainst(entry.formData, ordered)
+    return { id: entry.id, name: entry.name, onScreen: entry.onScreen === true, found: found.length, missing }
+  })
+
+  rows.sort((a, b) => b.found - a.found || a.name.localeCompare(b.name))
+
+  return { total: ordered.length, rows }
 }

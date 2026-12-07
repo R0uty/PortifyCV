@@ -30,7 +30,7 @@ registerHooks({
 const srcDir = resolvePath(dirname(fileURLToPath(import.meta.url)), '../src')
 const importSrc = (relativePath) => import(pathToFileURL(resolvePath(srcDir, relativePath)).href)
 
-const { matchJobAd, jobTitleFromAd } = await importSrc('utils/jobMatch.js')
+const { matchJobAd, jobTitleFromAd, rankCvsForJobAd } = await importSrc('utils/jobMatch.js')
 const { generateCoverLetterDraft } = await importSrc('utils/coverLetter.js')
 const { createInitialCvData, createEmptyExperience } = await importSrc('utils/cvForm.js')
 
@@ -170,6 +170,46 @@ testauksesta (Jest, Playwright) ja CI/CD-putkista katsotaan eduksi. Hyvä englan
   check('with no ad the draft names the CV skills', plain.includes('Figma') && plain.includes('SQL') && plain.includes('My background includes'))
   const noMatch = generateCoverLetterDraft(data, { locale: 'en', jobAd: 'Nurse wanted for night shifts.' })
   check('an ad with nothing found keeps the CV skills', noMatch.includes('My background includes'))
+}
+
+// Ranking saved CVs against one ad (1.7.23): every CV is scored against the
+// same requirement list.
+{
+  const entry = (id, name, skills, extra = {}) => ({ id, name, formData: cv({ skills }), ...extra })
+  const shared = rankCvsForJobAd(
+    [entry('b', 'Bee', ['React']), entry('a', 'Ay', ['React', 'Figma'])],
+    'Designer\nWe use React and Figma.',
+  )
+  same('rank: shared requirements total', shared.total, 2)
+  same('rank: the CV with more found comes first', shared.rows.map((row) => row.id), ['a', 'b'])
+  same('rank: full CV has nothing missing', [shared.rows[0].found, shared.rows[0].missing], [2, []])
+  same('rank: partial CV lists what it lacks', [shared.rows[1].found, shared.rows[1].missing], [1, ['Figma']])
+
+  const ties = rankCvsForJobAd(
+    [entry('1', 'Beta', ['React']), entry('2', 'Alpha', ['React'])],
+    'We use React.',
+  )
+  same('rank: ties are ordered by name', ties.rows.map((row) => row.name), ['Alpha', 'Beta'])
+
+  same('rank: an empty ad ranks nothing', rankCvsForJobAd([entry('1', 'A', ['React'])], '  '), { total: 0, rows: [] })
+
+  const screen = rankCvsForJobAd(
+    [entry('1', 'A', ['React'], { onScreen: true }), entry('2', 'B', ['React'])],
+    'We use React.',
+  )
+  same('rank: onScreen passes through and defaults to false', screen.rows.map((row) => [row.id, row.onScreen]), [['1', true], ['2', false]])
+
+  const fiRank = rankCvsForJobAd(
+    [entry('1', 'A', ['React'])],
+    'Etsimme kehittäjää, jolla on kokemusta Reactista ja TypeScriptistä.',
+  )
+  same('rank: a Finnish ad', [fiRank.rows[0].found, fiRank.rows[0].missing], [1, ['TypeScript']])
+
+  const sampleCv = cv({ skills: ['React', 'TypeScript', 'CSS', 'Figma'] })
+  const single = matchJobAd(sampleCv, ENGLISH_AD)
+  const one = rankCvsForJobAd([{ id: 'x', name: 'X', formData: sampleCv }], ENGLISH_AD)
+  same('rank: a single entry agrees with matchJobAd', [one.rows[0].found, one.total], [single.found.length, single.total])
+  same('rank: a single entry agrees on what is missing', one.rows[0].missing, single.missing)
 }
 
 console.log()
