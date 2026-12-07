@@ -3,6 +3,14 @@ import { getSavedCv } from '../utils/cvLibrary'
 import { parseImportedCvData } from '../utils/cvForm'
 import { rankCvsForJobAd } from '../utils/jobMatch'
 
+// The matcher never reads uploaded images, so the kept copies drop them
+// rather than hold every saved CV's photos in memory.
+const withoutImages = (data) => ({
+  ...data,
+  photo: '',
+  projects: Array.isArray(data.projects) ? data.projects.map((project) => ({ ...project, image: '' })) : data.projects,
+})
+
 const idle = (key) => ({ key, status: 'idle', entries: [], skippedCount: 0 })
 
 // Ranks the saved CVs against the ATS panel's pasted job ad (1.7.23).
@@ -52,7 +60,7 @@ export default function useJobAdRanking({ savedCvs = [], activeCv = null, formDa
           try {
             const record = await getSavedCv(cv.id)
             if (!record) return null
-            return { id: cv.id, name: record.name ?? cv.name, formData: parseImportedCvData(record.data) }
+            return { id: cv.id, name: record.name ?? cv.name, formData: withoutImages(parseImportedCvData(record.data)) }
           } catch {
             return null
           }

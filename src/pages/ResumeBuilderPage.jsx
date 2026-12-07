@@ -2428,7 +2428,7 @@ function ResumeBuilderPage({
               jobAdRanking={jobAdRanking}
               onOpenSavedCv={handleOpenSavedCv}
               hasUnsavedChanges={hasUnsavedCvChanges}
-              canCompareSavedCvs={cvLibrary.isAvailable && cvLibrary.savedCvs.length > 0}
+              canCompareSavedCvs={cvLibrary.isAvailable && cvLibrary.savedCvs.some((cv) => cv.id !== cvLibrary.activeCv?.id)}
             />
 
             <CVSuggestionsPanel
@@ -2469,7 +2469,7 @@ function ResumeBuilderPage({
     handleCopyMissingKeywords,
     handleSaveCopyForJob,
     cvLibrary.isAvailable,
-    cvLibrary.savedCvs.length,
+    cvLibrary.savedCvs,
     jobAdRanking,
     handleOpenSavedCv,
     hasUnsavedCvChanges,
@@ -3060,7 +3060,7 @@ function ResumeBuilderPage({
         jobAdRanking={jobAdRanking}
         onOpenSavedCv={handleOpenSavedCv}
         hasUnsavedChanges={hasUnsavedCvChanges}
-        canCompareSavedCvs={cvLibrary.isAvailable && cvLibrary.savedCvs.length > 0}
+        canCompareSavedCvs={cvLibrary.isAvailable && cvLibrary.savedCvs.some((cv) => cv.id !== cvLibrary.activeCv?.id)}
       />
 
       <BadgeModal
