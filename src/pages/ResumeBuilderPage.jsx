@@ -34,6 +34,7 @@ import {
 import useCvHistory from '../hooks/useCvHistory'
 import useApplications from '../hooks/useApplications'
 import useCvLibrary from '../hooks/useCvLibrary'
+import useJobAdRanking from '../hooks/useJobAdRanking'
 import useCvSafekeeping from '../hooks/useCvSafekeeping'
 import usePreviewZoom from '../hooks/usePreviewZoom'
 import AppShell from '../components/AppShell'
@@ -744,6 +745,13 @@ function ResumeBuilderPage({
     onReattach: handleReattachSavedCv,
   })
   const { detach: detachSavedCv } = cvLibrary
+  // eslint-disable-next-line no-unused-vars -- consumed by the ATS panel in the next step
+  const jobAdRanking = useJobAdRanking({
+    savedCvs: cvLibrary.savedCvs,
+    activeCv: cvLibrary.activeCv,
+    formData,
+    jobAd: jobDescription,
+  })
   const applicationLog = useApplications({ version: applicationsVersion, locale, showToast })
   const { refresh: refreshApplications } = applicationLog
 
