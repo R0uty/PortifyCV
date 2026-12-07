@@ -135,6 +135,9 @@ endings are a closed list (`ENDINGS`), so "Reactista" is React while
 job" opens the Save dialog with a suggested name; `saveAs` flushes the
 open saved CV first, so that one keeps its state and the copy becomes the
 active CV.
+The ATS panel's 'Compare with my saved CVs' (1.7.23) reads every saved CV
+on request and ranks them on one shared requirement list
+(`rankCvsForJobAd`, `useJobAdRanking`).
 
 **Guides open the builder on the tool they name (1.7.16).** `goToBuilder`'s
 `options.open` writes `?open=`, which `ResumeBuilderPage.jsx` accepts only
