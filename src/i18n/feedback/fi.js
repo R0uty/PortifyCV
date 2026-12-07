@@ -98,6 +98,18 @@ export default {
     saveCopy: 'Tallenna kopio tätä työpaikkaa varten',
     saveCopyOpen: 'Muokkaat kopiota; "{name}" pysyy sellaisena kuin se tallennettiin.',
     saveCopyNew: 'Tallentaa tämän CV:n tälle laitteelle tämän työpaikan nimellä.',
+    rank: {
+      compare: 'Vertaa tallennettuihin CV:ihini',
+      loading: 'Luetaan tallennettuja CV:itäsi…',
+      title: 'CV:si tähän ilmoitukseen',
+      found: '{found}/{total} löytyy',
+      onScreen: 'Näytöllä',
+      onScreenUnsaved: 'Tämä CV (ei tallennettu)',
+      open: 'Avaa',
+      openConfirm: 'Hylkää muutokset ja avaa',
+      missing: { one: '{count} puuttuu', other: '{count} puuttuu' },
+      skipped: { one: '{count} tallennettua CV:tä ei voitu lukea.', other: '{count} tallennettua CV:tä ei voitu lukea.' },
+    },
   },
   suggestions: {
     kicker: 'Älykkäät ehdotukset',

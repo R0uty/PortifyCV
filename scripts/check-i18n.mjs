@@ -533,6 +533,25 @@ const pluralCases = [
   { ns: 'feedback', key: 'suggestions.metricsHints', locale: 'sv', count: 0, expected: '0 tips om siffror' },
   { ns: 'feedback', key: 'suggestions.metricsHints', locale: 'sv', count: 1, expected: '1 tips om siffror' },
   { ns: 'feedback', key: 'suggestions.metricsHints', locale: 'sv', count: 2, expected: '2 tips om siffror' },
+  // 1.7.23: the ATS panel's ranking of saved CVs against the ad.
+  { ns: 'feedback', key: 'atsPanel.rank.missing', locale: 'en', count: 0, expected: '0 missing' },
+  { ns: 'feedback', key: 'atsPanel.rank.missing', locale: 'en', count: 1, expected: '1 missing' },
+  { ns: 'feedback', key: 'atsPanel.rank.missing', locale: 'en', count: 2, expected: '2 missing' },
+  { ns: 'feedback', key: 'atsPanel.rank.missing', locale: 'fi', count: 0, expected: '0 puuttuu' },
+  { ns: 'feedback', key: 'atsPanel.rank.missing', locale: 'fi', count: 1, expected: '1 puuttuu' },
+  { ns: 'feedback', key: 'atsPanel.rank.missing', locale: 'fi', count: 2, expected: '2 puuttuu' },
+  { ns: 'feedback', key: 'atsPanel.rank.missing', locale: 'sv', count: 0, expected: '0 saknas' },
+  { ns: 'feedback', key: 'atsPanel.rank.missing', locale: 'sv', count: 1, expected: '1 saknas' },
+  { ns: 'feedback', key: 'atsPanel.rank.missing', locale: 'sv', count: 2, expected: '2 saknas' },
+  { ns: 'feedback', key: 'atsPanel.rank.skipped', locale: 'en', count: 0, expected: '0 saved CVs could not be read.' },
+  { ns: 'feedback', key: 'atsPanel.rank.skipped', locale: 'en', count: 1, expected: '1 saved CV could not be read.' },
+  { ns: 'feedback', key: 'atsPanel.rank.skipped', locale: 'en', count: 2, expected: '2 saved CVs could not be read.' },
+  { ns: 'feedback', key: 'atsPanel.rank.skipped', locale: 'fi', count: 0, expected: '0 tallennettua CV:tä ei voitu lukea.' },
+  { ns: 'feedback', key: 'atsPanel.rank.skipped', locale: 'fi', count: 1, expected: '1 tallennettua CV:tä ei voitu lukea.' },
+  { ns: 'feedback', key: 'atsPanel.rank.skipped', locale: 'fi', count: 2, expected: '2 tallennettua CV:tä ei voitu lukea.' },
+  { ns: 'feedback', key: 'atsPanel.rank.skipped', locale: 'sv', count: 0, expected: '0 sparade CV kunde inte läsas.' },
+  { ns: 'feedback', key: 'atsPanel.rank.skipped', locale: 'sv', count: 1, expected: '1 sparat CV kunde inte läsas.' },
+  { ns: 'feedback', key: 'atsPanel.rank.skipped', locale: 'sv', count: 2, expected: '2 sparade CV kunde inte läsas.' },
 ]
 // Swedish cases are added with each namespace's sv.js, as { ns, key, locale: 'sv', count, expected }.
 for (const { ns: name, key, locale, count, expected, vars = {} } of pluralCases) {

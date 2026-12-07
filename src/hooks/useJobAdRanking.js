@@ -75,5 +75,9 @@ export default function useJobAdRanking({ savedCvs = [], activeCv = null, formDa
     )
   }, [state, activeCv?.id, activeCv?.name, formData, jobAd])
 
-  return { status: state.status, ranking, skippedCount: state.skippedCount, compare }
+  // One object per change, so the builder's memoised panels keep theirs.
+  return useMemo(
+    () => ({ status: state.status, ranking, skippedCount: state.skippedCount, compare }),
+    [state.status, ranking, state.skippedCount, compare],
+  )
 }

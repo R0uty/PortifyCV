@@ -100,6 +100,18 @@ export default {
     saveCopy: 'Spara en kopia för den här tjänsten',
     saveCopyOpen: 'Du redigerar kopian; "{name}" förblir som det sparades.',
     saveCopyNew: 'Sparar det här CV:t på den här enheten under ett namn för den här tjänsten.',
+    rank: {
+      compare: 'Jämför med mina sparade CV',
+      loading: 'Läser dina sparade CV…',
+      title: 'Dina CV för den här annonsen',
+      found: '{found} av {total} finns',
+      onScreen: 'På skärmen',
+      onScreenUnsaved: 'Det här CV:t (inte sparat)',
+      open: 'Öppna',
+      openConfirm: 'Släng ändringarna och öppna',
+      missing: { one: '{count} saknas', other: '{count} saknas' },
+      skipped: { one: '{count} sparat CV kunde inte läsas.', other: '{count} sparade CV kunde inte läsas.' },
+    },
   },
   suggestions: {
     kicker: 'Smarta förslag',

@@ -745,7 +745,6 @@ function ResumeBuilderPage({
     onReattach: handleReattachSavedCv,
   })
   const { detach: detachSavedCv } = cvLibrary
-  // eslint-disable-next-line no-unused-vars -- consumed by the ATS panel in the next step
   const jobAdRanking = useJobAdRanking({
     savedCvs: cvLibrary.savedCvs,
     activeCv: cvLibrary.activeCv,
@@ -2426,6 +2425,10 @@ function ResumeBuilderPage({
               jobDescriptionAnalysis={jobDescriptionAnalysis}
               onSaveCopyForJob={cvLibrary.isAvailable ? handleSaveCopyForJob : null}
               savedCvName={cvLibrary.activeCv?.name ?? ''}
+              jobAdRanking={jobAdRanking}
+              onOpenSavedCv={handleOpenSavedCv}
+              hasUnsavedChanges={hasUnsavedCvChanges}
+              canCompareSavedCvs={cvLibrary.isAvailable && cvLibrary.savedCvs.length > 0}
             />
 
             <CVSuggestionsPanel
@@ -2466,6 +2469,10 @@ function ResumeBuilderPage({
     handleCopyMissingKeywords,
     handleSaveCopyForJob,
     cvLibrary.isAvailable,
+    cvLibrary.savedCvs.length,
+    jobAdRanking,
+    handleOpenSavedCv,
+    hasUnsavedCvChanges,
     handleImportClick,
     handleImportCvFileClick,
     handleJobDescriptionChange,
@@ -3049,7 +3056,11 @@ function ResumeBuilderPage({
         onClearJobDescription={handleClearJobDescription}
         jobDescriptionAnalysis={jobDescriptionAnalysis}
         onSaveCopyForJob={cvLibrary.isAvailable ? handleSaveCopyForJob : null}
-              savedCvName={cvLibrary.activeCv?.name ?? ''}
+        savedCvName={cvLibrary.activeCv?.name ?? ''}
+        jobAdRanking={jobAdRanking}
+        onOpenSavedCv={handleOpenSavedCv}
+        hasUnsavedChanges={hasUnsavedCvChanges}
+        canCompareSavedCvs={cvLibrary.isAvailable && cvLibrary.savedCvs.length > 0}
       />
 
       <BadgeModal
