@@ -136,6 +136,14 @@ test.describe('Job ad ranking', () => {
     await page.goto('/cv')
     await importCv(page, { fullName: 'Fran Front', skills: ['React', 'TypeScript', 'Playwright'] })
     await saveAs(page, 'Frontend')
+
+    // The only saved CV is the one on screen: nothing to compare it with.
+    const onlyOne = await openClassicAtsPanel(page)
+    await onlyOne.getByRole('textbox', { name: 'Job description' }).fill(AD)
+    await expect(onlyOne.locator('[data-job-match]')).toBeVisible()
+    await expect(compareButton(onlyOne)).toHaveCount(0)
+    await onlyOne.locator('summary').click()
+
     await startNewCv(page)
 
     const panel = await openClassicAtsPanel(page)
@@ -145,5 +153,31 @@ test.describe('Job ad ranking', () => {
     await expect(rows(panel)).toHaveCount(2)
     await expect(rankRow(panel, '')).toContainText('This CV (not saved)')
     await expect(rankRow(panel, '')).toHaveAttribute('data-on-screen', '')
+  })
+
+  // Compare and Open unmount the button pressed; focus must stay in the
+  // dialog, or the next Tab leaves it.
+  test('in Direct Edit, focus stays in the ATS dialog after Compare and Open', async ({ page }) => {
+    await page.goto('/cv')
+    await saveFrontendAndGeneric(page)
+    await startNewCv(page)
+
+    await page.getByRole('tab', { name: 'Direct Edit' }).click()
+    await page.locator('.direct-edit-actions').getByRole('button', { name: /^ATS score/ }).click()
+    const dialog = page.getByRole('dialog', { name: 'ATS score & suggestions' })
+    await dialog.getByRole('textbox', { name: 'Job description' }).fill(AD)
+    const focusInDialog = () => page.evaluate(() => Boolean(document.activeElement?.closest('[role="dialog"]')))
+
+    await compareButton(dialog).click()
+    await expect(rows(dialog)).toHaveCount(3)
+    await expect(dialog.getByText('Your CVs for this ad')).toBeFocused()
+    expect(await focusInDialog()).toBe(true)
+
+    await rankRow(dialog, 'Frontend').getByRole('button', { name: 'Open', exact: true }).click()
+    await expect(page.getByText('Opened Frontend.')).toBeVisible()
+    await expect(compareButton(dialog)).toBeFocused()
+    expect(await focusInDialog()).toBe(true)
+    await page.keyboard.press('Tab')
+    expect(await focusInDialog()).toBe(true)
   })
 })

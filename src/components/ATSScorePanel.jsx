@@ -1,4 +1,4 @@
-import { memo, useMemo, useState } from 'react'
+import { memo, useEffect, useMemo, useRef, useState } from 'react'
 
 import { getUiTheme } from '../utils/designSystem'
 import { feedback } from '../i18n/feedback/index.js'
@@ -57,6 +57,29 @@ function ATSScorePanel({
   const t = (key, vars) => feedback.t(locale, key, vars)
   const breakdownItems = Object.values(atsScore.breakdown)
 
+  // Compare and Open both unmount the button that was pressed (the list
+  // replaces Compare; an opened CV resets the list). Focus would fall to
+  // the page, and in Direct Edit's dialog the next Tab would leave it, so
+  // it moves to what replaced the button: the list's title after Compare,
+  // the Compare button (else the ad box) after Open. Only when focus was
+  // lost, so a visitor who has moved on keeps their place.
+  const rankTitleRef = useRef(null)
+  const compareRef = useRef(null)
+  const jobAdRef = useRef(null)
+  const focusAfterRef = useRef(null)
+  const rankStatus = jobAdRanking?.status ?? 'idle'
+  useEffect(() => {
+    const reason = focusAfterRef.current
+    if (!reason) return
+    const expected = reason === 'compare' ? 'ready' : 'idle'
+    if (rankStatus !== expected) return
+    focusAfterRef.current = null
+    const active = document.activeElement
+    if (active && active !== document.body) return
+    const target = reason === 'compare' ? rankTitleRef.current : compareRef.current ?? jobAdRef.current
+    target?.focus()
+  }, [rankStatus])
+
   // Open over unsaved changes takes a second click, as in My CVs. The armed
   // row is forgotten when the rows change.
   const rankRows = jobAdRanking?.ranking?.rows ?? null
@@ -71,7 +94,13 @@ function ATSScorePanel({
       return
     }
     setArmed({ key: rowsKey, id: null })
+    focusAfterRef.current = 'open'
     onOpenSavedCv?.(id)
+  }
+
+  const startCompare = () => {
+    focusAfterRef.current = 'compare'
+    jobAdRanking?.compare()
   }
 
   return (
@@ -202,6 +231,7 @@ function ATSScorePanel({
           {t('atsPanel.jobIntro')}
         </p>
         <textarea
+          ref={jobAdRef}
           className={`mt-3 min-h-28 w-full border px-4 py-3 text-sm transition ${ui.input}`}
           value={jobDescription}
           onChange={(event) => onJobDescriptionChange(event.target.value)}
@@ -300,7 +330,7 @@ function ATSScorePanel({
 
             {jobAdRanking?.status === 'ready' && jobAdRanking.ranking ? (
               <div data-job-rank>
-                <p className={`text-xs font-bold uppercase tracking-[0.14em] ${ui.textMuted}`}>
+                <p ref={rankTitleRef} tabIndex={-1} className={`text-xs font-bold uppercase tracking-[0.14em] ${ui.textMuted}`}>
                   {t('atsPanel.rank.title')}
                 </p>
                 <ol className="mt-2 space-y-2">
@@ -363,7 +393,8 @@ function ATSScorePanel({
                 <button
                   type="button"
                   className={`ui-button ${ui.button}`}
-                  onClick={jobAdRanking.compare}
+                  ref={compareRef}
+                  onClick={startCompare}
                   disabled={jobAdRanking.status === 'loading'}
                 >
                   {jobAdRanking.status === 'loading' ? t('atsPanel.rank.loading') : t('atsPanel.rank.compare')}
