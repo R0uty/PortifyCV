@@ -46,7 +46,7 @@ export default {
     deleteAllApplications: 'Ta bort alla ansökningar',
   },
   savedCvs: {
-    storageNote: 'Sparas bara i den här webbläsaren, ingen annanstans. Om du rensar webbplatsdata försvinner de; exportera JSON om du vill ha en säkerhetskopia.',
+    storageNote: 'Sparas bara i den här webbläsaren, ingen annanstans. Webbläsaren kan radera dem på egen hand (Safari efter 7 dagar utan besök), och om du rensar webbplatsdata försvinner de. Behåll en säkerhetskopia: exportera CV:t som JSON och ladda ner det du skickade från Visa skickat.',
     title: 'Mina CV',
     titleCount: 'Mina CV ({count})',
     applicationsTab: 'Ansökningar ({count})',

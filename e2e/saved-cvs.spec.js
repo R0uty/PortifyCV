@@ -63,6 +63,24 @@ test.describe('Saved CVs', () => {
     await expect(saveButton(page)).toBeVisible()
   })
 
+  // Reading the lists must not create the databases (1.7.21): a visitor who
+  // never saves gets nothing in IndexedDB, not even an empty database.
+  test('opening the builder, My CVs and Settings creates no database', async ({ page }) => {
+    await page.goto('/cv')
+    await expect(saveButton(page)).toBeVisible()
+    await openMyCvs(page)
+    await savedCvsDialog(page).getByRole('tab', { name: /^Applications/ }).click()
+    await page.keyboard.press('Escape')
+    await expect(savedCvsDialog(page)).toBeHidden()
+    await page.getByRole('button', { name: 'Settings' }).click()
+    await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible()
+    await page.waitForTimeout(500)
+
+    const names = await page.evaluate(async () => (await indexedDB.databases()).map((database) => database.name))
+    expect(names).not.toContain('portifycv')
+    expect(names).not.toContain('portifycv-applications')
+  })
+
   test('saving names the CV, later edits save themselves, and a reload reopens it', async ({ page }) => {
     await page.goto('/cv')
     await fullName(page).fill('Grace Hopper')

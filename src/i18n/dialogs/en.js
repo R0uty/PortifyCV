@@ -53,7 +53,7 @@ export default {
     deleteAllApplications: 'Delete all applications',
   },
   savedCvs: {
-    storageNote: 'Saved in this browser only, nowhere else. Clearing site data removes them; export JSON if you want a backup.',
+    storageNote: 'Saved in this browser only, nowhere else. The browser can delete them on its own (Safari after 7 days without a visit), and clearing site data removes them. Keep a backup: export a CV as JSON, and download what you sent from View sent.',
     title: 'My CVs',
     titleCount: 'My CVs ({count})',
     applicationsTab: 'Applications ({count})',

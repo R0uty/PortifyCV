@@ -94,7 +94,11 @@ function libraryError(code, cause) {
 
 const toSummary = ({ id, name, templateId, createdAt, updatedAt }) => ({ id, name, templateId, createdAt, updatedAt })
 
-function openDatabase() {
+// With `create: false`, a database that doesn't exist yet stays that way:
+// the creating upgrade is aborted and the promise resolves to null. Reads,
+// deletes and renames open it like that, so a visitor who never saves
+// never gets an (empty) database in their browser.
+function openDatabase({ create = true } = {}) {
   return new Promise((resolve, reject) => {
     if (!isCvLibraryAvailable()) {
       reject(libraryError('unavailable'))
@@ -110,7 +114,14 @@ function openDatabase() {
       return
     }
 
-    request.onupgradeneeded = () => {
+    let absent = false
+
+    request.onupgradeneeded = (event) => {
+      if (!create && event.oldVersion === 0) {
+        absent = true
+        request.transaction.abort()
+        return
+      }
       const database = request.result
       const cvs = database.objectStoreNames.contains(STORE)
         ? request.transaction.objectStore(STORE)
@@ -127,7 +138,14 @@ function openDatabase() {
       }
     }
     request.onsuccess = () => resolve(request.result)
-    request.onerror = () => reject(libraryError('unavailable', request.error))
+    request.onerror = (event) => {
+      if (absent) {
+        event.preventDefault()
+        resolve(null)
+        return
+      }
+      reject(libraryError('unavailable', request.error))
+    }
     request.onblocked = () => reject(libraryError('unavailable'))
   })
 }
@@ -135,8 +153,11 @@ function openDatabase() {
 // One transaction per call, the connection closed after it: the library is
 // touched a few times a minute at most, and an open connection would block
 // a future version upgrade in another tab.
-async function withStore(mode, run) {
-  const database = await openDatabase()
+// `ifAbsent`: what the call returns when the database doesn't exist yet,
+// instead of creating it. Left out, the call creates the database.
+async function withStore(mode, run, ifAbsent) {
+  const database = await openDatabase({ create: !ifAbsent })
+  if (!database) return ifAbsent()
 
   try {
     return await new Promise((resolve, reject) => {
@@ -171,14 +192,14 @@ export function listSavedCvs() {
   return withStore('readonly', (store, resolve, fail, summaries) => {
     const request = summaries.getAll()
     request.onsuccess = () => resolve(request.result.sort((a, b) => b.updatedAt - a.updatedAt))
-  })
+  }, () => [])
 }
 
 export function countSavedCvs() {
   return withStore('readonly', (store, resolve, fail, summaries) => {
     const request = summaries.count()
     request.onsuccess = () => resolve(request.result)
-  })
+  }, () => 0)
 }
 
 /** @returns {Promise<CvRecord | null>} */
@@ -186,7 +207,7 @@ export function getSavedCv(id) {
   return withStore('readonly', (store, resolve) => {
     const request = store.get(id)
     request.onsuccess = () => resolve(request.result ?? null)
-  })
+  }, () => null)
 }
 
 /**
@@ -242,19 +263,19 @@ export function renameSavedCv(id, name) {
       summaries.put(toSummary(next))
       resolve(toSummary(next))
     }
-  })
+  }, () => Promise.reject(libraryError('missing')))
 }
 
 export function deleteSavedCv(id) {
   return withStore('readwrite', (store, resolve, fail, summaries) => {
     store.delete(id)
     summaries.delete(id)
-  })
+  }, () => undefined)
 }
 
 export function clearSavedCvs() {
   return withStore('readwrite', (store, resolve, fail, summaries) => {
     store.clear()
     summaries.clear()
-  })
+  }, () => undefined)
 }

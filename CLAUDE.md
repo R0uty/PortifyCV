@@ -106,7 +106,11 @@ set in the Cloudflare dashboard, not in `wrangler.jsonc`.
 record per CV with its template; writes check `updatedAt` so a second tab
 can't silently overwrite the first; since 1.7.18, version 2, a `summaries`
 store written in the same transaction holds what the list shows, so listing
-never reads CV data, and the upgrade fills it from the stored CVs). `src/hooks/useCvLibrary.js` holds
+never reads CV data, and the upgrade fills it from the stored CVs). Only
+a save (`saveCv`, and `addApplication` in the application log) may create
+a database; every read, rename and delete passes `withStore` an `ifAbsent`
+result and aborts the creating upgrade, so a visitor who never saves has no
+database at all (1.7.21, checked in `e2e/saved-cvs.spec.js`). `src/hooks/useCvLibrary.js` holds
 the "active" saved CV: once the visitor presses the toolbar's Save and
 names it, edits auto-save after `HISTORY_COMMIT_DELAY_MS`; another tab's
 save pauses this tab until Save is pressed again. Anything that replaces
@@ -131,6 +135,9 @@ endings are a closed list (`ENDINGS`), so "Reactista" is React while
 job" opens the Save dialog with a suggested name; `saveAs` flushes the
 open saved CV first, so that one keeps its state and the copy becomes the
 active CV.
+The ATS panel's 'Compare with my saved CVs' (1.7.23) reads every saved CV
+on request and ranks them on one shared requirement list
+(`rankCvsForJobAd`, `useJobAdRanking`).
 
 **Guides open the builder on the tool they name (1.7.16).** `goToBuilder`'s
 `options.open` writes `?open=`, which `ResumeBuilderPage.jsx` accepts only

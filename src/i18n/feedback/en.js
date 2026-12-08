@@ -105,6 +105,18 @@ export default {
     saveCopy: 'Save a copy for this job',
     saveCopyOpen: 'You edit the copy; "{name}" stays as it was saved.',
     saveCopyNew: 'Saves this CV on this device under a name for this job.',
+    rank: {
+      compare: 'Compare with my saved CVs',
+      loading: 'Reading your saved CVs…',
+      title: 'Your CVs for this ad',
+      found: '{found} of {total} found',
+      onScreen: 'On screen',
+      onScreenUnsaved: 'This CV (not saved)',
+      open: 'Open',
+      openConfirm: 'Discard changes and open',
+      missing: { one: '{count} missing', other: '{count} missing' },
+      skipped: { one: '{count} saved CV could not be read.', other: '{count} saved CVs could not be read.' },
+    },
   },
   suggestions: {
     kicker: 'Smart suggestions',

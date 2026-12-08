@@ -46,7 +46,7 @@ export default {
     deleteAllApplications: 'Poista kaikki haut',
   },
   savedCvs: {
-    storageNote: 'Tallennetaan vain tähän selaimeen, ei minnekään muualle. Sivuston tietojen tyhjentäminen poistaa ne; vie JSON, jos haluat varmuuskopion.',
+    storageNote: 'Tallennetaan vain tähän selaimeen, ei minnekään muualle. Selain voi poistaa ne itsestään (Safari, kun sivustolla ei ole käyty 7 päivään), ja sivuston tietojen tyhjentäminen poistaa ne. Pidä varmuuskopio: vie CV JSON-tiedostona ja lataa lähettämäsi PDF kohdasta Näytä lähetetty.',
     title: 'Omat CV:t',
     titleCount: 'Omat CV:t ({count})',
     applicationsTab: 'Haut ({count})',

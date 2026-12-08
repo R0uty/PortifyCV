@@ -1,4 +1,4 @@
-import { memo, useMemo } from 'react'
+import { memo, useEffect, useMemo, useRef, useState } from 'react'
 
 import { getUiTheme } from '../utils/designSystem'
 import { feedback } from '../i18n/feedback/index.js'
@@ -43,10 +43,65 @@ function ATSScorePanel({
   onSaveCopyForJob = null,
   // The saved CV open now, if any: the copy leaves it as it is.
   savedCvName = '',
+  // hooks/useJobAdRanking.js's result (1.7.23): the saved CVs ranked
+  // against the ad, read only when Compare is pressed.
+  jobAdRanking = null,
+  onOpenSavedCv = null,
+  // Whether opening another CV would lose edits: a boolean, or a function
+  // asked at click time (the builder's live check).
+  hasUnsavedChanges = false,
+  // Some CV is saved and this browser can read it.
+  canCompareSavedCvs = false,
 }) {
   const ui = useMemo(() => getUiTheme(theme), [theme])
   const t = (key, vars) => feedback.t(locale, key, vars)
   const breakdownItems = Object.values(atsScore.breakdown)
+
+  // Compare and Open both unmount the button that was pressed (the list
+  // replaces Compare; an opened CV resets the list). Focus would fall to
+  // the page, and in Direct Edit's dialog the next Tab would leave it, so
+  // it moves to what replaced the button: the list's title after Compare,
+  // the Compare button (else the ad box) after Open. Only when focus was
+  // lost, so a visitor who has moved on keeps their place.
+  const rankTitleRef = useRef(null)
+  const compareRef = useRef(null)
+  const jobAdRef = useRef(null)
+  const focusAfterRef = useRef(null)
+  const rankStatus = jobAdRanking?.status ?? 'idle'
+  useEffect(() => {
+    const reason = focusAfterRef.current
+    if (!reason) return
+    const expected = reason === 'compare' ? 'ready' : 'idle'
+    if (rankStatus !== expected) return
+    focusAfterRef.current = null
+    const active = document.activeElement
+    if (active && active !== document.body) return
+    const target = reason === 'compare' ? rankTitleRef.current : compareRef.current ?? jobAdRef.current
+    target?.focus()
+  }, [rankStatus])
+
+  // Open over unsaved changes takes a second click, as in My CVs. The armed
+  // row is forgotten when the rows change.
+  const rankRows = jobAdRanking?.ranking?.rows ?? null
+  const rowsKey = rankRows ? rankRows.map((row) => (row.onScreen ? 'on-screen' : row.id)).join('|') : ''
+  const [armed, setArmed] = useState({ key: rowsKey, id: null })
+  if (armed.key !== rowsKey) setArmed({ key: rowsKey, id: null })
+  const armedId = armed.key === rowsKey ? armed.id : null
+  const openFromRanking = (id) => {
+    const unsaved = typeof hasUnsavedChanges === 'function' ? hasUnsavedChanges() : hasUnsavedChanges
+    if (unsaved && armedId !== id) {
+      setArmed({ key: rowsKey, id })
+      return
+    }
+    setArmed({ key: rowsKey, id: null })
+    focusAfterRef.current = 'open'
+    onOpenSavedCv?.(id)
+  }
+
+  const startCompare = () => {
+    focusAfterRef.current = 'compare'
+    jobAdRanking?.compare()
+  }
 
   return (
     <section
@@ -176,6 +231,7 @@ function ATSScorePanel({
           {t('atsPanel.jobIntro')}
         </p>
         <textarea
+          ref={jobAdRef}
           className={`mt-3 min-h-28 w-full border px-4 py-3 text-sm transition ${ui.input}`}
           value={jobDescription}
           onChange={(event) => onJobDescriptionChange(event.target.value)}
@@ -270,6 +326,80 @@ function ATSScorePanel({
               <p className={`text-sm ${ui.textSecondary}`} data-job-match-skills-only>
                 {t('atsPanel.skillsOnly', { skills: jobDescriptionAnalysis.skillsOnly.join(', ') })}
               </p>
+            ) : null}
+
+            {jobAdRanking?.status === 'ready' && jobAdRanking.ranking ? (
+              <div data-job-rank>
+                <p ref={rankTitleRef} tabIndex={-1} className={`text-xs font-bold uppercase tracking-[0.14em] ${ui.textMuted}`}>
+                  {t('atsPanel.rank.title')}
+                </p>
+                <ol className="mt-2 space-y-2">
+                  {jobAdRanking.ranking.rows.map((row) => (
+                    <li
+                      key={row.onScreen ? 'on-screen' : row.id}
+                      className={`px-3 py-2 ${row.onScreen ? ui.surface : ''}`}
+                      style={{ border: row.onScreen ? '1px solid var(--app-border-strong)' : '1px solid var(--app-border)' }}
+                      data-job-rank-row={row.name}
+                      data-on-screen={row.onScreen ? '' : undefined}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className={`text-sm font-semibold ${ui.textPrimary}`}>
+                          {row.name || t('atsPanel.rank.onScreenUnsaved')}
+                        </span>
+                        <span className="flex flex-wrap items-center gap-2">
+                          <span className={`text-xs font-bold ${ui.textSecondary}`}>
+                            {t('atsPanel.rank.found', { found: row.found, total: jobAdRanking.ranking.total })}
+                          </span>
+                          {row.onScreen ? (
+                            <span className={`text-xs font-bold uppercase tracking-[0.04em] ${ui.textMuted}`}>
+                              {t('atsPanel.rank.onScreen')}
+                            </span>
+                          ) : onOpenSavedCv ? (
+                            <button type="button" className={`ui-button ${ui.button}`} onClick={() => openFromRanking(row.id)}>
+                              {armedId === row.id ? t('atsPanel.rank.openConfirm') : t('atsPanel.rank.open')}
+                            </button>
+                          ) : null}
+                        </span>
+                      </div>
+                      {row.missing.length > 0 ? (
+                        <details className="mt-2">
+                          <summary className={`text-xs ${ui.textSecondary}`}>
+                            {t('atsPanel.rank.missing', { count: row.missing.length })}
+                          </summary>
+                          <div className="mt-2 flex flex-wrap gap-2">
+                            {row.missing.map((keyword) => (
+                              <span
+                                key={`rank-missing-${keyword}`}
+                                className="border px-3 py-1 text-xs font-semibold"
+                                style={{ borderColor: 'rgba(0,0,0,0.2)', backgroundColor: 'rgba(0,0,0,0.04)', color: '#374151' }}
+                              >
+                                {keyword}
+                              </span>
+                            ))}
+                          </div>
+                        </details>
+                      ) : null}
+                    </li>
+                  ))}
+                </ol>
+                {jobAdRanking.skippedCount > 0 ? (
+                  <p className={`mt-2 text-xs ${ui.textSecondary}`}>
+                    {t('atsPanel.rank.skipped', { count: jobAdRanking.skippedCount })}
+                  </p>
+                ) : null}
+              </div>
+            ) : jobAdRanking && canCompareSavedCvs && jobDescription.trim() ? (
+              <div>
+                <button
+                  type="button"
+                  className={`ui-button ${ui.button}`}
+                  ref={compareRef}
+                  onClick={startCompare}
+                  disabled={jobAdRanking.status === 'loading'}
+                >
+                  {jobAdRanking.status === 'loading' ? t('atsPanel.rank.loading') : t('atsPanel.rank.compare')}
+                </button>
+              </div>
             ) : null}
 
             {onSaveCopyForJob ? (
