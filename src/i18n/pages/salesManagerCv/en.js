@@ -120,6 +120,7 @@ export default {
   seeAlso: [
     { to: ROUTES.freeTemplates, view: 'freeTemplates', search: BUSINESS_SEARCH, text: 'Business CV Templates' },
     { to: ROUTES.cvSkills, view: 'cvSkills', text: 'CV Skills Examples' },
+    { to: ROUTES.accountantCv, view: 'accountantCv', text: 'Accountant CV Examples' },
     { to: ROUTES.employmentGaps, view: 'employmentGaps', text: 'Employment Gaps on a CV' },
     { to: ROUTES.cvExamples, view: 'cvExamples', text: 'CV Examples by Field' },
   ],

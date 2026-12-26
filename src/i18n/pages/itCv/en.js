@@ -149,6 +149,7 @@ export default {
   },
   seeAlso: [
     { to: ROUTES.cvSkills, view: 'cvSkills', text: 'CV Skills Examples' },
+    { to: ROUTES.projectManagerCv, view: 'projectManagerCv', text: 'Project Manager CV Examples' },
     { to: ROUTES.atsGuide, view: 'atsGuide', text: 'ATS-Friendly CV Guide' },
     { to: `${ROUTES.freeTemplates}${TECH_SEARCH}`, view: 'freeTemplates', search: TECH_SEARCH, text: 'Tech CV templates' },
     { to: ROUTES.cvExamples, view: 'cvExamples', text: 'CV Examples by Field' },

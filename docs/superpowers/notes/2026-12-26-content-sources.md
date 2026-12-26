@@ -51,3 +51,13 @@ Pages cite only what is listed here. Page dates in brackets.
 - https://www.oph.fi/fi/valtionhallinnon-kielitutkinnot-vkt : the civil service language certificate is being phased out by 31.12.2028, tests had to be taken by 30.6.2026; YKI can be taken instead for public-sector proof.
 - https://infofinland.fi/work-and-enterprise/find-a-job-in-finland/job-application-and-cv : ask referees for permission; the employer can't contact them without your consent; hygiene passport and similar cards; positions of trust.
 - https://intti.fi/en/leadership-training1 : institutions may give credits for conscript leadership training.
+
+# Accountant, chef and project manager pages (checked 2026-12-26)
+
+- https://taloushallintoliitto.fi/tietopankki/klt-opas/klt-in-english/ : KLT is awarded by Tili-instituuttisäätiö; degree and at least three years' experience before the exam; holders report every three years, otherwise the qualification can be withdrawn; English title KLT-accountant. Finnish: https://taloushallintoliitto.fi/tietopankki/klt-opas/tutkinnon-hakuvaatimukset/ (exceptions for a special reason) and https://taloushallintoliitto.fi/tietopankki/klt-opas/patevyyden-yllapitaminen/ .
+- https://prh.fi/en/auditoroversight/examinations.html ; Finnish https://www.prh.fi/fi/tilintarkastusvalvonta/tietoa_tilintarkastajatutkinnoista_ja_ohjeet_ilmoittautumiseen.html : HT is the basic auditor examination, KHT and JHT specialisations after it; arranged by PRH.
+- https://www.ruokavirasto.fi/en/foodstuffs/hygiene-passport/who-is-required-to-have-a-hygiene-passport/ (3.2.2026); Finnish https://www.ruokavirasto.fi/elintarvikkeet/hygieniapassi/kenelta-hygieniapassi-vaaditaan/ : needed for unpackaged perishable food on food premises, at the latest after three months, earlier jobs included; original card or certificate, copies don't count; a qualification doesn't replace it.
+- https://lvv.fi/en/alcohol/alcohol-passport ; Finnish https://lvv.fi/alkoholi/anniskelupassi : for the responsible manager or another person appointed to the task; some restaurant qualifications count if they covered the topics.
+- https://www.pry.fi/en/ipma-certification/individual-certificates/ , .../level-c-certification/ , https://www.pry.fi/en/ipma-certification/validity-and-renewal-of-certificates/ and their Finnish twins: levels A to D, D on knowledge alone, C needs at least three years; valid five years.
+
+Not confirmed, so not on any page: PMP requirements and renewal (pmi.org refuses automated readers), how long a Hygiene Passport is valid, the 2027 changes to the Alcohol Act.

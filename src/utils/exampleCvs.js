@@ -105,6 +105,17 @@ export const CONTENT_PAGE_EXAMPLES = {
     ['navyProfessional', 'sales-manager'],
     ['quadrant', 'sales-manager'],
   ],
+  accountantCv: [
+    ['classicProfessional', 'accountant'],
+  ],
+  chefCv: [
+    ['portrait', 'chef'],
+    ['european', 'chef'],
+  ],
+  projectManagerCv: [
+    ['timeline', 'project-manager'],
+    ['modern', 'project-manager'],
+  ],
   noExperienceCv: [
     ['graduate', 'junior-developer'],
     ['graduate', 'business-graduate'],

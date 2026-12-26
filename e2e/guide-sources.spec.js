@@ -3,6 +3,7 @@ import { test, expect } from './fixtures/base.js'
 // Guides that state facts about licences, law or permits list the official
 // pages they were checked against, as plain links to the outside site.
 for (const path of ['/nurse-cv-examples', '/fi/sairaanhoitajan-cv-esimerkit', '/fi/toihin-suomeen-ulkomailta',
+  '/accountant-cv-examples', '/fi/kokin-cv-esimerkit', '/project-manager-cv-examples',
   '/finnish-cv-examples', '/fi/tietoturva-alan-cv-esimerkit']) {
   test(`${path} lists its sources`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 })

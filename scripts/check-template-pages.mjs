@@ -147,12 +147,18 @@ const PLACEHOLDER = {
   openSource: 'Example project',
 }
 const ORGANISATION_FIELDS = ['company', 'organization', 'publisher', 'issuer']
-// The one real name allowed: the authority that granted the nurse's licence.
+// The only real names allowed: who granted a qualification that an example
+// page tells readers to write out. First, the nurse's licence.
 // Only Valvira granted them in 2015, and /nurse-cv-examples tells readers to
 // name the authority, so its own example has to.
 const LICENCE_ISSUERS = new Map([
   ['Registered Nurse License', 'Valvira'],
   ['Sairaanhoitajan ammatinharjoittamisoikeus', 'Valvira'],
+  // /accountant-cv-examples and /project-manager-cv-examples (1.8.3).
+  ['KLT-accountant (Finnish accounting qualification)', 'Tili-instituuttisäätiö'],
+  ['KLT-pätevyys', 'Tili-instituuttisäätiö'],
+  ['Certified Project Manager (IPMA Level C)', 'Projektiammattilaiset ry'],
+  ['Sertifioitu projektipäällikkö (IPMA C-taso)', 'Projektiammattilaiset ry'],
 ])
 
 function collectStrings(value, out = []) {

@@ -28,7 +28,7 @@ const en = buildExampleCv({
       isCurrent: true,
       description: 'Manage a portfolio of commercial construction projects across central Finland.',
       achievements: [
-        'Delivered 12 commercial construction projects worth a combined 38 million EUR, all within 5% of original budget.',
+        'Delivered 12 commercial construction projects worth a combined 38 million EUR, none more than 5% over its original budget.',
         'Cut average project delay from 6 weeks to 9 days by introducing weekly risk reviews across 4 site teams.',
         'Managed vendor contracts worth 9 million EUR annually across 20+ subcontractors.',
       ],
@@ -91,7 +91,7 @@ const en = buildExampleCv({
     },
   ],
   achievements: [
-    { title: 'PMI Project of the Year (regional nominee)', description: 'Nominated for the Kuopio Logistics Hub expansion.', year: '2023' },
+    { title: 'Example Project of the Year (regional nominee)', description: 'Nominated for the Kuopio Logistics Hub expansion.', year: '2023' },
   ],
   languages: [
     { language: 'Finnish', level: 'Native' },
@@ -99,7 +99,7 @@ const en = buildExampleCv({
     { language: 'Swedish', level: 'Intermediate' },
   ],
   certificates: [
-    { name: 'Certified Project Manager', issuer: 'Example Oy', year: '2020', credentialUrl: '', expiry: '2026' },
+    { name: 'Certified Project Manager (IPMA Level C)', issuer: 'Projektiammattilaiset ry', year: '2023', credentialUrl: '', expiry: '2028' },
   ],
 })
 
@@ -121,7 +121,7 @@ const fi = buildExampleCv({
       isCurrent: true,
       description: 'Johdan Keski-Suomen alueen rakennusprojektisalkkua.',
       achievements: [
-        'Toimitin 12 rakennusprojektia, yhteisarvoltaan 38 miljoonaa euroa, kaikki alkuperäisen budjetin 5 %:n sisällä.',
+        'Toimitin 12 rakennusprojektia, yhteisarvoltaan 38 miljoonaa euroa; yksikään ei ylittänyt alkuperäistä budjettiaan yli 5 %:lla.',
         'Lyhensin projektien keskimääräisen viiveen 6 viikosta 9 päivään ottamalla käyttöön viikoittaiset riskikatsaukset 4 työmaatiimissä.',
         'Vastasin vuosittain 9 miljoonan euron alihankintasopimuksista yli 20 alihankkijan kanssa.',
       ],
@@ -184,7 +184,7 @@ const fi = buildExampleCv({
     },
   ],
   achievements: [
-    { title: 'PMI Vuoden projekti (alueellinen ehdokas)', description: 'Ehdokkaana Kuopion logistiikkakeskuksen laajennuksesta.', year: '2023' },
+    { title: 'Example Vuoden projekti (alueellinen ehdokas)', description: 'Ehdokkaana Kuopion logistiikkakeskuksen laajennuksesta.', year: '2023' },
   ],
   languages: [
     { language: 'Suomi', level: 'Äidinkieli' },
@@ -192,7 +192,7 @@ const fi = buildExampleCv({
     { language: 'Ruotsi', level: 'Keskitaso' },
   ],
   certificates: [
-    { name: 'Certified Project Manager', issuer: 'Example Oy', year: '2020', credentialUrl: '', expiry: '2026' },
+    { name: 'Sertifioitu projektipäällikkö (IPMA C-taso)', issuer: 'Projektiammattilaiset ry', year: '2023', credentialUrl: '', expiry: '2028' },
   ],
 })
 

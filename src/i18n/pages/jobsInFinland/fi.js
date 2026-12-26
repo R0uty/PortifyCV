@@ -142,5 +142,6 @@ export default {
     { to: ROUTES.coverLetterExamples, view: 'coverLetterExamples', text: 'Hakemuskirjeen esimerkkejä' },
     { to: ROUTES.nurseCv, view: 'nurseCv', text: 'Sairaanhoitajan CV-esimerkkejä' },
     { to: ROUTES.teacherCv, view: 'teacherCv', text: 'Opettajan CV-esimerkkejä' },
+    { to: ROUTES.chefCv, view: 'chefCv', text: 'Kokin CV-esimerkkejä' },
   ],
 }

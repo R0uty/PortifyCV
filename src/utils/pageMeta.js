@@ -269,6 +269,48 @@ const STATIC_VIEW_HEAD = {
     datePublished: '2026-12-26',
     dateModified: '2026-12-26',
   },
+  accountantCv: {
+    title: 'Accountant CV Examples - PortifyCV',
+    parent: 'cvExamples',
+    path: ROUTES.accountantCv,
+    pathFi: ROUTES_FI.accountantCv,
+    titleFi: 'Kirjanpitäjän CV-esimerkit - PortifyCV',
+    descriptionFi:
+      'Näin kirjoitat kirjanpitäjän CV:n: mitä kirjanpitoja hoidat, ohjelmat, kuukausikatkot, KLT-pätevyys ja asiakkaiden luottamuksellisuus.',
+    description:
+      'How to write an accountant CV: the books you keep and for whom, software, month-end results, the KLT qualification and client confidentiality.',
+    isArticle: true,
+    datePublished: '2026-12-26',
+    dateModified: '2026-12-26',
+  },
+  chefCv: {
+    title: 'Chef CV Examples - PortifyCV',
+    parent: 'cvExamples',
+    path: ROUTES.chefCv,
+    pathFi: ROUTES_FI.chefCv,
+    titleFi: 'Kokin CV-esimerkit - PortifyCV',
+    descriptionFi:
+      'Näin kirjoitat kokin CV:n: keittiö yhdellä rivillä, asiakasmäärät ja pisteet, raaka-ainekustannukset, hygieniapassi ja lyhyet sesonkityöt.',
+    description:
+      'How to write a chef or cook CV: the kitchen in one line, covers and sections, food cost, the Finnish Hygiene Passport, and many short seasonal jobs.',
+    isArticle: true,
+    datePublished: '2026-12-26',
+    dateModified: '2026-12-26',
+  },
+  projectManagerCv: {
+    title: 'Project Manager CV Examples - PortifyCV',
+    parent: 'cvExamples',
+    path: ROUTES.projectManagerCv,
+    pathFi: ROUTES_FI.projectManagerCv,
+    titleFi: 'Projektipäällikön CV-esimerkit - PortifyCV',
+    descriptionFi:
+      'Näin kirjoitat projektipäällikön CV:n: projektien budjetti, tiimi ja tulos, omat valtuudet, keskeytetyt projektit ja IPMA-sertifikaatit.',
+    description:
+      'How to write a project manager CV: budget, team and outcome for each project, what you decided yourself, stopped projects, and IPMA certificates.',
+    isArticle: true,
+    datePublished: '2026-12-26',
+    dateModified: '2026-12-26',
+  },
   noExperienceCv: {
     title: 'How to Write a CV With No Work Experience - PortifyCV',
     path: ROUTES.noExperienceCv,

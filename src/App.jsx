@@ -37,6 +37,9 @@ const FinnishCvExamplesPage = lazy(() => import('./pages/FinnishCvExamplesPage')
 const NurseCvExamplesPage = lazy(() => import('./pages/NurseCvExamplesPage'))
 const TeacherCvExamplesPage = lazy(() => import('./pages/TeacherCvExamplesPage'))
 const SalesManagerCvExamplesPage = lazy(() => import('./pages/SalesManagerCvExamplesPage'))
+const AccountantCvExamplesPage = lazy(() => import('./pages/AccountantCvExamplesPage'))
+const ChefCvExamplesPage = lazy(() => import('./pages/ChefCvExamplesPage'))
+const ProjectManagerCvExamplesPage = lazy(() => import('./pages/ProjectManagerCvExamplesPage'))
 const NoExperienceCvPage = lazy(() => import('./pages/NoExperienceCvPage'))
 const EmploymentGapsPage = lazy(() => import('./pages/EmploymentGapsPage'))
 const JobsInFinlandPage = lazy(() => import('./pages/JobsInFinlandPage'))
@@ -90,6 +93,9 @@ const STATIC_PAGES = {
   nurseCv: NurseCvExamplesPage,
   teacherCv: TeacherCvExamplesPage,
   salesManagerCv: SalesManagerCvExamplesPage,
+  accountantCv: AccountantCvExamplesPage,
+  chefCv: ChefCvExamplesPage,
+  projectManagerCv: ProjectManagerCvExamplesPage,
   noExperienceCv: NoExperienceCvPage,
   employmentGaps: EmploymentGapsPage,
   jobsInFinland: JobsInFinlandPage,
@@ -300,7 +306,7 @@ function scrollToTop() {
 // Template pages count as Templates, the field example pages as Examples.
 const PRIMARY_LINKS = [
   { view: 'freeTemplates', label: 'links.templates', activeFor: (view) => view === 'freeTemplates' || view.startsWith(TEMPLATE_VIEW_PREFIX) },
-  { view: 'cvExamples', label: 'links.examples', activeFor: (view) => ['cvExamples', 'developerCv', 'itCv', 'cybersecurityCv', 'finnishCv', 'nurseCv', 'teacherCv', 'salesManagerCv'].includes(view) },
+  { view: 'cvExamples', label: 'links.examples', activeFor: (view) => ['cvExamples', 'developerCv', 'itCv', 'cybersecurityCv', 'finnishCv', 'nurseCv', 'teacherCv', 'salesManagerCv', 'accountantCv', 'chefCv', 'projectManagerCv'].includes(view) },
 ]
 
 const GUIDE_LINKS = [
@@ -539,6 +545,9 @@ const SITE_MAP_COLUMNS = [
       { view: 'nurseCv', label: 'links.nurseCv' },
       { view: 'teacherCv', label: 'links.teacherCv' },
       { view: 'salesManagerCv', label: 'links.salesManagerCv' },
+      { view: 'accountantCv', label: 'links.accountantCv' },
+      { view: 'chefCv', label: 'links.chefCv' },
+      { view: 'projectManagerCv', label: 'links.projectManagerCv' },
     ],
   },
   {

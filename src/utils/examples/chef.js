@@ -18,7 +18,7 @@ const en = buildExampleCv({
   title: 'Head Chef',
   location: 'Copenhagen, Denmark',
   about:
-    'Head chef with 13 years in Nordic kitchens, 5 of them running the pass at a 60-cover tasting-menu restaurant. I build menus around what the season actually gives us and run a kitchen where the food cost line and the staff turnover line both stay low.',
+    'Head chef with 10 years in Nordic kitchens, 5 of them running the pass at a 60-cover tasting-menu restaurant. I build menus around what the season actually gives us and run a kitchen where the food cost line and the staff turnover line both stay low.',
   skills: [
     'Menu development', 'Nordic cuisine', 'Kitchen management', 'Food cost control',
     'HACCP food safety', 'Supplier negotiation', 'Staff training', 'Plating & presentation',
@@ -35,7 +35,7 @@ const en = buildExampleCv({
       description: 'Run the kitchen for a 60-cover seasonal tasting-menu restaurant, leading a brigade of 9.',
       achievements: [
         'Cut food cost from 34% to 27% of revenue by redesigning the menu around whole-animal and whole-vegetable use.',
-        'Held a 4.7/5 average guest rating across more than 3,000 covers a year.',
+        'Held a 4.7/5 average guest rating across more than 900 reviews.',
         'Reduced kitchen staff turnover from 60% to 25% annually by restructuring shift rotations and training.',
       ],
       technologies: [],
@@ -110,9 +110,9 @@ const en = buildExampleCv({
 const fi = buildExampleCv({
   ...shared,
   title: 'Keittiöpäällikkö',
-  location: 'Kopenhamina, Tanska',
+  location: 'Kööpenhamina, Tanska',
   about:
-    'Keittiöpäällikkö, jolla on 13 vuoden kokemus pohjoismaisista keittiöistä, viisi niistä 60 asiakaspaikan maistelumenuravintolan liedellä. Rakennan menut sen mukaan, mitä kausi todella tarjoaa, ja pidän ruokakustannukset sekä henkilöstön vaihtuvuuden alhaalla.',
+    'Keittiöpäällikkö, jolla on 10 vuoden kokemus pohjoismaisista keittiöistä, viisi niistä 60 asiakaspaikan maistelumenuravintolan liedellä. Rakennan menut sen mukaan, mitä kausi todella tarjoaa, ja pidän ruokakustannukset sekä henkilöstön vaihtuvuuden alhaalla.',
   skills: [
     'Menusuunnittelu', 'Pohjoismainen keittiö', 'Keittiön johtaminen', 'Ruokakustannusten hallinta',
     'HACCP-elintarviketurvallisuus', 'Tavarantoimittajaneuvottelut', 'Henkilöstön koulutus', 'Annosten esillepano',
@@ -121,7 +121,7 @@ const fi = buildExampleCv({
     {
       role: 'Keittiöpäällikkö',
       company: 'Example Oy',
-      location: 'Kopenhamina, Tanska',
+      location: 'Kööpenhamina, Tanska',
       employmentType: 'Full-time',
       startDate: '04/2021',
       endDate: '',
@@ -129,7 +129,7 @@ const fi = buildExampleCv({
       description: 'Johdan keittiötä 60 asiakaspaikan kausittaisessa maistelumenuravintolassa, vastuullani 9 hengen tiimi.',
       achievements: [
         'Laskin ruokakustannukset 34 %:sta 27 %:iin liikevaihdosta suunnittelemalla menun uudelleen koko eläimen ja koko kasviksen hyödyntämisen pohjalta.',
-        'Pidin asiakasarvion keskiarvossa 4,7/5 yli 3 000 vuosittaisen asiakkaan yli.',
+        'Pidin asiakasarvioiden keskiarvon tasolla 4,7/5 yli 900 arviossa.',
         'Vähensin keittiöhenkilöstön vuosittaista vaihtuvuutta 60 %:sta 25 %:iin uudistamalla vuorojärjestelyt ja koulutuksen.',
       ],
       technologies: [],
@@ -153,7 +153,7 @@ const fi = buildExampleCv({
   education: [
     {
       school: 'Example University',
-      degree: 'Ammattitutkinto, kokki',
+      degree: 'Hotelli-, ravintola- ja cateringalan perustutkinto, kokki',
       location: 'Helsinki',
       startDate: '2012',
       endDate: '2015',
@@ -195,9 +195,9 @@ const fi = buildExampleCv({
     { name: 'Example Chef Competition, aluefinalisti', issuer: 'Example Oy', year: '2019', credentialUrl: '', expiry: '' },
   ],
   languages: [
-    { language: 'Finnish', level: 'Native' },
-    { language: 'English', level: 'Fluent' },
-    { language: 'Danish', level: 'Intermediate' },
+    { language: 'Suomi', level: 'Äidinkieli' },
+    { language: 'Englanti', level: 'Sujuva' },
+    { language: 'Tanska', level: 'Keskitaso' },
   ],
 })
 

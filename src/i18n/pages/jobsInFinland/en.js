@@ -143,5 +143,6 @@ export default {
     { to: ROUTES.coverLetterExamples, view: 'coverLetterExamples', text: 'Cover Letter Examples' },
     { to: ROUTES.nurseCv, view: 'nurseCv', text: 'Nurse CV Examples' },
     { to: ROUTES.teacherCv, view: 'teacherCv', text: 'Teacher CV Examples' },
+    { to: ROUTES.chefCv, view: 'chefCv', text: 'Chef CV Examples' },
   ],
 }

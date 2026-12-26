@@ -120,6 +120,7 @@ export default {
   seeAlso: [
     { to: ROUTES.freeTemplates, view: 'freeTemplates', search: BUSINESS_SEARCH, text: 'Liiketoiminnan CV-pohjat' },
     { to: ROUTES.cvSkills, view: 'cvSkills', text: 'CV-taitojen esimerkkejä' },
+    { to: ROUTES.accountantCv, view: 'accountantCv', text: 'Kirjanpitäjän CV-esimerkkejä' },
     { to: ROUTES.employmentGaps, view: 'employmentGaps', text: 'Aukko CV:ssä' },
     { to: ROUTES.cvExamples, view: 'cvExamples', text: 'CV-esimerkkejä aloittain' },
   ],

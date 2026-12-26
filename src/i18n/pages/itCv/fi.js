@@ -149,6 +149,7 @@ export default {
   },
   seeAlso: [
     { to: ROUTES.cvSkills, view: 'cvSkills', text: 'CV:n taito-osion esimerkit' },
+    { to: ROUTES.projectManagerCv, view: 'projectManagerCv', text: 'Projektipäällikön CV-esimerkkejä' },
     { to: ROUTES.atsGuide, view: 'atsGuide', text: 'ATS-ystävällinen CV-opas' },
     { to: `${ROUTES.freeTemplates}${TECH_SEARCH}`, view: 'freeTemplates', search: TECH_SEARCH, text: 'Tekniikan ja IT-alan CV-pohjat' },
     { to: ROUTES.cvExamples, view: 'cvExamples', text: 'CV-esimerkit aloittain' },

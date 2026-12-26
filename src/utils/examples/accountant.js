@@ -32,7 +32,7 @@ const en = buildExampleCv({
       description: 'Handle full-cycle bookkeeping and tax compliance for a portfolio of 45 SME client accounts.',
       achievements: [
         'Cut the monthly close from 10 days to 5 by automating reconciliations across all 45 client accounts.',
-        'Managed VAT and tax filings for 60+ SME clients with zero late-filing penalties for 4 consecutive years.',
+        'Filed VAT and tax returns for all 45 clients on time for 4 consecutive years.',
         'Trained 3 junior bookkeepers, cutting their onboarding time from 6 weeks to 3.',
       ],
       technologies: [],
@@ -47,7 +47,7 @@ const en = buildExampleCv({
       isCurrent: false,
       description: 'Processed payroll and invoicing for a mixed portfolio of client companies.',
       achievements: [
-        'Processed monthly payroll for 220 employees across 8 client companies without a single error.',
+        'Processed monthly payroll for 220 employees across 8 client companies, always by the pay date.',
         'Cut invoice processing time by 35% by introducing an automated matching tool.',
       ],
       technologies: [],
@@ -71,7 +71,7 @@ const en = buildExampleCv({
     { language: 'Swedish', level: 'Intermediate' },
   ],
   certificates: [
-    { name: 'KLT – Certified Bookkeeper', issuer: 'Example Oy', year: '2017', credentialUrl: '', expiry: '' },
+    { name: 'KLT-accountant (Finnish accounting qualification)', issuer: 'Tili-instituuttisäätiö', year: '2018', credentialUrl: '', expiry: '' },
   ],
 })
 
@@ -97,7 +97,7 @@ const fi = buildExampleCv({
       description: 'Vastaan 45 pk-yritysasiakkaan koko kirjanpitoprosessista ja verotuksesta.',
       achievements: [
         'Lyhensin kuukausikatkon 10 päivästä 5 päivään automatisoimalla täsmäytykset kaikille 45 asiakastilille.',
-        'Hoidin ALV- ja veroilmoitukset 60+ pk-asiakkaalle ilman yhtään myöhästynyttä ilmoitusta 4 peräkkäisenä vuonna.',
+        'Annoin kaikkien 45 asiakkaan arvonlisävero- ja veroilmoitukset ajallaan 4 peräkkäisenä vuonna.',
         'Koulutin 3 nuorempaa kirjanpitäjää ja lyhensin heidän perehdytysaikansa 6 viikosta 3 viikkoon.',
       ],
       technologies: [],
@@ -112,7 +112,7 @@ const fi = buildExampleCv({
       isCurrent: false,
       description: 'Vastasin palkanlaskennasta ja laskutuksesta useille asiakasyrityksille.',
       achievements: [
-        'Laskin kuukausittaisen palkanlaskennan 220 työntekijälle 8 asiakasyrityksessä ilman virheitä.',
+        'Laskin kuukausittain 220 työntekijän palkat 8 asiakasyrityksessä, aina palkkapäivään mennessä.',
         'Lyhensin laskujen käsittelyaikaa 35 % ottamalla käyttöön automaattisen täsmäytystyökalun.',
       ],
       technologies: [],
@@ -136,7 +136,7 @@ const fi = buildExampleCv({
     { language: 'Ruotsi', level: 'Keskitaso' },
   ],
   certificates: [
-    { name: 'KLT – Kirjanpidon ja laskentatoimen tutkinto', issuer: 'Example Oy', year: '2017', credentialUrl: '', expiry: '' },
+    { name: 'KLT-pätevyys', issuer: 'Tili-instituuttisäätiö', year: '2018', credentialUrl: '', expiry: '' },
   ],
 })
 
