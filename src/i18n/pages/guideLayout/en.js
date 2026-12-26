@@ -11,5 +11,6 @@ export default {
   sources: 'Sources',
   sourcesChecked: 'Checked',
   sourceLanguage: { en: 'in English', fi: 'in Finnish' },
+  howWeWrite: 'How we write our guides',
   related: 'Related',
 }

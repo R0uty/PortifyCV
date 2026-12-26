@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { aboutPage } from '../i18n/pages/about'
 
 function RichParagraph({ parts, onNavigateToView }) {
@@ -51,6 +52,13 @@ function RichParagraph({ parts, onNavigateToView }) {
 function AboutPage({ locale = 'en', onNavigateToView = () => {} }) {
   const copy = aboutPage.copy(locale)
 
+  // The guides link to a section here (#how-we-write). The page is lazy, so
+  // the browser's own jump to it runs before the section exists.
+  useEffect(() => {
+    const id = window.location.hash.slice(1)
+    if (id) document.getElementById(id)?.scrollIntoView({ block: 'start' })
+  }, [])
+
   return (
     <section className="legal-page">
       <div className="legal-page__inner">
@@ -60,7 +68,7 @@ function AboutPage({ locale = 'en', onNavigateToView = () => {} }) {
         <p>{copy.intro}</p>
 
         {copy.sections.map((section) => (
-          <div key={section.heading}>
+          <div key={section.heading} id={section.id}>
             <h2>{section.heading}</h2>
             {section.paragraphs.map((paragraph, index) =>
               typeof paragraph === 'string' ? (

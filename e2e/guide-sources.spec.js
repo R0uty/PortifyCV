@@ -24,3 +24,19 @@ test('a guide without sources has no Sources heading', async ({ page }) => {
   await expect(page.locator('.guide__content')).toBeVisible()
   await expect(page.locator('.guide__sources')).toHaveCount(0)
 })
+
+// Every guide links to About's section on how the guides are written, and
+// the page opens on that section, not at its top.
+for (const [path, address, heading] of [
+  ['/cv-skills-examples', '/about#how-we-write', 'How we write our guides'],
+  ['/fi/suomalainen-cv', '/fi/tietoa#how-we-write', 'Miten oppaat kirjoitetaan'],
+]) {
+  test(`${path} links to how the guides are written`, async ({ page }) => {
+    await page.goto(path)
+    const link = page.locator('.guide__method a')
+    await expect(link).toHaveAttribute('href', address)
+    await link.click()
+    await expect(page).toHaveURL((url) => `${url.pathname}${url.hash}` === address)
+    await expect(page.getByRole('heading', { name: heading })).toBeInViewport()
+  })
+}

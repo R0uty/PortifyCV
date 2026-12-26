@@ -11,5 +11,6 @@ export default {
   sources: 'Lähteet',
   sourcesChecked: 'Tarkistettu',
   sourceLanguage: { en: 'englanniksi', fi: 'suomeksi' },
+  howWeWrite: 'Miten oppaat kirjoitetaan',
   related: 'Katso myös',
 }

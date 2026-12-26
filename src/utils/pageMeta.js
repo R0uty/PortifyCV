@@ -82,9 +82,9 @@ const STATIC_VIEW_HEAD = {
     pathFi: ROUTES_FI.about,
     titleFi: 'Tietoa PortifyCV:stä',
     descriptionFi:
-      'Mikä PortifyCV on, miten se toimii, kuka sen tekee, miten se rahoitetaan ja miten saat yhteyden.',
+      'Mikä PortifyCV on, miten se toimii, kuka sen tekee, miten oppaat kirjoitetaan ja tarkistetaan, miten se rahoitetaan ja miten saat yhteyden.',
     description:
-      'What PortifyCV is, how it works, who makes it, how it is funded, and how to get in touch.',
+      'What PortifyCV is, how it works, who makes it, how its guides are written and checked, how it is funded, and how to get in touch.',
   },
   freeTemplates: {
     title: 'Free CV Templates - PortifyCV',

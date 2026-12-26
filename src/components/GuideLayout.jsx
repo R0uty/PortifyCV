@@ -231,6 +231,17 @@ function GuideLayout({
               </div>
             ) : null}
 
+            {/* About's section on sources and examples; its id is in the
+                page's copy (i18n/pages/about). */}
+            <p className="guide__method">
+              <InternalNavLink
+                to={`${ROUTES.about}#how-we-write`}
+                onNavigate={() => onNavigateToView('about', { search: '#how-we-write' })}
+              >
+                {copy.howWeWrite}
+              </InternalNavLink>
+            </p>
+
             {related.length ? (
               <div className="guide__related">
                 <h2>{copy.related}</h2>

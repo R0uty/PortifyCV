@@ -647,7 +647,10 @@ checked. A claim about licences, qualifications, permits or law goes on a
 page only with an official source, recorded in
 `docs/superpowers/notes/2026-12-26-content-sources.md` with what could not
 be confirmed. `jobsInFinland`'s Finnish page is its own text for returning
-Finns, in the same shape as the English one, not a translation.
+Finns, in the same shape as the English one, not a translation. Every
+guide links to About's "How we write our guides" (`/about#how-we-write`);
+what it promises (official sources, no unsourced statistics, made-up
+example people) has to stay true of every guide.
 
 **Per-template pages (`/free-cv-templates/<slug>`).** Each of the 18
 templates gets its own public page, generated from `cvTemplates.js` (the

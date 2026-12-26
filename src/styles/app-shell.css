@@ -4673,6 +4673,16 @@ html:lang(fi) .landing-title {
   overflow-wrap: anywhere;
 }
 
+/* About's section the guides link to stops below the sticky header. */
+#how-we-write {
+  scroll-margin-top: 6rem;
+}
+
+.guide__method {
+  margin-top: var(--space-6);
+  font-size: var(--text-body-sm);
+}
+
 .guide__related-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
