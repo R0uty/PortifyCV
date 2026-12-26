@@ -121,5 +121,7 @@ export default {
     { to: ROUTES.atsGuide, view: 'atsGuide', text: 'ATS-ystävällinen CV-opas' },
     { to: ROUTES.freeTemplates, view: 'freeTemplates', text: 'Ilmaiset CV-pohjat' },
     { to: ROUTES.cvExamples, view: 'cvExamples', text: 'CV-esimerkkejä aloittain' },
+    { to: ROUTES.noExperienceCv, view: 'noExperienceCv', text: 'CV ilman työkokemusta' },
+    { to: ROUTES.salesManagerCv, view: 'salesManagerCv', text: 'Myyntipäällikön CV-esimerkkejä' },
   ],
 }

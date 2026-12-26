@@ -103,6 +103,7 @@ function GuideLayout({
   renderSectionExtra = null,
   children = null,
   cta,
+  sources = null,
   related = [],
   onGetStarted = () => {},
   onNavigateToView = () => {},
@@ -210,6 +211,23 @@ function GuideLayout({
                   {cta.label}
                 </button>
                 <span className="legal-page__cta-note">{cta.note}</span>
+              </div>
+            ) : null}
+
+            {sources?.items?.length ? (
+              <div className="guide__sources">
+                <h2>{copy.sources}</h2>
+                <p>{copy.sourcesChecked} <time dateTime={sources.checked}>{formatDate(sources.checked, lang)}</time></p>
+                <ul>
+                  {sources.items.map((item) => (
+                    <li key={item.url}>
+                      {/* An outside page: a plain link, never the app's router. */}
+                      <a href={item.url} rel="noopener" hrefLang={item.lang ?? lang}>{item.title}</a>
+                      {` — ${item.publisher}`}
+                      {item.lang && item.lang !== lang ? ` (${copy.sourceLanguage[item.lang]})` : null}
+                    </li>
+                  ))}
+                </ul>
               </div>
             ) : null}
 

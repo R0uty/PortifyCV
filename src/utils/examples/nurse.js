@@ -83,8 +83,8 @@ const en = buildExampleCv({
     { language: 'Swedish', level: 'Basic' },
   ],
   certificates: [
-    { name: 'Advanced Cardiac Life Support (ACLS)', issuer: 'Example Oy', year: '2023', credentialUrl: '', expiry: '2025' },
-    { name: 'Registered Nurse License', issuer: 'Example Oy', year: '2015', credentialUrl: '', expiry: '' },
+    { name: 'Advanced Cardiac Life Support (ACLS)', issuer: 'Example Oy', year: '2025', credentialUrl: '', expiry: '2027' },
+    { name: 'Registered Nurse License', issuer: 'Valvira', year: '2015', credentialUrl: '', expiry: '' },
   ],
 })
 
@@ -161,8 +161,8 @@ const fi = buildExampleCv({
     { language: 'Ruotsi', level: 'Perustaso' },
   ],
   certificates: [
-    { name: 'Advanced Cardiac Life Support (ACLS)', issuer: 'Example Oy', year: '2023', credentialUrl: '', expiry: '2025' },
-    { name: 'Sairaanhoitajan ammatinharjoittamisoikeus', issuer: 'Example Oy', year: '2015', credentialUrl: '', expiry: '' },
+    { name: 'Advanced Cardiac Life Support (ACLS)', issuer: 'Example Oy', year: '2025', credentialUrl: '', expiry: '2027' },
+    { name: 'Sairaanhoitajan ammatinharjoittamisoikeus', issuer: 'Valvira', year: '2015', credentialUrl: '', expiry: '' },
   ],
 })
 

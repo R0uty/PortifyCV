@@ -147,6 +147,13 @@ const PLACEHOLDER = {
   openSource: 'Example project',
 }
 const ORGANISATION_FIELDS = ['company', 'organization', 'publisher', 'issuer']
+// The one real name allowed: the authority that granted the nurse's licence.
+// Only Valvira granted them in 2015, and /nurse-cv-examples tells readers to
+// name the authority, so its own example has to.
+const LICENCE_ISSUERS = new Map([
+  ['Registered Nurse License', 'Valvira'],
+  ['Sairaanhoitajan ammatinharjoittamisoikeus', 'Valvira'],
+])
 
 function collectStrings(value, out = []) {
   if (typeof value === 'string') out.push(value)
@@ -167,7 +174,9 @@ function checkNoRealInformation(tag, cv) {
 
   const entries = Object.values(cv).filter(Array.isArray).flat().filter((item) => item && typeof item === 'object')
   const realOrganisations = entries
-    .flatMap((item) => ORGANISATION_FIELDS.map((field) => item[field]))
+    .flatMap((item) => ORGANISATION_FIELDS
+      .filter((field) => !(field === 'issuer' && item.issuer && LICENCE_ISSUERS.get(item.name) === item.issuer))
+      .map((field) => item[field]))
     .filter((value) => typeof value === 'string' && value.trim() && value !== PLACEHOLDER.organisation)
   check(`${tag}: every organisation is ${PLACEHOLDER.organisation}`, realOrganisations.length === 0, realOrganisations.join(', '))
   const realSchools = entries

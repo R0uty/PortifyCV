@@ -34,6 +34,12 @@ const DeveloperCvExamplesPage = lazy(() => import('./pages/DeveloperCvExamplesPa
 const ItCvExamplesPage = lazy(() => import('./pages/ItCvExamplesPage'))
 const CybersecurityCvExamplesPage = lazy(() => import('./pages/CybersecurityCvExamplesPage'))
 const FinnishCvExamplesPage = lazy(() => import('./pages/FinnishCvExamplesPage'))
+const NurseCvExamplesPage = lazy(() => import('./pages/NurseCvExamplesPage'))
+const TeacherCvExamplesPage = lazy(() => import('./pages/TeacherCvExamplesPage'))
+const SalesManagerCvExamplesPage = lazy(() => import('./pages/SalesManagerCvExamplesPage'))
+const NoExperienceCvPage = lazy(() => import('./pages/NoExperienceCvPage'))
+const EmploymentGapsPage = lazy(() => import('./pages/EmploymentGapsPage'))
+const JobsInFinlandPage = lazy(() => import('./pages/JobsInFinlandPage'))
 const TemplateDetailPage = lazy(() => import('./pages/TemplateDetailPage'))
 const SharedCvPage = lazy(() => import('./pages/SharedCvPage'))
 
@@ -81,6 +87,12 @@ const STATIC_PAGES = {
   itCv: ItCvExamplesPage,
   cybersecurityCv: CybersecurityCvExamplesPage,
   finnishCv: FinnishCvExamplesPage,
+  nurseCv: NurseCvExamplesPage,
+  teacherCv: TeacherCvExamplesPage,
+  salesManagerCv: SalesManagerCvExamplesPage,
+  noExperienceCv: NoExperienceCvPage,
+  employmentGaps: EmploymentGapsPage,
+  jobsInFinland: JobsInFinlandPage,
   notFound: NotFoundView,
 }
 
@@ -288,7 +300,7 @@ function scrollToTop() {
 // Template pages count as Templates, the field example pages as Examples.
 const PRIMARY_LINKS = [
   { view: 'freeTemplates', label: 'links.templates', activeFor: (view) => view === 'freeTemplates' || view.startsWith(TEMPLATE_VIEW_PREFIX) },
-  { view: 'cvExamples', label: 'links.examples', activeFor: (view) => ['cvExamples', 'developerCv', 'itCv', 'cybersecurityCv', 'finnishCv'].includes(view) },
+  { view: 'cvExamples', label: 'links.examples', activeFor: (view) => ['cvExamples', 'developerCv', 'itCv', 'cybersecurityCv', 'finnishCv', 'nurseCv', 'teacherCv', 'salesManagerCv'].includes(view) },
 ]
 
 const GUIDE_LINKS = [
@@ -297,6 +309,9 @@ const GUIDE_LINKS = [
   { view: 'atsGuide', label: 'links.atsGuide' },
   { view: 'cvSkills', label: 'links.cvSkills' },
   { view: 'coverLetterExamples', label: 'links.coverLetterExamples' },
+  { view: 'noExperienceCv', label: 'links.noExperienceCv' },
+  { view: 'employmentGaps', label: 'links.employmentGaps' },
+  { view: 'jobsInFinland', label: 'links.jobsInFinland' },
 ]
 
 // The landing page's FAQ: scroll there, from the landing page or after
@@ -508,6 +523,9 @@ const SITE_MAP_COLUMNS = [
       { view: 'atsGuide', label: 'links.atsGuide' },
       { view: 'cvSkills', label: 'links.cvSkills' },
       { view: 'coverLetterExamples', label: 'links.coverLetterExamples' },
+      { view: 'noExperienceCv', label: 'links.noExperienceCv' },
+      { view: 'employmentGaps', label: 'links.employmentGaps' },
+      { view: 'jobsInFinland', label: 'links.jobsInFinland' },
     ],
   },
   {
@@ -518,6 +536,9 @@ const SITE_MAP_COLUMNS = [
       { view: 'itCv', label: 'links.itCv' },
       { view: 'cybersecurityCv', label: 'links.cybersecurityCv' },
       { view: 'finnishCv', label: 'links.finnishCv' },
+      { view: 'nurseCv', label: 'links.nurseCv' },
+      { view: 'teacherCv', label: 'links.teacherCv' },
+      { view: 'salesManagerCv', label: 'links.salesManagerCv' },
     ],
   },
   {

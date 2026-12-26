@@ -121,5 +121,7 @@ export default {
     { to: ROUTES.atsGuide, view: 'atsGuide', text: 'ATS-Friendly CV Guide' },
     { to: ROUTES.freeTemplates, view: 'freeTemplates', text: 'Free CV Templates' },
     { to: ROUTES.cvExamples, view: 'cvExamples', text: 'CV Examples by Field' },
+    { to: ROUTES.noExperienceCv, view: 'noExperienceCv', text: 'CV With No Work Experience' },
+    { to: ROUTES.salesManagerCv, view: 'salesManagerCv', text: 'Sales Manager CV Examples' },
   ],
 }

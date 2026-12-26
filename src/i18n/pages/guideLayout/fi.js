@@ -8,5 +8,8 @@ export default {
   tryTitle: 'Kokeile omaan CV:hesi',
   tryBody: 'Avaa editori ja kokeile tätä käytännössä. Tiliä ei tarvita.',
   tryButton: 'Aloita rakentaminen',
+  sources: 'Lähteet',
+  sourcesChecked: 'Tarkistettu',
+  sourceLanguage: { en: 'englanniksi', fi: 'suomeksi' },
   related: 'Katso myös',
 }

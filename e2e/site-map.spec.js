@@ -12,7 +12,8 @@ test('static pages link every guide, example page and template page', async ({ p
   }
   for (const path of ['/cv', '/how-to-use-the-cv-builder', '/free-cv-templates', '/ats-friendly-cv-guide', '/cv-skills-examples',
     '/cover-letter-examples', '/cv-examples', '/developer-cv-examples', '/it-cv-examples', '/cybersecurity-cv-examples',
-    '/finnish-cv-examples', '/about', '/privacy']) {
+    '/finnish-cv-examples', '/nurse-cv-examples', '/teacher-cv-examples', '/sales-manager-cv-examples', '/cv-with-no-experience', '/employment-gaps-on-a-cv', '/applying-for-jobs-in-finland',
+    '/about', '/privacy']) {
     await expect(map.locator(`a[href="${path}"]`)).toHaveCount(1)
   }
 

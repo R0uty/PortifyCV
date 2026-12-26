@@ -57,7 +57,7 @@ translation file (`check:i18n`). A
 mistyped short key in `shareLinks.js` silently drops a field from every
 link the app generates, so `check:share` in particular is cheap insurance.
 CI (`.github/workflows/ci.yml`) runs all fifteen on every push to `main` and
-`v1.7.0` (the current long-lived branch) and on every pull request.
+`v1.8.0` (the current long-lived branch) and on every pull request.
 
 `test:e2e` (and its `:fast`/`:slow` variants) build and serve the app first
 (`playwright.config.js`'s `webServer`), deliberately not the dev server, so
@@ -639,6 +639,15 @@ App and the worker both emit `<html lang>`, `og:locale` and the
 languages with their alternates. `check:template-pages` fails if a page
 lacks its Finnish fields, a path collides, or the sitemap misses a path or
 its alternates. Finnish slugs are permanent like the English ones.
+
+**Guides that state facts list their sources (1.8.0).** `GuideLayout`'s
+optional `sources` prop (`{ checked, items: [{ title, publisher, url, lang }] }`
+in the page's copy) draws a list of outside links with the date they were
+checked. A claim about licences, qualifications, permits or law goes on a
+page only with an official source, recorded in
+`docs/superpowers/notes/2026-12-26-content-sources.md` with what could not
+be confirmed. `jobsInFinland`'s Finnish page is its own text for returning
+Finns, in the same shape as the English one, not a translation.
 
 **Per-template pages (`/free-cv-templates/<slug>`).** Each of the 18
 templates gets its own public page, generated from `cvTemplates.js` (the

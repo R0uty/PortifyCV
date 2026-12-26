@@ -8,5 +8,8 @@ export default {
   tryTitle: 'Try it on your own CV',
   tryBody: 'Open the builder and put this into practice. No account needed.',
   tryButton: 'Start building',
+  sources: 'Sources',
+  sourcesChecked: 'Checked',
+  sourceLanguage: { en: 'in English', fi: 'in Finnish' },
   related: 'Related',
 }

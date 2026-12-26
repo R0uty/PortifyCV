@@ -117,5 +117,7 @@ export default {
     { to: ROUTES.atsGuide, view: 'atsGuide', text: 'ATS-Friendly CV Guide' },
     { to: ROUTES.freeTemplates, view: 'freeTemplates', text: 'Free CV Templates' },
     { to: ROUTES.cvExamples, view: 'cvExamples', text: 'CV Examples by Field' },
+    { to: ROUTES.jobsInFinland, view: 'jobsInFinland', text: 'Applying for Jobs in Finland From Abroad' },
+    { to: ROUTES.employmentGaps, view: 'employmentGaps', text: 'Employment Gaps on a CV' },
   ],
 }

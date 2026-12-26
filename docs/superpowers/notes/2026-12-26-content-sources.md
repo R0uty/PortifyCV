@@ -1,0 +1,40 @@
+# Sources for content batch 1 (checked 2026-12-26)
+
+Pages cite only what is listed here. Page dates in brackets.
+
+## Nurse
+- https://www.suomi.fi/services/licensing-of-a-registered-nurse-trained-in-eu-eea-finnish-supervisory-agency/6b60983a-e39e-493d-89e5-1f2a88f8db9b (26.10.2026): the Finnish Supervisory Agency grants the right to practise to nurses trained in Finland and abroad; no work as a nurse before it; valid indefinitely.
+- https://lvv.fi/tietoa-meista/tutustu-lupa-ja-valvontavirastoon : Lupa- ja valvontavirasto started 1.1.2026. English name: https://lvv.fi/en/about-us
+- https://lvv.fi/en/healthcare-and-social-welfare/rights-to-practise ; Finnish https://lvv.fi/sosiaali-ja-terveydenhuolto/ammattioikeudet
+- https://lvv.fi/en/healthcare-and-social-welfare/sufficient-language-proficiency : Finnish or Swedish; YKI intermediate, at least 3 in every part; civil service certificate at least satisfactory.
+- https://lvv.fi/en/healthcare-and-social-welfare/terhikki-and-suosikki-registers : JulkiTerhikki, https://julkiterhikki.lvv.fi/ ; search by name or registration number; shows validity of the right.
+- https://www.hel.fi/en/open-jobs/for-social-health-care-and-rescue-services-professionals/qualification-criteria (24.11.2026): EU/EEA often recognised automatically, language still shown; outside EU/EEA extra studies, exams and clinical training may be needed.
+- Licences from before 2026 were issued by Valvira, so the 2015 example says Valvira.
+
+## Teacher
+- https://www.oph.fi/en/services/working-teacher-finland-foreign-qualification (15.12.2025): class teacher = master's in education, multidisciplinary studies, pedagogical studies; subject teacher = master's, studies in the subject, pedagogical studies; special needs = master's plus special needs teacher's studies. Foreign qualifications: OPH decides; adaptation period, aptitude test or extra studies possible.
+- https://www.oph.fi/en/services/teaching-positions : language skills are not assessed in the decision.
+- https://www.oikeusrekisterikeskus.fi/en/registers/criminal-records/extracts-for-working-with-children/ ; Finnish https://www.oikeusrekisterikeskus.fi/rekisterit/rikosrekisteri/otteet-lasten-kanssa-toimimiseen/ : must be checked for work over 3 months in a calendar year; valid 6 months; no copies.
+- https://www.oikeusrekisterikeskus.fi/rekisterit/rikosrekisteri/ohjeita-tyonantajalle/ : asked for when hiring, not for the application; the job ad must mention it; shown, returned at once.
+
+## First job and gaps
+- https://eures.europa.eu/four-tips-writing-cv-when-you-have-limited-experience-2021-02-26_en (26.2.2021): list skills rather than roles; ask someone to read it.
+- https://tyomarkkinatori.fi/henkiloasiakkaat/tietoa-tyoelamasta/tyonhaku/vinkkeja-tyonhakuun ; English https://tyomarkkinatori.fi/en/personal-customers/information-about-working-life/search-for-work/tips-for-finding-a-job : CV at most 2 pages, latest first. COVER LETTER without experience: how skills fit, ability to learn, motivation. Interview: no need to answer about health, family relationships or plans, with rare exceptions.
+- https://tietosuoja.fi/usein-kysyttya-tyoelama ; English https://tietosuoja.fi/en/faq-working-life : only data necessary for the job; consent doesn't override it; collect primarily from the applicant; other sources normally need consent.
+
+- https://www.finlex.fi/en/legislation/translations/2004/eng/759 (translation, amendments to 347/2019; PDF text read): s.2 applies to applicants as appropriate; s.3 necessity, no exception by consent; s.4 collect primarily from the person, consent for other sources, and tell them before the data is used in a decision.
+
+## Finland from abroad
+- https://www.infofinland.fi/moving-to-finland/eu-citizens (8.4.2025): EU/EEA/Swiss/Nordic need no permit; over 3 months register with Migri; Nordic citizens with DVV.
+- https://infofinland.fi/moving-to-finland/non-eu-citizens/work-in-finland (11.6.2025): find the job first, apply for the first permit before arriving.
+- https://migri.fi/en/residence-permit-for-an-employed-person : employer supplies the terms; no work before the permit. Fees and pay limits: link only.
+- https://www.suomi.fi/guides/work-in-finland/checklist : Job Market Finland, Jobs in Finland; tax card to the employer before the first pay.
+- https://tyomarkkinatori.fi/en/personal-customers/information-about-working-life/internationality/coming-to-finland-from-abroad (18.12.2026): EURES, Work in Finland.
+- https://infofinland.fi/work-and-enterprise/finnish-working-life/foreign-diploma-or-degree-in-finland (21.5.2025); Finnish https://infofinland.fi/fi/work-and-enterprise/finnish-working-life/foreign-diploma-or-degree-in-finland : recognition only for regulated professions and posts requiring a degree by law; otherwise the employer judges. Its "Valvira" is out of date.
+- https://infofinland.fi/work-and-enterprise/find-a-job-in-finland/job-application-and-cv ; Finnish https://infofinland.fi/fi/work-and-enterprise/find-a-job-in-finland/job-application-and-cv : letter in the ad's language, under a page; CV 1-2 pages; PDF; photo optional, some hiring is anonymous.
+- https://dvv.fi/muutto-suomeen : a Finnish citizen moving for at least a year reports a permanent move, online or on a form; gives a home municipality.
+
+## Not confirmed, so not on any page
+- Hiring a teacher without the qualification, credit amounts, language levels (asetus 986/1998 unreadable).
+- Rules on looking applicants up online.
+- Official advice on wording a CV gap.

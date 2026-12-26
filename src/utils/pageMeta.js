@@ -167,9 +167,9 @@ const STATIC_VIEW_HEAD = {
     pathFi: ROUTES_FI.cvExamples,
     titleFi: 'CV-esimerkit aloittain - PortifyCV',
     descriptionFi:
-      'CV-esimerkkejä aloittain: kehittäjä, IT, tietoturva ja suomalainen CV, kukin heikkojen ja vahvojen kohtien esimerkein.',
+      'CV-esimerkkejä aloittain: kehittäjä, IT, tietoturva, sairaanhoitaja, opettaja, myynti ja suomalainen CV, kukin heikkojen ja vahvojen kohtien esimerkein.',
     description:
-      'CV examples by field: developer, IT, cybersecurity, and Finnish CVs, each with real weak-vs-strong bullet examples and field-specific advice.',
+      'CV examples by field: developer, IT, cybersecurity, nurse, teacher, sales and Finnish CVs, each with real weak-vs-strong bullet examples and field-specific advice.',
   },
   developerCv: {
     title: 'Developer CV Examples - PortifyCV',
@@ -226,6 +226,87 @@ const STATIC_VIEW_HEAD = {
     isArticle: true,
     datePublished: '2026-08-20',
     dateModified: '2026-10-22',
+  },
+  nurseCv: {
+    title: 'Nurse CV Examples - PortifyCV',
+    parent: 'cvExamples',
+    path: ROUTES.nurseCv,
+    pathFi: ROUTES_FI.nurseCv,
+    titleFi: 'Sairaanhoitajan CV-esimerkit - PortifyCV',
+    descriptionFi:
+      'Näin kirjoitat sairaanhoitajan CV:n: ammattioikeus, yksiköt ja potilasmäärät, lääkehoidon osaaminen, vuorotyö ja potilaan yksityisyys.',
+    description:
+      'How to write a nurse CV: your right to practise, units and patient load, medication training, shift work, and bullets that protect patient privacy.',
+    isArticle: true,
+    datePublished: '2026-12-26',
+    dateModified: '2026-12-26',
+  },
+  teacherCv: {
+    title: 'Teacher CV Examples - PortifyCV',
+    parent: 'cvExamples',
+    path: ROUTES.teacherCv,
+    pathFi: ROUTES_FI.teacherCv,
+    titleFi: 'Opettajan CV-esimerkit - PortifyCV',
+    descriptionFi:
+      'Näin kirjoitat opettajan CV:n: kelpoisuus, aineet ja luokka-asteet, määräaikaisuudet, tulokset oppilaita paljastamatta ja rikosrekisteriote.',
+    description:
+      'How to write a teacher CV: qualification, subjects and grade levels, fixed-term posts, results without exposing pupils, and the criminal record extract.',
+    isArticle: true,
+    datePublished: '2026-12-26',
+    dateModified: '2026-12-26',
+  },
+  salesManagerCv: {
+    title: 'Sales Manager CV Examples - PortifyCV',
+    parent: 'cvExamples',
+    path: ROUTES.salesManagerCv,
+    pathFi: ROUTES_FI.salesManagerCv,
+    titleFi: 'Myyntipäällikön CV-esimerkit - PortifyCV',
+    descriptionFi:
+      'Näin kirjoitat myyntipäällikön CV:n: tavoitteet taustoineen, oma ja tiimin myynti, luottamukselliset luvut ja askel myyjästä esihenkilöksi.',
+    description:
+      'How to write a sales manager CV: targets with context, your own sales and the team’s, confidential figures, and the step from seller to manager.',
+    isArticle: true,
+    datePublished: '2026-12-26',
+    dateModified: '2026-12-26',
+  },
+  noExperienceCv: {
+    title: 'How to Write a CV With No Work Experience - PortifyCV',
+    path: ROUTES.noExperienceCv,
+    pathFi: ROUTES_FI.noExperienceCv,
+    titleFi: 'CV ilman työkokemusta - PortifyCV',
+    descriptionFi:
+      'Mitä CV:hen kirjoitetaan ilman työkokemusta: opinnot, projektit, harrastukset ja lyhyet työt, missä järjestyksessä, ja kokonainen esimerkki.',
+    description:
+      'What to put on a CV when you have never had a job: studies, projects, hobbies and short jobs, in what order, with a complete worked example.',
+    isArticle: true,
+    datePublished: '2026-12-26',
+    dateModified: '2026-12-26',
+  },
+  employmentGaps: {
+    title: 'How to Explain Employment Gaps on a CV - PortifyCV',
+    path: ROUTES.employmentGaps,
+    pathFi: ROUTES_FI.employmentGaps,
+    titleFi: 'Aukko CV:ssä: näin selität sen - PortifyCV',
+    descriptionFi:
+      'Milloin CV:n aukko kannattaa selittää ja milloin ei, valmiit muotoilut perhevapaalle, sairaudelle ja työttömyydelle, ja mitä työnantaja saa kysyä.',
+    description:
+      'When a gap on your CV needs a line and when it doesn’t, wording for leave, study, illness and unemployment, and what an employer in Finland may ask.',
+    isArticle: true,
+    datePublished: '2026-12-26',
+    dateModified: '2026-12-26',
+  },
+  jobsInFinland: {
+    title: 'Applying for Jobs in Finland From Abroad - PortifyCV',
+    path: ROUTES.jobsInFinland,
+    pathFi: ROUTES_FI.jobsInFinland,
+    titleFi: 'Töihin Suomeen ulkomailta - PortifyCV',
+    descriptionFi:
+      'Paluu Suomeen ja työnhaku ulkomailta: missä järjestyksessä edetä, miten ulkomainen työkokemus kerrotaan CV:ssä ja mitä muutosta ilmoitetaan.',
+    description:
+      'Applying for a job in Finland from abroad, step by step: right to work, regulated professions, where jobs are listed, and the language to apply in.',
+    isArticle: true,
+    datePublished: '2026-12-26',
+    dateModified: '2026-12-26',
   },
 }
 

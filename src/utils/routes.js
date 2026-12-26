@@ -20,6 +20,12 @@ export const ROUTES = {
   itCv: '/it-cv-examples',
   cybersecurityCv: '/cybersecurity-cv-examples',
   finnishCv: '/finnish-cv-examples',
+  nurseCv: '/nurse-cv-examples',
+  teacherCv: '/teacher-cv-examples',
+  salesManagerCv: '/sales-manager-cv-examples',
+  noExperienceCv: '/cv-with-no-experience',
+  employmentGaps: '/employment-gaps-on-a-cv',
+  jobsInFinland: '/applying-for-jobs-in-finland',
 }
 
 // The Finnish pages (1.6.35): the same content at its own address, so
@@ -42,6 +48,12 @@ export const ROUTES_FI = {
   itCv: '/fi/it-alan-cv-esimerkit',
   cybersecurityCv: '/fi/tietoturva-alan-cv-esimerkit',
   finnishCv: '/fi/suomalainen-cv',
+  nurseCv: '/fi/sairaanhoitajan-cv-esimerkit',
+  teacherCv: '/fi/opettajan-cv-esimerkit',
+  salesManagerCv: '/fi/myyntipaallikon-cv-esimerkit',
+  noExperienceCv: '/fi/cv-ilman-tyokokemusta',
+  employmentGaps: '/fi/aukko-cvssa',
+  jobsInFinland: '/fi/toihin-suomeen-ulkomailta',
 }
 
 // Per-template pages (one per cvTemplates entry, keyed by its permanent

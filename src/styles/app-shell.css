@@ -4664,6 +4664,15 @@ html:lang(fi) .landing-title {
   padding: 0.85rem 1.4rem;
 }
 
+.guide__sources {
+  margin-top: var(--space-8);
+  font-size: var(--text-body-sm);
+}
+
+.guide__sources li {
+  overflow-wrap: anywhere;
+}
+
 .guide__related-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));

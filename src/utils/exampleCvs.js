@@ -93,6 +93,22 @@ export const CONTENT_PAGE_EXAMPLES = {
     ['european', 'nurse'],
     ['european', 'teacher'],
   ],
+  nurseCv: [
+    ['minimal', 'nurse'],
+    ['european', 'nurse'],
+  ],
+  teacherCv: [
+    ['timeline', 'teacher'],
+    ['european', 'teacher'],
+  ],
+  salesManagerCv: [
+    ['navyProfessional', 'sales-manager'],
+    ['quadrant', 'sales-manager'],
+  ],
+  noExperienceCv: [
+    ['graduate', 'junior-developer'],
+    ['graduate', 'business-graduate'],
+  ],
 }
 
 export function getTemplateExamples(templateId, locale = 'en') {

@@ -148,5 +148,7 @@ export default {
     { to: ROUTES.atsGuide, view: 'atsGuide', text: 'ATS-Friendly CV Guide' },
     { to: ROUTES.freeTemplates, view: 'freeTemplates', text: 'Free CV Templates' },
     { to: ROUTES.cvSkills, view: 'cvSkills', text: 'CV Skills Examples' },
+    { to: ROUTES.employmentGaps, view: 'employmentGaps', text: 'Employment Gaps on a CV' },
+    { to: ROUTES.noExperienceCv, view: 'noExperienceCv', text: 'CV With No Work Experience' },
   ],
 }
