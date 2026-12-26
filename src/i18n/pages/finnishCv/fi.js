@@ -18,7 +18,19 @@ export default {
     {
       heading: 'Mitä jätetään pois',
       paragraphs: [
-        'Henkilötunnusta, siviilisäätyä tai muita arkaluontoisia henkilötietoja ei kuulu laittaa CV:hen — ne eivät liity osaamiseesi, ja monissa maissa niiden pyytäminen olisi jopa kiellettyä. PortifyCV:n Henkilötiedot-osio kysyy vain nimen, tehtävänimikkeen ja yhteystiedot — ei tilaa, jonne tällaista tietoa voisi vahingossa raapustaa.',
+        'Henkilötunnusta, siviilisäätyä tai muita arkaluontoisia henkilötietoja ei kuulu laittaa CV:hen. Työnantaja saa käsitellä vain työsuhteen kannalta välittömästi tarpeellisia henkilötietoja, eikä suostumuksesi muuta sitä, joten tiedoista ei ole hyötyä kummallekaan. PortifyCV:n Henkilötiedot-osio kysyy vain nimen, tehtävänimikkeen ja yhteystiedot — ei tilaa, jonne tällaista tietoa voisi vahingossa raapustaa.',
+      ],
+    },
+    {
+      heading: 'Esittely suomalaiseen sävyyn',
+      examplePair: {
+        weakLabel: 'Heikko',
+        weak: '"Maailmanluokan markkinointiguru, jolla on ilmiömäisiä tuloksia ja ylivertainen näkemys."',
+        strongLabel: 'Vahva',
+        strong: '"Markkinoinnin asiantuntija, kuusi vuotta kuluttajabrändien parissa. Vastasin kolmen tuotesarjan kampanjoista ja puolitin uuden asiakkaan hankintahinnan kahdessa vuodessa."',
+      },
+      paragraphsAfter: [
+        'Suomalainen hakemus on yleensä asiallinen. Se ei tarkoita saavutusten piilottamista: kerro ne suoraan tosiasioina ja anna lukijan keksiä ylisanat.',
       ],
     },
     {
@@ -30,7 +42,7 @@ export default {
     {
       heading: "Kuva ja henkilötiedot",
       paragraphs: [
-        "Kuva on suomalaisessa CV:ssä yleinen mutta ei pakollinen. Jos lisäät sen, käytä selkeää ja tuoretta kasvokuvaa; kuvan puuttumista ei pidetä miinuksena. Vanhemmissa suomalaisissa CV:issä lueteltiin usein syntymäaika, perhe ja harrastukset tarkasti; nykyään riittää nimi, tehtävänimike, puhelin, sähköposti, kotikaupunki ja LinkedIn-linkki.",
+        "Kuva on vapaaehtoinen. Jos lisäät sen, käytä selkeää ja tuoretta kasvokuvaa. Osa työnantajista rekrytoi anonyymisti ja pyytää jättämään kuvan ja muita tietoja pois, joten lue ilmoitus ensin. Vanhemmissa suomalaisissa CV:issä lueteltiin usein syntymäaika, perhe ja harrastukset tarkasti; nykyään riittää nimi, tehtävänimike, puhelin, sähköposti, kotikaupunki ja LinkedIn-linkki.",
       ],
     },
     {
@@ -50,7 +62,8 @@ export default {
     {
       heading: "Kielitodistukset: YKI ja virkamiesruotsi",
       paragraphs: [
-        "Jos olet suorittanut yleisen kielitutkinnon (YKI), kerro kieli ja taso, esimerkiksi \"suomi, YKI taso 4\". Se kertoo työnantajalle enemmän kuin \"hyvä\". Julkisen sektorin tehtävissä vaaditaan usein todistus virkamiesruotsista tai -suomesta, joten mainitse se, jos sinulla on sellainen.",
+        "Jos olet suorittanut yleisen kielitutkinnon (YKI), kerro kieli ja taso, esimerkiksi \"suomi, YKI taso 4\". Se kertoo työnantajalle enemmän kuin \"hyvä\". Julkisen sektorin tehtävissä voidaan vaatia todistus suomen tai ruotsin taidosta.",
+        "Erillinen valtionhallinnon kielitutkinto (VKT) lakkautetaan vaiheittain vuoden 2028 loppuun mennessä, ja viimeiset kokeet piti suorittaa 30.6.2026 mennessä. Jos sinulla on se, kerro vuosi ja arvosana. Jos tarvitset vielä todistuksen, Opetushallitus ohjaa suorittamaan YKI-tutkinnon.",
       ],
     },
     {
@@ -74,13 +87,19 @@ export default {
     {
       heading: "Suosittelijat",
       paragraphs: [
-        "Suomalaiset työnantajat ottavat yhteyttä suosittelijoihin, usein prosessin loppuvaiheessa. Yhden tai kahden nimen listaaminen tehtävänimikkeen ja puhelinnumeron kanssa on tavallista; myös \"suosittelijat pyydettäessä\" käy. Kysy jokaiselta lupa ennen kuin listaat hänet.",
+        "Suomalaiset työnantajat ottavat yhteyttä suosittelijoihin, usein prosessin loppuvaiheessa. Yhden tai kahden nimen listaaminen tehtävänimikkeen ja puhelinnumeron kanssa on tavallista; myös \"suosittelijat pyydettäessä\" käy. Kysy jokaiselta lupa ennen kuin listaat hänet. Työnantaja tarvitsee suostumuksesi ennen yhteydenottoa, joten jos nykyinen esihenkilösi ei tiedä hausta, mainitse siitä hakemuksessa.",
       ],
     },
     {
       heading: "Varusmies- tai siviilipalvelus ja vapaaehtoistyö",
       paragraphs: [
-        "Suoritetun varusmies- tai siviilipalveluksen voi mainita lyhyesti, ja siitä kannattaa kertoa rivi, kun se liittyy haettavaan työhön: johtajakoulutus, erikoistehtävä tai työssä tarvittavat taidot. Vapaaehtoistyötä ja järjestöjen luottamustehtäviä arvostetaan Suomessa; kerro niistä lyhyesti, mitä teit.",
+        "Suoritetun varusmies- tai siviilipalveluksen voi mainita lyhyesti, ja siitä kannattaa kertoa rivi, kun se liittyy haettavaan työhön: johtajakoulutus, erikoistehtävä tai työssä tarvittavat taidot. Oppilaitokset voivat myös antaa johtajakoulutuksesta opintopisteitä. Vapaaehtoistyötä ja järjestöjen luottamustehtäviä arvostetaan Suomessa; kerro niistä lyhyesti, mitä teit.",
+      ],
+    },
+    {
+      heading: 'Kortit, luvat ja lyhyet kurssit',
+      paragraphs: [
+        'Suomalaisissa ilmoituksissa pyydetään usein tiettyä korttia: hygieniapassia elintarviketyöhön, työturvallisuuskorttia rakennuksille ja teollisuuteen, ensiapukorttia tai ajokorttiluokkaa. Anna niille oma lyhyt osio ja kerro viimeinen voimassaolopäivä, jos sellainen on. Monessa vuoro- ja kesätyössä se tarkistetaan ensimmäisenä.',
       ],
     },
     {
@@ -112,6 +131,16 @@ export default {
     intro: 'Eurooppalainen-pohja noudattaa EU:ssa yleistä Europass-tyylistä asettelua. Esimerkit avautuvat valmiina CV:inä sillä kielellä, jonka olet valinnut, ja "Käytä tätä esimerkkiä" lataa ne editoriin muokattavaksi.',
   },
   ctaNote: 'Ei kirjautumista. Saatavilla suomeksi ja englanniksi.',
+  sources: {
+    checked: '2026-12-26',
+    items: [
+      { title: 'Laki yksityisyyden suojasta työelämässä (759/2004), 3 §', publisher: 'Finlex', url: 'https://www.finlex.fi/fi/lainsaadanto/2004/759', lang: 'fi' },
+      { title: 'Työhakemus ja CV', publisher: 'InfoFinland', url: 'https://infofinland.fi/fi/work-and-enterprise/find-a-job-in-finland/job-application-and-cv', lang: 'fi' },
+      { title: 'Yleiset kielitutkinnot (YKI)', publisher: 'Opetushallitus', url: 'https://www.oph.fi/fi/yleiset-kielitutkinnot-yki', lang: 'fi' },
+      { title: 'Valtionhallinnon kielitutkinnot (VKT)', publisher: 'Opetushallitus', url: 'https://www.oph.fi/fi/valtionhallinnon-kielitutkinnot-vkt', lang: 'fi' },
+      { title: 'Johtajakoulutus', publisher: 'Puolustusvoimat', url: 'https://intti.fi/en/leadership-training1', lang: 'en' },
+    ],
+  },
   seeAlso: [
     { to: ROUTES.cvSkills, view: 'cvSkills', text: 'CV:n taito-osion esimerkkejä' },
     { to: ROUTES.atsGuide, view: 'atsGuide', text: 'ATS-ystävällinen CV-opas' },

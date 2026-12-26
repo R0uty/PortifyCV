@@ -18,6 +18,15 @@ export default {
       ],
     },
     {
+      heading: 'Esittely, joka kertoo ympäristöstäsi',
+      examplePair: {
+        weakLabel: 'Heikko',
+        weak: '"IT-alan ammattilainen, jolla on erinomaiset ongelmanratkaisutaidot ja kiinnostus uuteen teknologiaan."',
+        strongLabel: 'Vahva',
+        strong: '"Toisen tason IT-tukihenkilö, kuusi vuotta palvelupisteissä. Vastaan noin 900 käyttäjän Microsoft 365- ja Intune-ympäristöstä ja automatisoin tiketit, jotka toistuvat."',
+      },
+    },
+    {
       heading: 'Kokemuskohta, joka näyttää mittarin',
       examplePair: {
         weakLabel: 'Heikko',
@@ -25,9 +34,9 @@ export default {
         strongLabel: 'Vahva',
         strong: '"Lyhensin palvelupisteen tikettien keskimääräisen ratkaisuajan 48 tunnista 6 tuntiin uudistamalla sisäisen tietopankin ja automatisoimalla salasanojen nollaukset."',
       },
-      paragraphsAfter: [
-        'Samaa mallia voi käyttää IT:n eri tehtävissä:',
-      ],
+    },
+    {
+      heading: 'Sama malli IT:n eri tehtävissä',
       list: [
         'Järjestelmänvalvonta. Heikko: "Ylläpidin palvelimia." Vahva: "Ylläpidin 40 Windows- ja Linux-palvelinta 99,9 %:n käytettävyydellä ja automatisoin kuukausipäivitykset, mikä säästi noin 10 työtuntia kuukaudessa."',
         'Verkot. Heikko: "Hoidin yrityksen verkkoa." Vahva: "Uudistin kolmen toimipisteen verkon ja VPN:n; verkkokatkoista johtuvat tiketit vähenivät noin 70 %."',
@@ -55,7 +64,8 @@ export default {
     {
       heading: 'Sertifikaatit omaan osioonsa ja tarkalla nimellä',
       paragraphs: [
-        'CompTIA A+/Network+/Security+, Cisco CCNA, Microsoftin sertifikaatit: kirjoita ne omaan osioonsa tarkalla nimellä, myöntäjällä ja vuodella. PortifyCV:n Sertifikaatit-osiossa on kentät myöntäjälle, vuodelle ja vanhenemispäivälle, joten voimassaolo näkyy suoraan. Moni IT-sertifikaatti vanhenee, ja rekrytoija tarkistaa sen.',
+        'CompTIA A+/Network+/Security+, Cisco CCNA, Microsoftin sertifikaatit: kirjoita ne omaan osioonsa tarkalla nimellä, myöntäjällä ja vuodella. PortifyCV:n Sertifikaatit-osiossa on kentät myöntäjälle, vuodelle ja vanhenemispäivälle, joten voimassaolo näkyy suoraan.',
+        'Voimassaoloajat vaihtelevat. CompTIA A+, Network+ ja Security+ vanhenevat kolmessa vuodessa, ja AWS:n sertifikaatit on uusittava kolmen vuoden välein. Microsoftin roolipohjaiset sertifikaatit ovat voimassa vuoden kerrallaan, mutta Fundamentals-tason sertifikaatit eivät vanhene. Vanhentuneen voi jättää CV:hen, jos merkitset sen selvästi ("voimassa 2020–2023"), mutta ei listan kärkeen.',
       ],
     },
     {
@@ -87,9 +97,30 @@ export default {
       ],
     },
     {
-      heading: 'IT-hakemukset kulkevat ATS:n läpi useammin kuin useimmat',
+      heading: 'Yrityksen oma IT vai palveluntarjoaja?',
       paragraphs: [
-        'Suuret yritykset seulovat IT-hakemukset automaattisesti erityisen usein. Yksipalstainen asettelu ja selkeät osio-otsikot hyödyttävät tällä alalla enemmän kuin monella muulla.',
+        'Ne opettavat eri asioita, joten kerro, kummasta oli kyse. Yrityksen omassa IT:ssä oppii syvyyttä: tunnet yhden ympäristön, sen käyttäjät ja historian. Palveluntarjoajalla oppii laajuutta: monta asiakasta, tiukat vasteajat ja uusia ympäristöjä jatkuvasti. "Tuin 25 asiakasyritystä, joissa oli 10–300 käyttäjää" kertoo työtahdista, joka ei nimikkeestä näy.',
+      ],
+    },
+    {
+      heading: 'Osoita, että sinulle on helppo soittaa',
+      paragraphs: [
+        'IT-tuki on asiakaspalvelua, jossa vastaus on tekninen. Jos sinulla on asiakastyytyväisyysluku, käytä sitä. Jos ei, näytä asia tehtävän kautta: opetit toimiston väelle uuden järjestelmän, kirjoitit ohjeen, jota seurataan soittamatta, tai hoidit johdon laitteet. "Hyvät vuorovaikutustaidot" listassa ei todista mitään.',
+      ],
+    },
+    {
+      heading: 'Mitä kannattaa jättää pois',
+      list: [
+        'Järjestelmät, joita kukaan ei enää käytä, ellei työ ole niiden korvaamista.',
+        'Jokainen kerran avattu työkalu. Lyhyempi lista on uskottavampi.',
+        'Palvelinten nimet, IP-alueet ja muut tiedot työnantajan ympäristöstä.',
+        'Tähdet taitojen perässä. "Linux, päivittäin viiden vuoden ajan" kertoo enemmän kuin neljä tähteä.',
+      ],
+    },
+    {
+      heading: 'Tee CV:stä helppo ohjelman lukea',
+      paragraphs: [
+        'Moni työnantaja ottaa hakemukset vastaan rekrytointijärjestelmällä. Selkeät otsikot, yksi palsta ja ilmoituksen mukaan kirjoitetut työkalujen nimet auttavat sekä ohjelmaa että ihmistä, joka lukee sen jälkeen.',
       ],
       linkParagraphs: [
         {
@@ -107,6 +138,14 @@ export default {
   fullExamples: {
     heading: 'Kokonainen IT-tukihenkilön CV',
     intro: 'Sama esimerkkihenkilö kahdessa pohjassa: kuuden vuoden palvelupistekokemus, ympäristön koko luvuin, automatisointi ja voimassaolevat sertifikaatit. "Käytä tätä esimerkkiä" lataa sen editoriin muokattavaksi.',
+  },
+  sources: {
+    checked: '2026-12-26',
+    items: [
+      { title: 'Sertifikaattien voimassaolo ja uusiminen', publisher: 'CompTIA', url: 'https://www.comptia.org/en-us/resources/ce/learn/overview/', lang: 'en' },
+      { title: 'Usein kysyttyä sertifikaattien uusimisesta', publisher: 'Microsoft', url: 'https://learn.microsoft.com/en-us/credentials/certifications/renew-your-microsoft-certification-faq', lang: 'en' },
+      { title: 'Usein kysyttyä sertifikaateista', publisher: 'AWS', url: 'https://aws.amazon.com/certification/faqs/', lang: 'en' },
+    ],
   },
   seeAlso: [
     { to: ROUTES.cvSkills, view: 'cvSkills', text: 'CV:n taito-osion esimerkit' },

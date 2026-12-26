@@ -183,7 +183,7 @@ const STATIC_VIEW_HEAD = {
       'How to write a developer CV: project entries, experience bullets that show impact, and skills that read as technical rather than generic.',
     isArticle: true,
     datePublished: '2026-08-20',
-    dateModified: '2026-10-22',
+    dateModified: '2026-12-26',
   },
   itCv: {
     title: 'IT CV Examples - PortifyCV',
@@ -197,7 +197,7 @@ const STATIC_VIEW_HEAD = {
       'How to write an IT CV: certifications, systems and tools worth naming precisely, and why IT applications need ATS-friendly formatting.',
     isArticle: true,
     datePublished: '2026-08-20',
-    dateModified: '2026-10-22',
+    dateModified: '2026-12-26',
   },
   cybersecurityCv: {
     title: 'Cybersecurity CV Examples - PortifyCV',
@@ -211,7 +211,7 @@ const STATIC_VIEW_HEAD = {
       'How to write a cybersecurity CV: certifications, real tools like SIEM platforms, and where a Hack The Box or TryHackMe profile belongs.',
     isArticle: true,
     datePublished: '2026-08-20',
-    dateModified: '2026-10-22',
+    dateModified: '2026-12-26',
   },
   finnishCv: {
     title: 'Finnish CV Examples - PortifyCV',
@@ -225,7 +225,7 @@ const STATIC_VIEW_HEAD = {
       'How a Finnish CV differs from international norms: what to leave out, the languages section, and a bilingual example of the same content.',
     isArticle: true,
     datePublished: '2026-08-20',
-    dateModified: '2026-10-22',
+    dateModified: '2026-12-26',
   },
   nurseCv: {
     title: 'Nurse CV Examples - PortifyCV',

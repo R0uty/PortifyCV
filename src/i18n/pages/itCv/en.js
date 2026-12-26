@@ -18,6 +18,15 @@ export default {
       ],
     },
     {
+      heading: 'A summary that names your environment',
+      examplePair: {
+        weakLabel: 'Weak',
+        weak: '"IT professional with excellent problem-solving skills and an interest in new technology."',
+        strongLabel: 'Strong',
+        strong: '"Second-line IT support specialist, six years on service desks. I look after about 900 users on Microsoft 365 and Intune, and automate the tickets that keep coming back."',
+      },
+    },
+    {
       heading: 'An experience bullet that shows a metric',
       examplePair: {
         weakLabel: 'Weak',
@@ -25,9 +34,9 @@ export default {
         strongLabel: 'Strong',
         strong: '"Reduced average helpdesk ticket resolution time from 48 hours to 6 hours by rebuilding the internal knowledge base and automating password-reset requests."',
       },
-      paragraphsAfter: [
-        'The same pattern works across IT roles:',
-      ],
+    },
+    {
+      heading: 'The same pattern in other IT roles',
       list: [
         'Systems administration. Weak: "Maintained servers." Strong: "Ran 40 Windows and Linux servers at 99.9% availability and automated monthly patching, saving about 10 hours of work a month."',
         'Networking. Weak: "Looked after the company network." Strong: "Rebuilt the network and VPN for three offices; tickets caused by network outages fell by about 70%."',
@@ -55,7 +64,8 @@ export default {
     {
       heading: 'Certifications belong in their own section, named precisely',
       paragraphs: [
-        'CompTIA A+/Network+/Security+, Cisco CCNA, Microsoft certifications: give each its exact name, issuer and year in a section of its own. PortifyCV’s Certificates section has fields for issuer, year and expiry date, so validity shows directly. Many IT certifications expire, and recruiters check.',
+        'CompTIA A+/Network+/Security+, Cisco CCNA, Microsoft certifications: give each its exact name, issuer and year in a section of its own. PortifyCV’s Certificates section has fields for issuer, year and expiry date, so validity shows directly.',
+        'How long they last varies. CompTIA A+, Network+ and Security+ expire after three years, and AWS certifications have to be renewed every three. Microsoft’s role-based certifications last one year at a time, while its Fundamentals ones don’t expire. An expired certificate can stay if you mark it clearly ("valid 2020–2023"), but it doesn’t belong at the top.',
       ],
     },
     {
@@ -87,9 +97,30 @@ export default {
       ],
     },
     {
-      heading: 'IT applications go through an ATS more often than most',
+      heading: 'In-house or service provider?',
       paragraphs: [
-        'Larger companies screen IT applications automatically especially often, so a single-column layout with clear section headings pays off more here than in most fields.',
+        'The two teach different things, so say which it was. In-house work shows depth: you know one environment, its users and its history. Work for a service provider shows breadth: many customers, strict response times, new environments every month. "Supported 25 customer companies with 10 to 300 users each" explains a pace that a job title hides.',
+      ],
+    },
+    {
+      heading: 'Show that people like calling you',
+      paragraphs: [
+        'Support is customer service with a technical answer. If you have a satisfaction score, use it. If not, show it through a task: trained office staff to use a new system, wrote instructions people follow without calling, or handled the managers’ devices. "Good communication skills" in a list proves nothing.',
+      ],
+    },
+    {
+      heading: 'What to leave out',
+      list: [
+        'Systems nobody runs any more, unless the job is about replacing them.',
+        'Every tool you’ve opened once. A shorter list is easier to believe.',
+        'Server names, IP ranges and other details about an employer’s environment.',
+        'Star ratings for skills. "Linux, daily for five years" says more than four stars.',
+      ],
+    },
+    {
+      heading: 'Make it easy for software to read',
+      paragraphs: [
+        'Many employers receive applications through a recruitment system. Clear section headings, a single column and tool names spelled as in the advertisement help both the software and the person reading after it.',
       ],
       linkParagraphs: [
         {
@@ -107,6 +138,14 @@ export default {
   fullExamples: {
     heading: 'A full IT support specialist CV',
     intro: 'The same example person in two templates: six years on service desks, the environment in numbers, automation and certificates with their expiry dates. "Use this example" loads it into the builder to edit.',
+  },
+  sources: {
+    checked: '2026-12-26',
+    items: [
+      { title: 'Continuing education: how long certifications are valid', publisher: 'CompTIA', url: 'https://www.comptia.org/en-us/resources/ce/learn/overview/', lang: 'en' },
+      { title: 'Certification renewal FAQ', publisher: 'Microsoft', url: 'https://learn.microsoft.com/en-us/credentials/certifications/renew-your-microsoft-certification-faq', lang: 'en' },
+      { title: 'Certification FAQs', publisher: 'AWS', url: 'https://aws.amazon.com/certification/faqs/', lang: 'en' },
+    ],
   },
   seeAlso: [
     { to: ROUTES.cvSkills, view: 'cvSkills', text: 'CV Skills Examples' },

@@ -15,6 +15,18 @@ export default {
     'Kehittäjän CV:tä ei arvioida tehtävänimikkeen vaan sen perusteella, mitä olet rakentanut ja millä vaikutuksella. Näin rakennat kokemuskohdat ja projektit, jotka näyttävät sen.',
   sections: [
     {
+      heading: 'Esittely, joka kertoo millainen kehittäjä olet',
+      examplePair: {
+        weakLabel: 'Heikko',
+        weak: '"Intohimoinen full stack -kehittäjä, joka rakastaa puhdasta koodia ja uusien teknologioiden oppimista."',
+        strongLabel: 'Vahva',
+        strong: '"Backend-kehittäjä, kuusi vuotta maksujärjestelmiä, enimmäkseen Kotlinia ja PostgreSQL:ää. Viihdyn arkisissa asioissa: migraatioissa, valvonnassa ja hitaiden kyselyjen nopeuttamisessa."',
+      },
+      paragraphsAfter: [
+        'Kerro työn laji, toimiala ja tärkeimmät työkalut. Lukijan pitäisi pystyä päättelemään, mihin tiimiin sopisit.',
+      ],
+    },
+    {
       heading: 'Kokemuskohta, joka näyttää vaikutuksen',
       examplePair: {
         weakLabel: 'Heikko',
@@ -84,7 +96,7 @@ export default {
     {
       heading: "GitHub-profiili, joka kannattaa linkittää",
       list: [
-        "Kiinnitä kolmesta kuuteen repositoriota, jotka näyttävät parhaan työsi.",
+        "Kiinnitä paras työsi. GitHubissa voi kiinnittää enintään kuusi kohdetta, ja kolme hyvää riittää.",
         "Anna jokaiselle README: mitä se tekee, miten sen ajaa ja kuvakaappaus.",
         "Jos suurin osa työstäsi on yksityistä, kerro se profiilissa ja anna CV:n projektien puhua.",
         "Tyhjä tai hylätty profiili haittaa enemmän kuin profiilin puuttuminen; linkitä se vain, kun siitä on hyötyä.",
@@ -94,6 +106,25 @@ export default {
       heading: "Senioriteetin merkit",
       paragraphs: [
         "Kokemuksen kasvaessa rekrytoijat katsovat yksittäisten ominaisuuksien ohi vastuun laajuuteen: järjestelmät, joista vastasit, päätökset, jotka teit, ja ihmiset, joiden kasvua tuit. \"Suunnittelin tapahtumaputken, jonka neljä tiimiä otti myöhemmin käyttöön\", \"mentoroin kolme junioria itsenäisiksi omistajiksi\", \"johdin siirtymäsuunnitelman ja sen palautusstrategian\". Seniori- ja liidirooleissa jokaisessa työpaikassa pitäisi olla ainakin yksi kohta, joka näyttää vaikutuksen oman koodin ulkopuolella.",
+      ],
+    },
+    {
+      heading: 'Kun lukuja ei ole',
+      paragraphs: [
+        'Paljon hyvää työtä ei ole koskaan mitattu, ja keksitty prosentti hajoaa haastattelussa. Kerro sen sijaan laajuudesta tai muutoksesta: "koko varaston päivittäisessä käytössä", "korvasi taulukon, jota kolme ihmistä ylläpiti käsin", "päivystyspuhelin lakkasi soimasta öisin". Jos arvioit, kirjoita "noin" ja tiedä, mistä luku tulee.',
+      ],
+    },
+    {
+      heading: 'Mikä tiimityöstä oli sinun',
+      paragraphs: [
+        '"Rakensimme" jättää lukijan arvailemaan. Mainitse tiimi ja sitten oma osuutesi: "Viiden hengen tiimissä suunnittelin tietomallin ja kirjoitin tuonnin vanhasta järjestelmästä". Kukaan ei oleta, että teit kaiken, ja haastattelija kysyy joka tapauksessa.',
+        'Sama koskee tekoälytyökaluilla tehtyä työtä. Mainitse ne, jos ne liittyvät työhön, ja varaudu selittämään jokainen rivi, jonka esität omanasi.',
+      ],
+    },
+    {
+      heading: 'Työ, jota et voi näyttää',
+      paragraphs: [
+        'Asiakastyötä koskee usein salassapitosopimus. Kuvaa ongelma ja teknologia ilman nimeä: "pohjoismaisen laivayhtiön varausjärjestelmä" voi olla jo liian tarkka, mutta "varausjärjestelmä, jolla on 50 000 päivittäistä käyttäjää" on turvallinen. Älä koskaan vie työnantajan koodia julkiseen repositorioon näytteeksi.',
       ],
     },
     {
@@ -115,6 +146,12 @@ export default {
     intro: 'Jokainen avautuu valmiina CV:nä omassa pohjassaan, ja "Käytä tätä esimerkkiä" lataa sen editoriin muokattavaksi.',
   },
   ctaNote: 'Ei kirjautumista. Vaihda pohjaa milloin tahansa.',
+  sources: {
+    checked: '2026-12-26',
+    items: [
+      { title: 'Kohteiden kiinnittäminen profiiliin', publisher: 'GitHub Docs', url: 'https://docs.github.com/en/account-and-profile/how-tos/profile-customization/pinning-items-to-your-profile', lang: 'en' },
+    ],
+  },
   seeAlso: [
     { to: ROUTES.cvSkills, view: 'cvSkills', text: 'CV:n taito-osion esimerkkejä' },
     { to: ROUTES.atsGuide, view: 'atsGuide', text: 'ATS-ystävällinen CV-opas' },

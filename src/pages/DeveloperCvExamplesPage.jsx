@@ -15,6 +15,7 @@ function DeveloperCvExamplesPage({ locale = 'en', onGetStarted = () => {}, onNav
       intro={copy.intro}
       sections={copy.sections}
       cta={{ label: copy.ctaLabel, note: copy.ctaNote, onClick: () => onGetStarted('developer') }}
+      sources={copy.sources}
       related={copy.seeAlso.map((link) => ({ view: link.view, search: link.search, title: link.text }))}
       onGetStarted={onGetStarted}
       onNavigateToView={onNavigateToView}

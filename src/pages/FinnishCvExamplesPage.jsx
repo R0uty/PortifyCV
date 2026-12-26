@@ -18,6 +18,7 @@ function FinnishCvExamplesPage({ locale = 'en', onGetStarted = () => {}, onNavig
         ? <ExampleCvLinks examples={section.templateLinks} locale={locale} onNavigateToView={onNavigateToView} />
         : null)}
       cta={{ label: copy.ctaLabel, note: copy.ctaNote }}
+      sources={copy.sources}
       related={copy.seeAlso.map((link) => ({ view: link.view, search: link.search, title: link.text }))}
       onGetStarted={onGetStarted}
       onNavigateToView={onNavigateToView}

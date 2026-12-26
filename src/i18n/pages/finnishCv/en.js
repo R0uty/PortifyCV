@@ -18,7 +18,19 @@ export default {
     {
       heading: 'What to leave out',
       paragraphs: [
-        'A national ID number, marital status, or other sensitive personal details don’t belong on a CV — they have nothing to do with your qualifications, and in many countries asking for them would even be illegal. PortifyCV’s Personal Information section only asks for name, title, and contact details — there’s no field where this kind of data could accidentally end up.',
+        'A national ID number, marital status, or other sensitive personal details don’t belong on a CV. In Finland an employer may only process personal data that is directly necessary for the job, and your consent doesn’t change that, so these details don’t help either of you. PortifyCV’s Personal Information section only asks for name, title, and contact details — there’s no field where this kind of data could accidentally end up.',
+      ],
+    },
+    {
+      heading: 'A summary in the Finnish tone',
+      examplePair: {
+        weakLabel: 'Weak',
+        weak: '"World-class marketing guru with an outstanding track record of phenomenal results."',
+        strongLabel: 'Strong',
+        strong: '"Marketing specialist with six years in consumer brands. I ran campaigns for three product lines and halved the cost of a new customer in two years."',
+      },
+      paragraphsAfter: [
+        'Finnish applications tend to be matter-of-fact. That doesn’t mean hiding what you’ve achieved: state it plainly, with the facts, and let the reader supply the adjectives.',
       ],
     },
     {
@@ -30,7 +42,7 @@ export default {
     {
       heading: "Photo and personal details",
       paragraphs: [
-        "A photo is common on Finnish CVs but not required. If you add one, use a plain, recent headshot; leaving it out is never held against you. Older Finnish CVs often listed a date of birth, family and hobbies in detail; today the convention is name, title, phone, email, city and a LinkedIn link.",
+        "A photo is optional. If you add one, use a plain, recent headshot. Some employers recruit anonymously and ask you to leave out your photo and other details, so read the advertisement first. Older Finnish CVs often listed a date of birth, family and hobbies in detail; today the convention is name, title, phone, email, city and a LinkedIn link.",
       ],
     },
     {
@@ -50,7 +62,8 @@ export default {
     {
       heading: "Language certificates: YKI and civil-service Swedish",
       paragraphs: [
-        "If you’ve taken the National Certificate of Language Proficiency (YKI), name the language and level, such as \"Finnish, YKI level 4\". It tells an employer more than \"good\". For public-sector jobs, proof of civil-service Swedish (virkamiesruotsi) or Finnish is often a requirement, so list it if you have it.",
+        "If you’ve taken the National Certificate of Language Proficiency (YKI), name the language and level, such as \"Finnish, YKI level 4\". It tells an employer more than \"good\". Public-sector posts can require proof of Finnish or Swedish.",
+        "The separate civil service language certificate (valtionhallinnon kielitutkinto) is being phased out by the end of 2028, and its last tests were due by 30 June 2026. If you have one, list it with the year and the grade. If you still need proof, the Finnish National Agency for Education points to YKI instead.",
       ],
     },
     {
@@ -74,13 +87,19 @@ export default {
     {
       heading: "References",
       paragraphs: [
-        "Finnish employers do contact references, often near the end of the process. Listing one or two names with their role and phone number is common; \"references on request\" works too. Ask each person before you list them.",
+        "Finnish employers do contact references, often near the end of the process. Listing one or two names with their role and phone number is common; \"references on request\" works too. Ask each person before you list them. An employer needs your consent before contacting them, so if your current manager doesn’t know you’re applying, say so in the application.",
       ],
     },
     {
       heading: "Conscription, civil service and voluntary work",
       paragraphs: [
-        "Completed military or civilian service can be listed briefly, and it’s worth a line when it’s relevant: leader training, a specialist role, or skills the job needs. Voluntary work and positions of trust (luottamustehtävät) in associations are valued in Finland; give them a short entry with what you did.",
+        "Completed military or civilian service can be listed briefly, and it’s worth a line when it’s relevant: leader training, a specialist role, or skills the job needs. Schools and universities may also give study credits for leadership training. Voluntary work and positions of trust (luottamustehtävät) in associations are valued in Finland; give them a short entry with what you did.",
+      ],
+    },
+    {
+      heading: 'Cards, permits and short courses',
+      paragraphs: [
+        'Finnish job advertisements often ask for a specific card: a hygiene passport for food work, an occupational safety card for building sites and industry, a first-aid certificate or a driving licence class. Give them their own short section with the expiry date where there is one. For many shift and summer jobs, this is the first thing a reader checks.',
       ],
     },
     {
@@ -112,6 +131,16 @@ export default {
     intro: 'The European template follows the Europass-style layout common across the EU. Each example opens as a complete CV in the language you have selected (switch to FI for Finnish), and "Use this example" loads it into the builder to edit.',
   },
   ctaNote: 'No login. Available in Finnish and English.',
+  sources: {
+    checked: '2026-12-26',
+    items: [
+      { title: 'Act on the Protection of Privacy in Working Life (759/2004), section 3', publisher: 'Finlex', url: 'https://www.finlex.fi/en/legislation/translations/2004/eng/759', lang: 'en' },
+      { title: 'Job application and CV', publisher: 'InfoFinland', url: 'https://infofinland.fi/work-and-enterprise/find-a-job-in-finland/job-application-and-cv', lang: 'en' },
+      { title: 'National Certificates of Language Proficiency (YKI)', publisher: 'Finnish National Agency for Education', url: 'https://www.oph.fi/en/national-certificates-language-proficiency-yki', lang: 'en' },
+      { title: 'Civil service language certificates (VKT)', publisher: 'Finnish National Agency for Education', url: 'https://www.oph.fi/fi/valtionhallinnon-kielitutkinnot-vkt', lang: 'fi' },
+      { title: 'Leadership training', publisher: 'Finnish Defence Forces', url: 'https://intti.fi/en/leadership-training1', lang: 'en' },
+    ],
+  },
   seeAlso: [
     { to: ROUTES.cvSkills, view: 'cvSkills', text: 'CV Skills Examples' },
     { to: ROUTES.atsGuide, view: 'atsGuide', text: 'ATS-Friendly CV Guide' },

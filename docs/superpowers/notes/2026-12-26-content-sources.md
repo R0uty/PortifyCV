@@ -38,3 +38,16 @@ Pages cite only what is listed here. Page dates in brackets.
 - Hiring a teacher without the qualification, credit amounts, language levels (asetus 986/1998 unreadable).
 - Rules on looking applicants up online.
 - Official advice on wording a CV gap.
+
+# Older example pages (checked 2026-12-26)
+
+- https://supo.fi/en/security-clearances , https://supo.fi/turvallisuusselvitykset , https://supo.fi/en/frequently-asked-questions-from-individuals : Supo's approved clients (usually the employer) apply; written consent needed; in force at most five years, ends when the task it was made for ends. Not stated: whether it carries to a new employer.
+- https://www.isc2.org/certifications/cissp/cissp-experience-requirements : five years in two or more of eight domains; a degree or listed credential covers up to one year. https://www.isc2.org/certifications/associate : passing the exam without the experience makes you an Associate of ISC2.
+- https://www.comptia.org/en-us/resources/ce/learn/overview/ : A+, Network+, Security+ expire three years after they are earned.
+- https://learn.microsoft.com/en-us/credentials/certifications/renew-your-microsoft-certification-faq (7.8.2025): role-based expire after one year; fundamentals don't expire.
+- https://aws.amazon.com/certification/faqs/ : recertify every three years.
+- https://docs.github.com/en/account-and-profile/how-tos/profile-customization/pinning-items-to-your-profile : up to six pinned items.
+- https://www.oph.fi/en/national-certificates-language-proficiency-yki ; https://www.oph.fi/fi/yleiset-kielitutkinnot-yki : YKI at basic, intermediate, advanced; usable for jobs. Not confirmed: CEFR mapping, expiry.
+- https://www.oph.fi/fi/valtionhallinnon-kielitutkinnot-vkt : the civil service language certificate is being phased out by 31.12.2028, tests had to be taken by 30.6.2026; YKI can be taken instead for public-sector proof.
+- https://infofinland.fi/work-and-enterprise/find-a-job-in-finland/job-application-and-cv : ask referees for permission; the employer can't contact them without your consent; hygiene passport and similar cards; positions of trust.
+- https://intti.fi/en/leadership-training1 : institutions may give credits for conscript leadership training.

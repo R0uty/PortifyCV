@@ -15,6 +15,18 @@ export default {
     'A developer CV doesn’t get judged on job title — it gets judged on what you’ve built and what happened because you built it. Here’s how to write experience bullets and project entries that actually show that.',
   sections: [
     {
+      heading: 'A summary that says what kind of developer you are',
+      examplePair: {
+        weakLabel: 'Weak',
+        weak: '"Passionate full-stack developer who loves clean code and learning new technologies."',
+        strongLabel: 'Strong',
+        strong: '"Backend developer with six years in payment systems, mostly Kotlin and PostgreSQL. I like the unglamorous parts: migrations, monitoring and making slow queries fast."',
+      },
+      paragraphsAfter: [
+        'Say the kind of work, the domain and the main tools. A person who reads it should be able to tell which team you’d fit in.',
+      ],
+    },
+    {
       heading: 'An experience bullet that shows impact',
       examplePair: {
         weakLabel: 'Weak',
@@ -84,7 +96,7 @@ export default {
     {
       heading: "A GitHub profile worth linking",
       list: [
-        "Pin the three to six repositories that show your best work.",
+        "Pin your best work. GitHub lets you pin up to six items, and three good ones are enough.",
         "Give each a README: what it does, how to run it, a screenshot.",
         "If most of your work is private, say so in the profile and let the CV’s projects do the talking.",
         "An empty or abandoned profile hurts more than none; link it only when it helps.",
@@ -94,6 +106,25 @@ export default {
       heading: "Signals of seniority",
       paragraphs: [
         "As you grow, recruiters look past individual features to scope: systems you owned, decisions you made, people you helped grow. \"Designed the event pipeline later adopted by four teams\", \"mentored three juniors to independent ownership\", \"led the migration plan and its rollback strategy\". For senior and lead roles, at least one bullet per job should show impact beyond your own code.",
+      ],
+    },
+    {
+      heading: 'When you have no numbers',
+      paragraphs: [
+        'Plenty of good work was never measured, and invented percentages fall apart in an interview. Describe the scale or the change instead: "used by the whole warehouse every day", "replaced a spreadsheet that three people kept up by hand", "the on-call phone stopped ringing at night". If you do estimate, say "about" and know how you got there.',
+      ],
+    },
+    {
+      heading: 'What was yours in a team project',
+      paragraphs: [
+        '"We built" leaves the reader guessing. Name the team and then your part: "In a team of five, I designed the data model and wrote the import from the old system". Nobody expects you to have done everything, and an interviewer will ask anyway.',
+        'The same goes for work done with AI tools. Mention them if the job calls for it, and be ready to explain every line you present as your own.',
+      ],
+    },
+    {
+      heading: 'Work you can’t show',
+      paragraphs: [
+        'Client work is often covered by a confidentiality agreement. Describe the problem and the technology without the name: "a booking system for a Nordic ferry company" may already be too exact, while "a booking system with 50,000 daily users" is safe. Never paste code from an employer into a public repository to prove a point.',
       ],
     },
     {
@@ -115,6 +146,12 @@ export default {
     intro: 'Each one opens as a complete CV in its template, and "Use this example" loads it into the builder to edit.',
   },
   ctaNote: 'No login. Switch templates any time.',
+  sources: {
+    checked: '2026-12-26',
+    items: [
+      { title: 'Pinning items to your profile', publisher: 'GitHub Docs', url: 'https://docs.github.com/en/account-and-profile/how-tos/profile-customization/pinning-items-to-your-profile', lang: 'en' },
+    ],
+  },
   seeAlso: [
     { to: ROUTES.cvSkills, view: 'cvSkills', text: 'CV Skills Examples' },
     { to: ROUTES.atsGuide, view: 'atsGuide', text: 'ATS-Friendly CV Guide' },

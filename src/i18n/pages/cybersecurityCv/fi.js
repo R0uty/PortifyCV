@@ -9,81 +9,108 @@ export default {
   kicker: 'Esimerkkejä',
   title: 'Tietoturva-alan CV-esimerkkejä',
   intro:
-    'Tietoturva-CV:n pitää näyttää sekä leveyttä (viitekehykset, vaatimustenmukaisuus) että kädet-savessa-erikoisuutta (työkalut, oikeat tapaukset) — "tietoturva-ammattilainen" ei kerro kummastakaan mitään.',
+    'Tietoturva-alan CV:stä pitää selvitä, mitä suojaat, testaat tai hallinnoit, millä työkaluilla, ja että sinulle voi uskoa arkaluonteista tietoa. Viimeisen osalta CV on jo ensimmäinen koe.',
   sections: [
     {
-      heading: 'Kokemuskohta, joka näyttää mitä oikeasti teit',
+      heading: 'Kerro, millä puolella tietoturvaa työskentelet',
+      paragraphs: [
+        '"Kyberturvallisuus" kattaa hälytysten lukijat, luvan kanssa järjestelmiin murtautuvat testaajat ja ohjeistusten kirjoittajat. Tee puolesi selväksi nimikkeessä ja esittelyssä, sillä jokaisesta haetaan eri näyttöjä:',
+      ],
+      list: [
+        'Puolustus (SOC-analyytikko, poikkeamien käsittelijä): määrät, vasteajat ja kirjoittamasi tunnistussäännöt.',
+        'Testaus (tunkeutumistestaaja): kohteiden tyypit, kirjoittamasi raportit ja korjatut löydökset.',
+        'Toteutus (pilvi-, identiteetti- tai sovellustietoturva): mitä rakensit tai kovensit ja kuinka moneen järjestelmään.',
+        'Hallinta ja vaatimustenmukaisuus: viitekehykset, auditoinnit, joihin osallistuit, ja niiden tulos.',
+      ],
+    },
+    {
+      heading: 'Esittely, josta selviää tehtävä',
+      examplePair: {
+        weakLabel: 'Heikko',
+        weak: '"Kyberturvallisuuden ammattilainen, jonka intohimona on suojella organisaatioita uhkilta."',
+        strongLabel: 'Vahva',
+        strong: '"SOC-analyytikko, neljä vuotta tietoturvapalveluja tuottavassa yrityksessä. Luokittelen noin 200 hälytystä viikossa 15 asiakasverkosta ja kirjoitan tiimini käyttämät tunnistussäännöt Microsoft Sentineliin."',
+      },
+    },
+    {
+      heading: 'Kokemuksen kuvaus, joka kertoo mitä teit',
       examplePair: {
         weakLabel: 'Heikko',
         weak: '"Vastasin yrityksen tietoturvasta ja uhkien seurannasta."',
         strongLabel: 'Vahva',
-        strong: '"Johdin tietojenkalastelukampanjan häiriövastetta 400 työntekijän laajuudessa, rajaten tunkeutumisen 3 tunnissa ja rakentaen SIEM:iin uudet tunnistussäännöt saman kaavan varalle."',
+        strong: '"Johdin 400 työntekijää tavoittaneen tietojenkalastelukampanjan selvitystä, rajasin sen 3 tunnissa ja kirjoitin SIEM-säännöt, jotka tunnistavat saman kaavan."',
       },
-    },
-    {
-      heading: 'Sertifikaatit, jotka kannattaa nimetä tarkasti',
-      paragraphs: [
-        'CompTIA Security+, CEH, OSCP, CISSP, CISM — kirjoita ne omaan Sertifikaatit-osioonsa myöntäjän ja vuoden kanssa. Osa näistä vanhenee, joten PortifyCV:n vanhenemispäivä-kenttä on tässä alalla erityisen hyödyllinen.',
+      paragraphsAfter: [
+        'Hyvässä kuvauksessa on kolme osaa: mitä tapahtui tai mikä oli uhattuna, mitä teit ja mikä on nyt toisin. Viimeinen jää useimmilta pois.',
       ],
     },
     {
-      heading: "Kerro laajuus ja vakavuus luvuin",
+      heading: 'Luvut, joissa on tietoturvassa järkeä',
       paragraphs: [
-        "Tietoturvatyötä on helpompi arvioida lukujen avulla: valvotut päätelaitteet tai käyttäjät, päivittäin luokitellut hälytykset, vuodessa hoidetut häiriöt ja kuinka nopeasti ne havaitaan ja rajataan (usein MTTD ja MTTR). \"Luokittelin noin 200 hälytystä viikossa 15 asiakasverkolle\" kertoo heti, missä mittakaavassa toimit.",
+        '"Estin 100 % hyökkäyksistä" herättää kokeneessa lukijassa epäilyksen. Parempi luku kuvaa työtä: suojatut päätelaitteet tai käyttäjät, käsitellyt hälytykset, havaitsemiseen ja rajaamiseen kulunut aika, korjatut kriittiset löydökset tai poistetut turhat hälytykset. "Säädin 30 sääntöä ja puolitin väärät hälytykset" osoittaa myös harkintaa.',
       ],
     },
     {
-      heading: 'Taidot, jotka näyttävät konkreettisia työkaluja',
+      heading: 'Taidot: työkalut ja mihin niitä käytät',
       list: [
-        'SIEM: Splunk, QRadar, Microsoft Sentinel',
-        'Haavoittuvuuksien hallinta ja tunkeutumistestaus',
-        'Häiriövaste ja rikostekninen analyysi',
-        'Vaatimustenmukaisuus: NIST, ISO 27001',
-        'Identiteetin- ja pääsynhallinta (IAM)',
+        'Havainnointi: Splunk, QRadar, Microsoft Sentinel',
+        'Päätelaitteet: Defender for Endpoint, CrowdStrike',
+        'Testaus: Burp Suite, Nmap, Metasploit',
+        'Viitekehykset: ISO 27001, NIST CSF, MITRE ATT&CK',
+        'Skriptaus: Python, PowerShell, KQL',
+      ],
+      paragraphsAfter: [
+        'Luettele vain ne, joista pystyt keskustelemaan kymmenen minuuttia. Tietoturva-alan haastattelussa joku kyllä kysyy.',
       ],
     },
     {
-      heading: "Sertifikaatit, jotka pitää uusia",
+      heading: 'Sertifikaatit: tarkka nimi ja oikea tilanne',
       paragraphs: [
-        "Moni tietoturvasertifikaatti vanhenee tai vaatii täydennyskoulutuspisteitä pysyäkseen voimassa. Kerro jokaisesta myöntäjä, vuosi ja vanhenemispäivä (PortifyCV:n Sertifikaatit-osiossa on sille kenttä), jotta rekrytoijan ei tarvitse tarkistaa. Laita ilmoituksessa mainitut sertifikaatit ensimmäisiksi.",
+        'Kerro jokaisesta koko nimi, myöntäjä, vuosi ja vanhenemispäivä. PortifyCV:n Sertifikaatit-osiossa on niille kentät. CompTIA Security+ vanhenee kolmen vuoden kuluttua suorittamisesta, joten puuttuva päivä saa kysymään, onko se enää voimassa. Laita ilmoituksessa mainitut ensimmäisiksi.',
+        'Ole tarkkana CISSP:n kanssa. Se edellyttää viiden vuoden työkokemusta vähintään kahdelta sen kahdeksasta osa-alueesta, ja tutkinto tai hyväksytty sertifikaatti voi korvata siitä vuoden. Jos olet läpäissyt kokeen ilman kokemusta, nimikkeesi on Associate of ISC2, ja sitä kuuluu käyttää. Tietoturvaan rekrytoiva tietää eron.',
+        'Jos kurssi tai koe on kesken, kirjoita "kesken" ja suunniteltu kuukausi. Älä luettele sellaista, jonka vasta aiot suorittaa.',
       ],
     },
     {
-      heading: "Kerro häiriöistä paljastamatta mitään luottamuksellista",
+      heading: 'Kerro poikkeamista paljastamatta niitä',
       paragraphs: [
-        "Kuvaa häiriön tyyppi, oma osuutesi ja lopputulos, mutta älä koskaan asiakkaiden nimiä, IP-osoitteita tai yksityiskohtia, joista järjestelmän voisi tunnistaa: \"Rajasin kiristyshaittaohjelmatartunnan 400 hengen asiakasyrityksessä 3 tunnissa; dataa ei menetetty\" on riittävän konkreettinen. Jos kuvaus vaatisi luottamuksellisia tietoja ollakseen ymmärrettävä, pidä se yleisellä tasolla.",
+        'Kuvaa poikkeaman tyyppi, oma osuutesi ja lopputulos. Jätä pois asiakkaiden nimet, IP-osoitteet, tuoteversiot ja kaikki, mikä kertoo heikkouden paikan: "Rajasin kiristyshaittaohjelman leviämisen 400 hengen yrityksessä 3 tunnissa; tietoja ei menetetty".',
+        'CV on näyte arvostelukyvystäsi. Jos siitä oppii liikaa edellisestä työnantajastasi, lukija olettaa, että kerrot hänestäkin yhtä paljon.',
       ],
     },
     {
-      heading: 'Käytännön näyttö: Hack The Box, TryHackMe, CTF-tulokset',
+      heading: 'Turvallisuusselvitys',
       paragraphs: [
-        'PortifyCV:n Linkit-osiossa on omat kentät suoraan Hack The Boxille ja TryHackMelle — jos sinulla on profiili jommassakummassa, se kuuluu tähän omana rivinään, ei upotettuna tekstiin.',
+        'Henkilöturvallisuusselvitystä ei voi hankkia itselleen etukäteen CV:n vahvistukseksi. Sitä hakee työnantaja tai muu suojelupoliisin hyväksymä asiakas, ja vain kirjallisella suostumuksellasi. Selvitys on voimassa enintään viisi vuotta ja päättyy, kun tehtävä, jota varten se tehtiin, päättyy.',
+        'Älä siis esitä vanhaa selvitystä voimassa olevana. Jos ilmoituksessa mainitaan selvitys, hyödyllinen rivi on "Suostun turvallisuusselvitykseen". Aiemmasta kannattaa kertoa vain, jos saat, ja vuoden kanssa.',
       ],
     },
     {
-      heading: "Siirtyminen tietoturvaan IT:stä tai ohjelmistokehityksestä",
+      heading: 'Näyttöä, kun olet alalla uusi',
       paragraphs: [
-        "Moni asia, jota SOC- tai tietoturvatiimi tarvitsee, voi jo olla työtäsi: lokien lukeminen, verkot, skriptaus, päivitysten hallinta ja käyttöoikeuksien hallinta. Nimeä ne tietoturvan termein (\"lokianalyysi\", \"koventaminen\", \"identiteetin- ja pääsynhallinta\"), lisää kotilabra tai CTF-tulokset näyttämään harjoittelusi ja valitse puoli, joka sopii taustaasi: IT:stä siirrytään usein puolustavaan (blue team) työhön, ohjelmistokehityksestä sovellustietoturvaan.",
+        'Kotilabra, CTF-kilpailujen tulokset tai Hack The Box- tai TryHackMe-profiili osoittavat, että harjoittelet. PortifyCV:n Linkit-osiossa on kummallekin oma kenttä. Lisää Projekteihin yksi kohta, joka kertoo, mitä teit: "Rakensin pienen Active Directory -labran, hyökkäsin siihen ja kirjoitin löydöksille tunnistussäännöt".',
+        'Kerro vain järjestelmistä, joiden testaamiseen sinulla oli lupa. Tarina toisen verkossa tutkiskelusta päättää haun siihen.',
       ],
     },
     {
-      heading: "Turvallisuusselvitys",
+      heading: 'Siirtyminen IT:stä tai ohjelmistokehityksestä',
       paragraphs: [
-        "Jos sinulla on turvallisuusselvitys, kerro se ja sen taso, kun saat. Suomessa monet julkisen sektorin ja huoltovarmuuskriittisten alojen tehtävät edellyttävät turvallisuusselvitystä, ja valmis selvitys voi lyhentää rekrytointia.",
-      ],
-    },
-    {
-      heading: 'Nämä hakemukset kulkevat lähes aina ATS:n läpi',
-      paragraphs: [
-        'Isot yritykset ja julkishallinto seulovat tietoturvahakemuksia automaattisesti käytännössä aina — yksipalstainen asettelu ilman sarakkeita tai kuvakkeita on tällä alalla erityisen tärkeä.',
+        'Teet ehkä jo ison osan työstä: luet lokeja, asennat päivityksiä, hallitset käyttöoikeuksia, katselmoit koodia. Käytä niistä tietoturvan termejä ("lokianalyysi", "koventaminen", "identiteetin- ja pääsynhallinta") ja valitse taustaasi sopiva puoli. IT-tuesta ja ylläpidosta on luonteva tie puolustavaan työhön, ohjelmistokehityksestä sovellustietoturvaan.',
       ],
       linkParagraphs: [
         {
-          before: 'Lue ',
+          before: 'Jos taustasi on tuessa tai ylläpidossa, katso ',
+          linkText: 'IT-alan CV-esimerkit',
+          linkTo: ROUTES.itCv,
+          view: 'itCv',
+          after: '.',
+        },
+        {
+          before: 'Verkkolomakkeita varten lue ',
           linkText: 'ATS-ystävällinen CV-opas',
           linkTo: ROUTES.atsGuide,
           view: 'atsGuide',
-          after: ' ja tarkista oma pisteesi ennen lähettämistä.',
+          after: '.',
         },
       ],
     },
@@ -94,6 +121,16 @@ export default {
     intro: 'Sama esimerkkihenkilö kahdessa pohjassa. Kumpikin avautuu valmiina CV:nä, ja "Käytä tätä esimerkkiä" lataa sen editoriin muokattavaksi.',
   },
   ctaNote: 'Ei kirjautumista. Mitään ei tallenneta, ellet itse tallenna.',
+  sources: {
+    checked: '2026-12-26',
+    items: [
+      { title: 'Turvallisuusselvitykset', publisher: 'Suojelupoliisi', url: 'https://supo.fi/turvallisuusselvitykset', lang: 'fi' },
+      { title: 'Usein kysyttyä henkilöille', publisher: 'Suojelupoliisi', url: 'https://supo.fi/en/frequently-asked-questions-from-individuals', lang: 'en' },
+      { title: 'CISSP:n kokemusvaatimukset', publisher: 'ISC2', url: 'https://www.isc2.org/certifications/cissp/cissp-experience-requirements', lang: 'en' },
+      { title: 'Associate of ISC2', publisher: 'ISC2', url: 'https://www.isc2.org/certifications/associate', lang: 'en' },
+      { title: 'Sertifikaattien voimassaolo ja uusiminen', publisher: 'CompTIA', url: 'https://www.comptia.org/en-us/resources/ce/learn/overview/', lang: 'en' },
+    ],
+  },
   seeAlso: [
     { to: ROUTES.cvSkills, view: 'cvSkills', text: 'CV:n taito-osion esimerkkejä' },
     { to: ROUTES.atsGuide, view: 'atsGuide', text: 'ATS-ystävällinen CV-opas' },
