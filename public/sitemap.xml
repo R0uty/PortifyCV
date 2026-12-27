@@ -744,4 +744,58 @@
     <xhtml:link rel="alternate" hreflang="fi" href="https://portifycv.app/fi/toihin-suomeen-ulkomailta" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://portifycv.app/applying-for-jobs-in-finland" />
   </url>
+  <url>
+    <loc>https://portifycv.app/summer-job-application-finland</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://portifycv.app/summer-job-application-finland" />
+    <xhtml:link rel="alternate" hreflang="fi" href="https://portifycv.app/fi/kesatyohakemus-ja-cv" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://portifycv.app/summer-job-application-finland" />
+  </url>
+  <url>
+    <loc>https://portifycv.app/fi/kesatyohakemus-ja-cv</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://portifycv.app/summer-job-application-finland" />
+    <xhtml:link rel="alternate" hreflang="fi" href="https://portifycv.app/fi/kesatyohakemus-ja-cv" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://portifycv.app/summer-job-application-finland" />
+  </url>
+  <url>
+    <loc>https://portifycv.app/references-on-a-cv</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://portifycv.app/references-on-a-cv" />
+    <xhtml:link rel="alternate" hreflang="fi" href="https://portifycv.app/fi/suosittelijat-ja-tyotodistus" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://portifycv.app/references-on-a-cv" />
+  </url>
+  <url>
+    <loc>https://portifycv.app/fi/suosittelijat-ja-tyotodistus</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://portifycv.app/references-on-a-cv" />
+    <xhtml:link rel="alternate" hreflang="fi" href="https://portifycv.app/fi/suosittelijat-ja-tyotodistus" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://portifycv.app/references-on-a-cv" />
+  </url>
+  <url>
+    <loc>https://portifycv.app/career-change-cv</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://portifycv.app/career-change-cv" />
+    <xhtml:link rel="alternate" hreflang="fi" href="https://portifycv.app/fi/alanvaihtajan-cv" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://portifycv.app/career-change-cv" />
+  </url>
+  <url>
+    <loc>https://portifycv.app/fi/alanvaihtajan-cv</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://portifycv.app/career-change-cv" />
+    <xhtml:link rel="alternate" hreflang="fi" href="https://portifycv.app/fi/alanvaihtajan-cv" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://portifycv.app/career-change-cv" />
+  </url>
 </urlset>

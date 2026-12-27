@@ -143,5 +143,6 @@ export default {
     { to: ROUTES.nurseCv, view: 'nurseCv', text: 'Sairaanhoitajan CV-esimerkkejä' },
     { to: ROUTES.teacherCv, view: 'teacherCv', text: 'Opettajan CV-esimerkkejä' },
     { to: ROUTES.chefCv, view: 'chefCv', text: 'Kokin CV-esimerkkejä' },
+    { to: ROUTES.references, view: 'references', text: 'Suosittelijat ja työtodistus' },
   ],
 }

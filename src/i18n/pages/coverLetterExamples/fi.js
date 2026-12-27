@@ -150,5 +150,7 @@ export default {
     { to: ROUTES.cvSkills, view: 'cvSkills', text: 'CV:n taito-osion esimerkkejä' },
     { to: ROUTES.employmentGaps, view: 'employmentGaps', text: 'Aukko CV:ssä' },
     { to: ROUTES.noExperienceCv, view: 'noExperienceCv', text: 'CV ilman työkokemusta' },
+    { to: ROUTES.careerChange, view: 'careerChange', text: 'Alanvaihtajan CV' },
+    { to: ROUTES.summerJob, view: 'summerJob', text: 'Kesätyöhakemus ja CV' },
   ],
 }

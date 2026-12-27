@@ -140,5 +140,6 @@ export default {
     { to: ROUTES.howToWrite, view: 'howToWrite', text: 'How to Write a CV' },
     { to: ROUTES.employmentGaps, view: 'employmentGaps', text: 'Employment Gaps on a CV' },
     { to: ROUTES.cvExamples, view: 'cvExamples', text: 'CV Examples by Field' },
+    { to: ROUTES.summerJob, view: 'summerJob', text: 'Summer Jobs in Finland' },
   ],
 }

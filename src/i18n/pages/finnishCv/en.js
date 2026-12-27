@@ -89,6 +89,13 @@ export default {
       paragraphs: [
         "Finnish employers do contact references, often near the end of the process. Listing one or two names with their role and phone number is common; \"references on request\" works too. Ask each person before you list them. An employer needs your consent before contacting them, so if your current manager doesn’t know you’re applying, say so in the application.",
       ],
+      linkParagraph: {
+        before: 'More on choosing and asking them, and on the certificate of employment: ',
+        linkText: 'References on a CV',
+        linkTo: ROUTES.references,
+        view: 'references',
+        after: '.',
+      },
     },
     {
       heading: "Conscription, civil service and voluntary work",
@@ -148,5 +155,6 @@ export default {
     { to: ROUTES.cvExamples, view: 'cvExamples', text: 'CV Examples by Field' },
     { to: ROUTES.jobsInFinland, view: 'jobsInFinland', text: 'Applying for Jobs in Finland From Abroad' },
     { to: ROUTES.employmentGaps, view: 'employmentGaps', text: 'Employment Gaps on a CV' },
+    { to: ROUTES.references, view: 'references', text: 'References on a CV' },
   ],
 }

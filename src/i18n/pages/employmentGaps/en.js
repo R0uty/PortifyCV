@@ -118,5 +118,7 @@ export default {
     { to: ROUTES.noExperienceCv, view: 'noExperienceCv', text: 'CV With No Work Experience' },
     { to: ROUTES.coverLetterExamples, view: 'coverLetterExamples', text: 'Cover Letter Examples' },
     { to: ROUTES.finnishCv, view: 'finnishCv', text: 'Finnish CV Examples' },
+    { to: ROUTES.careerChange, view: 'careerChange', text: 'Career Change CV' },
+    { to: ROUTES.references, view: 'references', text: 'References on a CV' },
   ],
 }

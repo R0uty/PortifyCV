@@ -123,5 +123,6 @@ export default {
     { to: ROUTES.cvExamples, view: 'cvExamples', text: 'CV-esimerkkejä aloittain' },
     { to: ROUTES.noExperienceCv, view: 'noExperienceCv', text: 'CV ilman työkokemusta' },
     { to: ROUTES.salesManagerCv, view: 'salesManagerCv', text: 'Myyntipäällikön CV-esimerkkejä' },
+    { to: ROUTES.careerChange, view: 'careerChange', text: 'Alanvaihtajan CV' },
   ],
 }

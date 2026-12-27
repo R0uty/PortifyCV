@@ -125,7 +125,7 @@ const CONTENT_ONLY_NAMESPACES = [
   'pages/about', 'pages/atsGuide', 'pages/coverLetterExamples', 'pages/cvExamples', 'pages/cvSkills',
   'pages/cybersecurityCv', 'pages/developerCv', 'pages/finnishCv', 'pages/freeTemplates', 'pages/guideLayout',
   'pages/howToUse', 'pages/howToWrite', 'pages/itCv', 'pages/landing', 'pages/privacy', 'pages/templateDetail',
-  'pages/nurseCv', 'pages/teacherCv', 'pages/salesManagerCv', 'pages/accountantCv', 'pages/chefCv', 'pages/projectManagerCv', 'pages/noExperienceCv', 'pages/employmentGaps', 'pages/jobsInFinland',
+  'pages/nurseCv', 'pages/teacherCv', 'pages/salesManagerCv', 'pages/accountantCv', 'pages/chefCv', 'pages/projectManagerCv', 'pages/noExperienceCv', 'pages/employmentGaps', 'pages/jobsInFinland', 'pages/summerJob', 'pages/references', 'pages/careerChange',
 ] // reason: content pages have no Swedish address yet (1.7.14)
 const partial = [...namespaces.values()].filter(({ namespace }) => namespace.locales.length < LOCALES.length).map(({ namespace }) => namespace.name)
 const notListed = partial.filter((name) => !CONTENT_ONLY_NAMESPACES.includes(name))

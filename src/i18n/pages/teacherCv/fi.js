@@ -125,5 +125,6 @@ export default {
     { to: ROUTES.noExperienceCv, view: 'noExperienceCv', text: 'CV ilman työkokemusta' },
     { to: ROUTES.jobsInFinland, view: 'jobsInFinland', text: 'Töihin Suomeen ulkomailta' },
     { to: ROUTES.cvExamples, view: 'cvExamples', text: 'CV-esimerkkejä aloittain' },
+    { to: ROUTES.careerChange, view: 'careerChange', text: 'Alanvaihtajan CV' },
   ],
 }

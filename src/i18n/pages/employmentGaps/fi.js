@@ -118,5 +118,7 @@ export default {
     { to: ROUTES.noExperienceCv, view: 'noExperienceCv', text: 'CV ilman työkokemusta' },
     { to: ROUTES.coverLetterExamples, view: 'coverLetterExamples', text: 'Hakemuskirjeen esimerkkejä' },
     { to: ROUTES.finnishCv, view: 'finnishCv', text: 'Suomalaisen CV:n esimerkkejä' },
+    { to: ROUTES.careerChange, view: 'careerChange', text: 'Alanvaihtajan CV' },
+    { to: ROUTES.references, view: 'references', text: 'Suosittelijat ja työtodistus' },
   ],
 }

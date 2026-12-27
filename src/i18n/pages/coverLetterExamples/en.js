@@ -150,5 +150,7 @@ export default {
     { to: ROUTES.cvSkills, view: 'cvSkills', text: 'CV Skills Examples' },
     { to: ROUTES.employmentGaps, view: 'employmentGaps', text: 'Employment Gaps on a CV' },
     { to: ROUTES.noExperienceCv, view: 'noExperienceCv', text: 'CV With No Work Experience' },
+    { to: ROUTES.careerChange, view: 'careerChange', text: 'Career Change CV' },
+    { to: ROUTES.summerJob, view: 'summerJob', text: 'Summer Jobs in Finland' },
   ],
 }

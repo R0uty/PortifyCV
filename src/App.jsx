@@ -43,6 +43,9 @@ const ProjectManagerCvExamplesPage = lazy(() => import('./pages/ProjectManagerCv
 const NoExperienceCvPage = lazy(() => import('./pages/NoExperienceCvPage'))
 const EmploymentGapsPage = lazy(() => import('./pages/EmploymentGapsPage'))
 const JobsInFinlandPage = lazy(() => import('./pages/JobsInFinlandPage'))
+const SummerJobPage = lazy(() => import('./pages/SummerJobPage'))
+const ReferencesPage = lazy(() => import('./pages/ReferencesPage'))
+const CareerChangePage = lazy(() => import('./pages/CareerChangePage'))
 const TemplateDetailPage = lazy(() => import('./pages/TemplateDetailPage'))
 const SharedCvPage = lazy(() => import('./pages/SharedCvPage'))
 
@@ -99,6 +102,9 @@ const STATIC_PAGES = {
   noExperienceCv: NoExperienceCvPage,
   employmentGaps: EmploymentGapsPage,
   jobsInFinland: JobsInFinlandPage,
+  summerJob: SummerJobPage,
+  references: ReferencesPage,
+  careerChange: CareerChangePage,
   notFound: NotFoundView,
 }
 
@@ -318,6 +324,9 @@ const GUIDE_LINKS = [
   { view: 'noExperienceCv', label: 'links.noExperienceCv' },
   { view: 'employmentGaps', label: 'links.employmentGaps' },
   { view: 'jobsInFinland', label: 'links.jobsInFinland' },
+  { view: 'summerJob', label: 'links.summerJob' },
+  { view: 'references', label: 'links.references' },
+  { view: 'careerChange', label: 'links.careerChange' },
 ]
 
 // The landing page's FAQ: scroll there, from the landing page or after
@@ -532,6 +541,9 @@ const SITE_MAP_COLUMNS = [
       { view: 'noExperienceCv', label: 'links.noExperienceCv' },
       { view: 'employmentGaps', label: 'links.employmentGaps' },
       { view: 'jobsInFinland', label: 'links.jobsInFinland' },
+      { view: 'summerJob', label: 'links.summerJob' },
+      { view: 'references', label: 'links.references' },
+      { view: 'careerChange', label: 'links.careerChange' },
     ],
   },
   {

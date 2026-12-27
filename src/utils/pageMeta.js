@@ -350,6 +350,45 @@ const STATIC_VIEW_HEAD = {
     datePublished: '2026-12-26',
     dateModified: '2026-12-26',
   },
+  summerJob: {
+    title: 'How to Apply for a Summer Job in Finland - PortifyCV',
+    path: ROUTES.summerJob,
+    pathFi: ROUTES_FI.summerJob,
+    titleFi: 'Kesätyöhakemus ja CV - PortifyCV',
+    descriptionFi:
+      'Milloin kesätöitä haetaan, mitä CV:hen ja hakemukseen kirjoitetaan, valmis kesätyöhakemuksen malli ja alle 18-vuotiaan työntekijän säännöt.',
+    description:
+      'Summer jobs in Finland: when to apply, what to put on the CV, a sample application, the rules for under-18s, and what to ask for when you get the job.',
+    isArticle: true,
+    datePublished: '2026-12-27',
+    dateModified: '2026-12-27',
+  },
+  references: {
+    title: 'References on a CV and Certificates of Employment - PortifyCV',
+    path: ROUTES.references,
+    pathFi: ROUTES_FI.references,
+    titleFi: 'Suosittelijat ja työtodistus - PortifyCV',
+    descriptionFi:
+      'Kenet kannattaa pyytää suosittelijaksi, milloin työnantaja tarvitsee suostumuksesi soittoon ja mitä oikeuksia sinulla on työtodistukseen.',
+    description:
+      'Who to ask as a referee and how, when an employer needs your consent to call, and your right to a certificate of employment (työtodistus) in Finland.',
+    isArticle: true,
+    datePublished: '2026-12-27',
+    dateModified: '2026-12-27',
+  },
+  careerChange: {
+    title: 'How to Write a Career Change CV - PortifyCV',
+    path: ROUTES.careerChange,
+    pathFi: ROUTES_FI.careerChange,
+    titleFi: 'Alanvaihtajan CV: ohjeet ja esimerkkejä - PortifyCV',
+    descriptionFi:
+      'Näin kirjoitat alanvaihtajan CV:n: esittely, joka nimeää uuden alan, vanha työ uusin sanoin, kesken olevat opinnot ja alanvaihdon syy.',
+    description:
+      'How to write a CV when you change fields: a summary that names the new job, old work in new terms, unfinished studies, and the reason for the change.',
+    isArticle: true,
+    datePublished: '2026-12-27',
+    dateModified: '2026-12-27',
+  },
 }
 
 // View key prefix for the per-template pages: `template:developer` etc.

@@ -29,6 +29,9 @@ export const ROUTES = {
   noExperienceCv: '/cv-with-no-experience',
   employmentGaps: '/employment-gaps-on-a-cv',
   jobsInFinland: '/applying-for-jobs-in-finland',
+  summerJob: '/summer-job-application-finland',
+  references: '/references-on-a-cv',
+  careerChange: '/career-change-cv',
 }
 
 // The Finnish pages (1.6.35): the same content at its own address, so
@@ -60,6 +63,9 @@ export const ROUTES_FI = {
   noExperienceCv: '/fi/cv-ilman-tyokokemusta',
   employmentGaps: '/fi/aukko-cvssa',
   jobsInFinland: '/fi/toihin-suomeen-ulkomailta',
+  summerJob: '/fi/kesatyohakemus-ja-cv',
+  references: '/fi/suosittelijat-ja-tyotodistus',
+  careerChange: '/fi/alanvaihtajan-cv',
 }
 
 // Per-template pages (one per cvTemplates entry, keyed by its permanent

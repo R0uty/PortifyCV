@@ -144,5 +144,6 @@ export default {
     { to: ROUTES.nurseCv, view: 'nurseCv', text: 'Nurse CV Examples' },
     { to: ROUTES.teacherCv, view: 'teacherCv', text: 'Teacher CV Examples' },
     { to: ROUTES.chefCv, view: 'chefCv', text: 'Chef CV Examples' },
+    { to: ROUTES.references, view: 'references', text: 'References on a CV' },
   ],
 }

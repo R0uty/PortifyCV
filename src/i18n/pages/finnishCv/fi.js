@@ -89,6 +89,13 @@ export default {
       paragraphs: [
         "Suomalaiset työnantajat ottavat yhteyttä suosittelijoihin, usein prosessin loppuvaiheessa. Yhden tai kahden nimen listaaminen tehtävänimikkeen ja puhelinnumeron kanssa on tavallista; myös \"suosittelijat pyydettäessä\" käy. Kysy jokaiselta lupa ennen kuin listaat hänet. Työnantaja tarvitsee suostumuksesi ennen yhteydenottoa, joten jos nykyinen esihenkilösi ei tiedä hausta, mainitse siitä hakemuksessa.",
       ],
+      linkParagraph: {
+        before: 'Lisää valinnasta, kysymisestä ja työtodistuksesta: ',
+        linkText: 'Suosittelijat ja työtodistus',
+        linkTo: ROUTES.references,
+        view: 'references',
+        after: '.',
+      },
     },
     {
       heading: "Varusmies- tai siviilipalvelus ja vapaaehtoistyö",
@@ -148,5 +155,6 @@ export default {
     { to: ROUTES.cvExamples, view: 'cvExamples', text: 'CV-esimerkkejä aloittain' },
     { to: ROUTES.jobsInFinland, view: 'jobsInFinland', text: 'Töihin Suomeen ulkomailta' },
     { to: ROUTES.employmentGaps, view: 'employmentGaps', text: 'Aukko CV:ssä' },
+    { to: ROUTES.references, view: 'references', text: 'Suosittelijat ja työtodistus' },
   ],
 }
