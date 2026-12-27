@@ -141,5 +141,6 @@ export default {
     { to: ROUTES.references, view: 'references', text: 'References on a CV' },
     { to: ROUTES.coverLetterExamples, view: 'coverLetterExamples', text: 'Cover Letter Examples' },
     { to: ROUTES.employmentGaps, view: 'employmentGaps', text: 'Employment Gaps on a CV' },
+    { to: ROUTES.openApplication, view: 'openApplication', text: 'How to Write an Open Job Application' },
   ],
 }

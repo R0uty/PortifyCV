@@ -141,5 +141,6 @@ export default {
     { to: ROUTES.employmentGaps, view: 'employmentGaps', text: 'Employment Gaps on a CV' },
     { to: ROUTES.cvExamples, view: 'cvExamples', text: 'CV Examples by Field' },
     { to: ROUTES.summerJob, view: 'summerJob', text: 'Summer Jobs in Finland' },
+    { to: ROUTES.openApplication, view: 'openApplication', text: 'How to Write an Open Job Application' },
   ],
 }

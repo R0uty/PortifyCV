@@ -141,5 +141,6 @@ export default {
     { to: ROUTES.careerChange, view: 'careerChange', text: 'Alanvaihtajan CV' },
     { to: ROUTES.employmentGaps, view: 'employmentGaps', text: 'Aukko CV:ssä' },
     { to: ROUTES.howToWrite, view: 'howToWrite', text: 'Näin kirjoitat CV:n' },
+    { to: ROUTES.jobInterview, view: 'jobInterview', text: 'Työhaastattelun kysymykset' },
   ],
 }

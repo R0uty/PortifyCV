@@ -1892,6 +1892,10 @@ select.floating-field__control {
   display: flex;
   flex-direction: column;
   min-width: 15rem;
+  /* The panel opens about 70px down; in a short window it scrolls instead of
+     running past the bottom edge. */
+  max-height: calc(100vh - 5.5rem);
+  overflow-y: auto;
   padding: var(--space-2);
   background: var(--app-surface);
   border: 1px solid var(--app-border);

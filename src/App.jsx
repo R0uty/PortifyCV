@@ -46,6 +46,9 @@ const JobsInFinlandPage = lazy(() => import('./pages/JobsInFinlandPage'))
 const SummerJobPage = lazy(() => import('./pages/SummerJobPage'))
 const ReferencesPage = lazy(() => import('./pages/ReferencesPage'))
 const CareerChangePage = lazy(() => import('./pages/CareerChangePage'))
+const JobInterviewPage = lazy(() => import('./pages/JobInterviewPage'))
+const OpenApplicationPage = lazy(() => import('./pages/OpenApplicationPage'))
+const CvPhotoPage = lazy(() => import('./pages/CvPhotoPage'))
 const TemplateDetailPage = lazy(() => import('./pages/TemplateDetailPage'))
 const SharedCvPage = lazy(() => import('./pages/SharedCvPage'))
 
@@ -105,6 +108,9 @@ const STATIC_PAGES = {
   summerJob: SummerJobPage,
   references: ReferencesPage,
   careerChange: CareerChangePage,
+  jobInterview: JobInterviewPage,
+  openApplication: OpenApplicationPage,
+  cvPhoto: CvPhotoPage,
   notFound: NotFoundView,
 }
 
@@ -327,6 +333,9 @@ const GUIDE_LINKS = [
   { view: 'summerJob', label: 'links.summerJob' },
   { view: 'references', label: 'links.references' },
   { view: 'careerChange', label: 'links.careerChange' },
+  { view: 'jobInterview', label: 'links.jobInterview' },
+  { view: 'openApplication', label: 'links.openApplication' },
+  { view: 'cvPhoto', label: 'links.cvPhoto' },
 ]
 
 // The landing page's FAQ: scroll there, from the landing page or after
@@ -544,6 +553,9 @@ const SITE_MAP_COLUMNS = [
       { view: 'summerJob', label: 'links.summerJob' },
       { view: 'references', label: 'links.references' },
       { view: 'careerChange', label: 'links.careerChange' },
+      { view: 'jobInterview', label: 'links.jobInterview' },
+      { view: 'openApplication', label: 'links.openApplication' },
+      { view: 'cvPhoto', label: 'links.cvPhoto' },
     ],
   },
   {

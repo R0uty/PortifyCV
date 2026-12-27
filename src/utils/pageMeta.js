@@ -389,6 +389,45 @@ const STATIC_VIEW_HEAD = {
     datePublished: '2026-12-27',
     dateModified: '2026-12-27',
   },
+  jobInterview: {
+    title: 'Job Interview in Finland: Questions and Answers - PortifyCV',
+    path: ROUTES.jobInterview,
+    pathFi: ROUTES_FI.jobInterview,
+    titleFi: 'Työhaastattelun kysymykset ja vastaukset - PortifyCV',
+    descriptionFi:
+      'Tavallisimmat työhaastattelun kysymykset ja mallivastaukset, palkkasäännöt vuodesta 2027 alkaen ja kysymykset, joihin ei tarvitse vastata.',
+    description:
+      'Common job interview questions in Finland with sample answers, the pay rules from January 2027, and the questions you don’t have to answer.',
+    isArticle: true,
+    datePublished: '2026-12-27',
+    dateModified: '2026-12-27',
+  },
+  openApplication: {
+    title: 'How to Write an Open Job Application - PortifyCV',
+    path: ROUTES.openApplication,
+    pathFi: ROUTES_FI.openApplication,
+    titleFi: 'Avoin hakemus: ohjeet ja malli - PortifyCV',
+    descriptionFi:
+      'Näin kirjoitat avoimen hakemuksen: miten valitset työnantajat, löydät oikean ihmisen ja aloitat viestin. Mukana kokonainen malli.',
+    description:
+      'How to write an open application when no job is advertised: choosing employers, finding the right person, the first lines, and a full sample.',
+    isArticle: true,
+    datePublished: '2026-12-27',
+    dateModified: '2026-12-27',
+  },
+  cvPhoto: {
+    title: 'Photo and Personal Details on a CV in Finland - PortifyCV',
+    path: ROUTES.cvPhoto,
+    pathFi: ROUTES_FI.cvPhoto,
+    titleFi: 'Kuva ja henkilötiedot CV:ssä - PortifyCV',
+    descriptionFi:
+      'Tarvitaanko CV:hen kuva, syntymäaika tai osoite? Mitä henkilötietoja kannattaa kertoa, mitkä jättää pois ja mitä työnantaja saa pyytää.',
+    description:
+      'Does a CV in Finland need a photo, date of birth or address? Which personal details to include, which to leave out, and what an employer may ask for.',
+    isArticle: true,
+    datePublished: '2026-12-27',
+    dateModified: '2026-12-27',
+  },
 }
 
 // View key prefix for the per-template pages: `template:developer` etc.

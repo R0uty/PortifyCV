@@ -5,7 +5,8 @@ import { test, expect } from './fixtures/base.js'
 for (const path of ['/nurse-cv-examples', '/fi/sairaanhoitajan-cv-esimerkit', '/fi/toihin-suomeen-ulkomailta',
   '/accountant-cv-examples', '/fi/kokin-cv-esimerkit', '/project-manager-cv-examples',
   '/finnish-cv-examples', '/fi/tietoturva-alan-cv-esimerkit',
-  '/summer-job-application-finland', '/fi/kesatyohakemus-ja-cv', '/fi/suosittelijat-ja-tyotodistus', '/career-change-cv']) {
+  '/summer-job-application-finland', '/fi/kesatyohakemus-ja-cv', '/fi/suosittelijat-ja-tyotodistus', '/career-change-cv',
+  '/job-interview-questions-finland', '/fi/tyohaastattelun-kysymykset', '/fi/avoin-hakemus', '/photo-and-personal-details-on-a-cv']) {
   test(`${path} lists its sources`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 })
     await page.goto(path)

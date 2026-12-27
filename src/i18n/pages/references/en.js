@@ -141,5 +141,6 @@ export default {
     { to: ROUTES.careerChange, view: 'careerChange', text: 'Career Change CV' },
     { to: ROUTES.employmentGaps, view: 'employmentGaps', text: 'Employment Gaps on a CV' },
     { to: ROUTES.howToWrite, view: 'howToWrite', text: 'How to Write a CV' },
+    { to: ROUTES.jobInterview, view: 'jobInterview', text: 'Job Interview Questions' },
   ],
 }

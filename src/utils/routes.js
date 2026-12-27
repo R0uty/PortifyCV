@@ -32,6 +32,9 @@ export const ROUTES = {
   summerJob: '/summer-job-application-finland',
   references: '/references-on-a-cv',
   careerChange: '/career-change-cv',
+  jobInterview: '/job-interview-questions-finland',
+  openApplication: '/open-job-application',
+  cvPhoto: '/photo-and-personal-details-on-a-cv',
 }
 
 // The Finnish pages (1.6.35): the same content at its own address, so
@@ -66,6 +69,9 @@ export const ROUTES_FI = {
   summerJob: '/fi/kesatyohakemus-ja-cv',
   references: '/fi/suosittelijat-ja-tyotodistus',
   careerChange: '/fi/alanvaihtajan-cv',
+  jobInterview: '/fi/tyohaastattelun-kysymykset',
+  openApplication: '/fi/avoin-hakemus',
+  cvPhoto: '/fi/kuva-ja-henkilotiedot-cvssa',
 }
 
 // Per-template pages (one per cvTemplates entry, keyed by its permanent

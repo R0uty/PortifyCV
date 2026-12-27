@@ -141,5 +141,6 @@ export default {
     { to: ROUTES.employmentGaps, view: 'employmentGaps', text: 'Aukko CV:ssä' },
     { to: ROUTES.cvExamples, view: 'cvExamples', text: 'CV-esimerkkejä aloittain' },
     { to: ROUTES.summerJob, view: 'summerJob', text: 'Kesätyöhakemus ja CV' },
+    { to: ROUTES.openApplication, view: 'openApplication', text: 'Avoin hakemus' },
   ],
 }

@@ -124,5 +124,6 @@ export default {
     { to: ROUTES.noExperienceCv, view: 'noExperienceCv', text: 'CV With No Work Experience' },
     { to: ROUTES.salesManagerCv, view: 'salesManagerCv', text: 'Sales Manager CV Examples' },
     { to: ROUTES.careerChange, view: 'careerChange', text: 'Career Change CV' },
+    { to: ROUTES.jobInterview, view: 'jobInterview', text: 'Job Interview Questions' },
   ],
 }

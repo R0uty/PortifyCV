@@ -144,5 +144,7 @@ export default {
     { to: ROUTES.teacherCv, view: 'teacherCv', text: 'Opettajan CV-esimerkkejä' },
     { to: ROUTES.chefCv, view: 'chefCv', text: 'Kokin CV-esimerkkejä' },
     { to: ROUTES.references, view: 'references', text: 'Suosittelijat ja työtodistus' },
+    { to: ROUTES.jobInterview, view: 'jobInterview', text: 'Työhaastattelun kysymykset' },
+    { to: ROUTES.openApplication, view: 'openApplication', text: 'Avoin hakemus' },
   ],
 }

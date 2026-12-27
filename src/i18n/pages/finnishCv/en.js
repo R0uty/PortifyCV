@@ -44,6 +44,13 @@ export default {
       paragraphs: [
         "A photo is optional. If you add one, use a plain, recent headshot. Some employers recruit anonymously and ask you to leave out your photo and other details, so read the advertisement first. Older Finnish CVs often listed a date of birth, family and hobbies in detail; today the convention is name, title, phone, email, city and a LinkedIn link.",
       ],
+      linkParagraph: {
+        before: 'What to do about age, address, hobbies and the identity code: ',
+        linkText: 'Photo and Personal Details on a CV',
+        linkTo: ROUTES.cvPhoto,
+        view: 'cvPhoto',
+        after: '.',
+      },
     },
     {
       heading: "Dates, job titles and degrees",
@@ -156,5 +163,7 @@ export default {
     { to: ROUTES.jobsInFinland, view: 'jobsInFinland', text: 'Applying for Jobs in Finland From Abroad' },
     { to: ROUTES.employmentGaps, view: 'employmentGaps', text: 'Employment Gaps on a CV' },
     { to: ROUTES.references, view: 'references', text: 'References on a CV' },
+    { to: ROUTES.cvPhoto, view: 'cvPhoto', text: 'Photo and Personal Details on a CV' },
+    { to: ROUTES.jobInterview, view: 'jobInterview', text: 'Job Interview Questions' },
   ],
 }

@@ -150,5 +150,6 @@ export default {
     { to: ROUTES.references, view: 'references', text: 'Suosittelijat ja työtodistus' },
     { to: ROUTES.coverLetterExamples, view: 'coverLetterExamples', text: 'Hakemuskirjeen esimerkkejä' },
     { to: ROUTES.finnishCv, view: 'finnishCv', text: 'Suomalaisen CV:n esimerkkejä' },
+    { to: ROUTES.jobInterview, view: 'jobInterview', text: 'Työhaastattelun kysymykset' },
   ],
 }

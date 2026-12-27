@@ -152,5 +152,6 @@ export default {
     { to: ROUTES.noExperienceCv, view: 'noExperienceCv', text: 'CV With No Work Experience' },
     { to: ROUTES.careerChange, view: 'careerChange', text: 'Career Change CV' },
     { to: ROUTES.summerJob, view: 'summerJob', text: 'Summer Jobs in Finland' },
+    { to: ROUTES.openApplication, view: 'openApplication', text: 'How to Write an Open Job Application' },
   ],
 }

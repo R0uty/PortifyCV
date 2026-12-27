@@ -25,7 +25,7 @@ test.describe('Header navigation', () => {
 
     await button.click()
     await expect(button).toHaveAttribute('aria-expanded', 'true')
-    await expect(menu.getByRole('link')).toHaveCount(11)
+    await expect(menu.getByRole('link')).toHaveCount(14)
     await page.keyboard.press('Escape')
     await expect(menu).toBeHidden()
     await expect(button).toBeFocused()
@@ -34,6 +34,18 @@ test.describe('Header navigation', () => {
     await menu.getByRole('link', { name: 'ATS-friendly CV guide' }).click()
     await expect(page).toHaveURL(/\/ats-friendly-cv-guide$/)
     await expect(menu).toBeHidden()
+  })
+
+  test('the Guides menu scrolls inside a short window', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 500 })
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Guides' }).click()
+    const menu = page.locator('#header-guides-menu')
+    const box = await menu.boundingBox()
+    expect(box.y + box.height).toBeLessThanOrEqual(500)
+    const last = menu.getByRole('link').last()
+    await last.scrollIntoViewIfNeeded()
+    await expect(last).toBeInViewport({ ratio: 1 })
   })
 
   test('a template page marks Templates active; FAQ scrolls to the landing FAQ', async ({ page }) => {

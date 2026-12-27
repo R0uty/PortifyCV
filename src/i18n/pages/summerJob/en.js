@@ -150,5 +150,6 @@ export default {
     { to: ROUTES.references, view: 'references', text: 'References on a CV' },
     { to: ROUTES.coverLetterExamples, view: 'coverLetterExamples', text: 'Cover Letter Examples' },
     { to: ROUTES.finnishCv, view: 'finnishCv', text: 'Finnish CV Examples' },
+    { to: ROUTES.jobInterview, view: 'jobInterview', text: 'Job Interview Questions' },
   ],
 }

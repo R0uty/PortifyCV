@@ -145,5 +145,7 @@ export default {
     { to: ROUTES.teacherCv, view: 'teacherCv', text: 'Teacher CV Examples' },
     { to: ROUTES.chefCv, view: 'chefCv', text: 'Chef CV Examples' },
     { to: ROUTES.references, view: 'references', text: 'References on a CV' },
+    { to: ROUTES.jobInterview, view: 'jobInterview', text: 'Job Interview Questions' },
+    { to: ROUTES.openApplication, view: 'openApplication', text: 'How to Write an Open Job Application' },
   ],
 }

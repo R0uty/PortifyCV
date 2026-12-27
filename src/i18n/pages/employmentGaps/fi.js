@@ -120,5 +120,6 @@ export default {
     { to: ROUTES.finnishCv, view: 'finnishCv', text: 'Suomalaisen CV:n esimerkkejä' },
     { to: ROUTES.careerChange, view: 'careerChange', text: 'Alanvaihtajan CV' },
     { to: ROUTES.references, view: 'references', text: 'Suosittelijat ja työtodistus' },
+    { to: ROUTES.jobInterview, view: 'jobInterview', text: 'Työhaastattelun kysymykset' },
   ],
 }

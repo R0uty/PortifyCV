@@ -44,6 +44,13 @@ export default {
       paragraphs: [
         "Kuva on vapaaehtoinen. Jos lisäät sen, käytä selkeää ja tuoretta kasvokuvaa. Osa työnantajista rekrytoi anonyymisti ja pyytää jättämään kuvan ja muita tietoja pois, joten lue ilmoitus ensin. Vanhemmissa suomalaisissa CV:issä lueteltiin usein syntymäaika, perhe ja harrastukset tarkasti; nykyään riittää nimi, tehtävänimike, puhelin, sähköposti, kotikaupunki ja LinkedIn-linkki.",
       ],
+      linkParagraph: {
+        before: 'Iästä, osoitteesta, harrastuksista ja henkilötunnuksesta kerrotaan sivulla ',
+        linkText: 'Kuva ja henkilötiedot CV:ssä',
+        linkTo: ROUTES.cvPhoto,
+        view: 'cvPhoto',
+        after: '.',
+      },
     },
     {
       heading: "Päivämäärät, nimikkeet ja tutkinnot",
@@ -156,5 +163,7 @@ export default {
     { to: ROUTES.jobsInFinland, view: 'jobsInFinland', text: 'Töihin Suomeen ulkomailta' },
     { to: ROUTES.employmentGaps, view: 'employmentGaps', text: 'Aukko CV:ssä' },
     { to: ROUTES.references, view: 'references', text: 'Suosittelijat ja työtodistus' },
+    { to: ROUTES.cvPhoto, view: 'cvPhoto', text: 'Kuva ja henkilötiedot CV:ssä' },
+    { to: ROUTES.jobInterview, view: 'jobInterview', text: 'Työhaastattelun kysymykset' },
   ],
 }

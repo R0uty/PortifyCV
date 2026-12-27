@@ -798,4 +798,58 @@
     <xhtml:link rel="alternate" hreflang="fi" href="https://portifycv.app/fi/alanvaihtajan-cv" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://portifycv.app/career-change-cv" />
   </url>
+  <url>
+    <loc>https://portifycv.app/job-interview-questions-finland</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://portifycv.app/job-interview-questions-finland" />
+    <xhtml:link rel="alternate" hreflang="fi" href="https://portifycv.app/fi/tyohaastattelun-kysymykset" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://portifycv.app/job-interview-questions-finland" />
+  </url>
+  <url>
+    <loc>https://portifycv.app/fi/tyohaastattelun-kysymykset</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://portifycv.app/job-interview-questions-finland" />
+    <xhtml:link rel="alternate" hreflang="fi" href="https://portifycv.app/fi/tyohaastattelun-kysymykset" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://portifycv.app/job-interview-questions-finland" />
+  </url>
+  <url>
+    <loc>https://portifycv.app/open-job-application</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://portifycv.app/open-job-application" />
+    <xhtml:link rel="alternate" hreflang="fi" href="https://portifycv.app/fi/avoin-hakemus" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://portifycv.app/open-job-application" />
+  </url>
+  <url>
+    <loc>https://portifycv.app/fi/avoin-hakemus</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://portifycv.app/open-job-application" />
+    <xhtml:link rel="alternate" hreflang="fi" href="https://portifycv.app/fi/avoin-hakemus" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://portifycv.app/open-job-application" />
+  </url>
+  <url>
+    <loc>https://portifycv.app/photo-and-personal-details-on-a-cv</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://portifycv.app/photo-and-personal-details-on-a-cv" />
+    <xhtml:link rel="alternate" hreflang="fi" href="https://portifycv.app/fi/kuva-ja-henkilotiedot-cvssa" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://portifycv.app/photo-and-personal-details-on-a-cv" />
+  </url>
+  <url>
+    <loc>https://portifycv.app/fi/kuva-ja-henkilotiedot-cvssa</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://portifycv.app/photo-and-personal-details-on-a-cv" />
+    <xhtml:link rel="alternate" hreflang="fi" href="https://portifycv.app/fi/kuva-ja-henkilotiedot-cvssa" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://portifycv.app/photo-and-personal-details-on-a-cv" />
+  </url>
 </urlset>
