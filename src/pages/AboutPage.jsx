@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import InternalNavLink from '../components/InternalNavLink'
 import { aboutPage } from '../i18n/pages/about'
 
 function RichParagraph({ parts, onNavigateToView }) {
@@ -9,9 +10,17 @@ function RichParagraph({ parts, onNavigateToView }) {
           return <span key={index}>{part}</span>
         }
 
+        // A page of our own: InternalNavLink puts it in the page's language.
+        if (part.view) {
+          return (
+            <InternalNavLink key={index} to={part.link} onNavigate={() => onNavigateToView(part.view)}>
+              {part.text}
+            </InternalNavLink>
+          )
+        }
+
         if (part.link) {
           const isExternal = part.link.startsWith('http')
-          const isMailto = part.link.startsWith('mailto:')
 
           return (
             <a
@@ -19,24 +28,6 @@ function RichParagraph({ parts, onNavigateToView }) {
               href={part.link}
               target={isExternal ? '_blank' : undefined}
               rel={isExternal ? 'noreferrer' : undefined}
-              onClick={
-                part.view && !isExternal && !isMailto
-                  ? (event) => {
-                      if (
-                        event.defaultPrevented
-                        || event.button !== 0
-                        || event.metaKey
-                        || event.ctrlKey
-                        || event.shiftKey
-                        || event.altKey
-                      ) {
-                        return
-                      }
-                      event.preventDefault()
-                      onNavigateToView(part.view)
-                    }
-                  : undefined
-              }
             >
               {part.text}
             </a>

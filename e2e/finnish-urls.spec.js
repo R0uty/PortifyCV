@@ -28,6 +28,15 @@ test('a Finnish page links only to Finnish pages (and the builder)', async ({ pa
   expect(hrefs).toContain('/fi/ilmaiset-cv-pohjat/developer')
 })
 
+test('the Finnish About page links to the Finnish privacy policy', async ({ page }) => {
+  await page.goto('/fi/tietoa')
+  const links = page.locator('.legal-page a[href^="/"]')
+  await expect(links).toHaveCount(2)
+  for (const link of await links.all()) await expect(link).toHaveAttribute('href', ROUTES_FI.privacy)
+  await links.first().click()
+  await expect(page).toHaveURL(new RegExp(`${ROUTES_FI.privacy}$`))
+})
+
 test('the language switch moves to the twin page and back, keeping the query', async ({ page }) => {
   await page.goto('/free-cv-templates?field=tech')
   await page.getByRole('button', { name: 'Switch language' }).click()
