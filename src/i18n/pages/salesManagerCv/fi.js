@@ -123,5 +123,6 @@ export default {
     { to: ROUTES.accountantCv, view: 'accountantCv', text: 'Kirjanpitäjän CV-esimerkkejä' },
     { to: ROUTES.employmentGaps, view: 'employmentGaps', text: 'Aukko CV:ssä' },
     { to: ROUTES.cvExamples, view: 'cvExamples', text: 'CV-esimerkkejä aloittain' },
+    { to: ROUTES.customerServiceCv, view: 'customerServiceCv', text: 'Asiakaspalvelijan CV-esimerkkejä' },
   ],
 }

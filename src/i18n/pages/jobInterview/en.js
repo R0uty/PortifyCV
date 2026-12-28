@@ -167,5 +167,6 @@ export default {
     { to: ROUTES.employmentGaps, view: 'employmentGaps', text: 'Employment Gaps on a CV' },
     { to: ROUTES.cvPhoto, view: 'cvPhoto', text: 'Photo and Personal Details on a CV' },
     { to: ROUTES.coverLetterExamples, view: 'coverLetterExamples', text: 'Cover Letter Examples' },
+    { to: ROUTES.jobOffer, view: 'jobOffer', text: 'Job Offer and Contract in Finland' },
   ],
 }

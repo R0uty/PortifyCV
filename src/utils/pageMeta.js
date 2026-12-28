@@ -311,6 +311,48 @@ const STATIC_VIEW_HEAD = {
     datePublished: '2026-12-26',
     dateModified: '2026-12-26',
   },
+  customerServiceCv: {
+    title: 'Customer Service CV Examples - PortifyCV',
+    parent: 'cvExamples',
+    path: ROUTES.customerServiceCv,
+    pathFi: ROUTES_FI.customerServiceCv,
+    titleFi: 'Asiakaspalvelijan CV-esimerkit - PortifyCV',
+    descriptionFi:
+      'Näin kirjoitat asiakaspalvelijan tai myyjän CV:n: kanavat ja asiakasmäärät, reklamaatiot, omat ja tiimin luvut, hygieniapassi ja ikäraja.',
+    description:
+      'How to write a customer service or shop CV: channels and volumes, complaints you solved, team and personal figures, the Hygiene Passport and age limits.',
+    isArticle: true,
+    datePublished: '2026-12-27',
+    dateModified: '2026-12-27',
+  },
+  practicalNurseCv: {
+    title: 'Practical Nurse CV Examples - PortifyCV',
+    parent: 'cvExamples',
+    path: ROUTES.practicalNurseCv,
+    pathFi: ROUTES_FI.practicalNurseCv,
+    titleFi: 'Lähihoitajan CV-esimerkit - PortifyCV',
+    descriptionFi:
+      'Näin kirjoitat lähihoitajan CV:n: Terhikki ja Suosikki, lääkeluvat, yksikön kuvaus, vuorot, vaitiolo ja rikosrekisteriote.',
+    description:
+      'How to write a practical nurse (lähihoitaja) CV in Finland: registration, medication permits, the unit in one line, shifts and confidentiality.',
+    isArticle: true,
+    datePublished: '2026-12-27',
+    dateModified: '2026-12-27',
+  },
+  warehouseCv: {
+    title: 'Warehouse Worker and Driver CV Examples - PortifyCV',
+    parent: 'cvExamples',
+    path: ROUTES.warehouseCv,
+    pathFi: ROUTES_FI.warehouseCv,
+    titleFi: 'Varastotyöntekijän ja kuljettajan CV-esimerkit - PortifyCV',
+    descriptionFi:
+      'Näin kirjoitat varasto- tai kuljetusalan CV:n: ajokortti ja ammattipätevyys, trukkilupa, työturvallisuuskortti, keräilyteho ja reitit.',
+    description:
+      'How to write a warehouse or driver CV in Finland: licences and professional competence, forklift permits, safety card, pick rates and routes.',
+    isArticle: true,
+    datePublished: '2026-12-27',
+    dateModified: '2026-12-27',
+  },
   noExperienceCv: {
     title: 'How to Write a CV With No Work Experience - PortifyCV',
     path: ROUTES.noExperienceCv,
@@ -424,6 +466,19 @@ const STATIC_VIEW_HEAD = {
       'Tarvitaanko CV:hen kuva, syntymäaika tai osoite? Mitä henkilötietoja kannattaa kertoa, mitkä jättää pois ja mitä työnantaja saa pyytää.',
     description:
       'Does a CV in Finland need a photo, date of birth or address? Which personal details to include, which to leave out, and what an employer may ask for.',
+    isArticle: true,
+    datePublished: '2026-12-27',
+    dateModified: '2026-12-27',
+  },
+  jobOffer: {
+    title: 'Job Offer and Employment Contract in Finland - PortifyCV',
+    path: ROUTES.jobOffer,
+    pathFi: ROUTES_FI.jobOffer,
+    titleFi: 'Työtarjous ja työsopimus - PortifyCV',
+    descriptionFi:
+      'Mitä työsopimuksesta kannattaa tarkistaa ennen allekirjoitusta: koeaika, määräaikaisuus kesäkuusta 2026, työehtosopimus ja irtisanomisajat.',
+    description:
+      'What to check before you sign an employment contract in Finland: trial period, the 2026 fixed-term rules, collective agreements and notice periods.',
     isArticle: true,
     datePublished: '2026-12-27',
     dateModified: '2026-12-27',

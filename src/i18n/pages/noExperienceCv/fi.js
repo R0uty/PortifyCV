@@ -142,5 +142,7 @@ export default {
     { to: ROUTES.cvExamples, view: 'cvExamples', text: 'CV-esimerkkejä aloittain' },
     { to: ROUTES.summerJob, view: 'summerJob', text: 'Kesätyöhakemus ja CV' },
     { to: ROUTES.openApplication, view: 'openApplication', text: 'Avoin hakemus' },
+    { to: ROUTES.customerServiceCv, view: 'customerServiceCv', text: 'Asiakaspalvelijan CV-esimerkkejä' },
+    { to: ROUTES.warehouseCv, view: 'warehouseCv', text: 'Varastotyöntekijän ja kuljettajan CV-esimerkkejä' },
   ],
 }

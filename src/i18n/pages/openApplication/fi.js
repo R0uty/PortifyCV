@@ -139,5 +139,6 @@ export default {
     { to: ROUTES.jobInterview, view: 'jobInterview', text: 'Työhaastattelun kysymykset' },
     { to: ROUTES.careerChange, view: 'careerChange', text: 'Alanvaihtajan CV' },
     { to: ROUTES.jobsInFinland, view: 'jobsInFinland', text: 'Töihin Suomeen ulkomailta' },
+    { to: ROUTES.jobOffer, view: 'jobOffer', text: 'Työtarjous ja työsopimus' },
   ],
 }

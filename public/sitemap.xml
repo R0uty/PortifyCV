@@ -852,4 +852,76 @@
     <xhtml:link rel="alternate" hreflang="fi" href="https://portifycv.app/fi/kuva-ja-henkilotiedot-cvssa" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://portifycv.app/photo-and-personal-details-on-a-cv" />
   </url>
+  <url>
+    <loc>https://portifycv.app/customer-service-cv-examples</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://portifycv.app/customer-service-cv-examples" />
+    <xhtml:link rel="alternate" hreflang="fi" href="https://portifycv.app/fi/asiakaspalvelijan-cv-esimerkit" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://portifycv.app/customer-service-cv-examples" />
+  </url>
+  <url>
+    <loc>https://portifycv.app/fi/asiakaspalvelijan-cv-esimerkit</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://portifycv.app/customer-service-cv-examples" />
+    <xhtml:link rel="alternate" hreflang="fi" href="https://portifycv.app/fi/asiakaspalvelijan-cv-esimerkit" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://portifycv.app/customer-service-cv-examples" />
+  </url>
+  <url>
+    <loc>https://portifycv.app/practical-nurse-cv-examples</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://portifycv.app/practical-nurse-cv-examples" />
+    <xhtml:link rel="alternate" hreflang="fi" href="https://portifycv.app/fi/lahihoitajan-cv-esimerkit" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://portifycv.app/practical-nurse-cv-examples" />
+  </url>
+  <url>
+    <loc>https://portifycv.app/fi/lahihoitajan-cv-esimerkit</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://portifycv.app/practical-nurse-cv-examples" />
+    <xhtml:link rel="alternate" hreflang="fi" href="https://portifycv.app/fi/lahihoitajan-cv-esimerkit" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://portifycv.app/practical-nurse-cv-examples" />
+  </url>
+  <url>
+    <loc>https://portifycv.app/warehouse-and-driver-cv-examples</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://portifycv.app/warehouse-and-driver-cv-examples" />
+    <xhtml:link rel="alternate" hreflang="fi" href="https://portifycv.app/fi/varastotyontekijan-ja-kuljettajan-cv-esimerkit" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://portifycv.app/warehouse-and-driver-cv-examples" />
+  </url>
+  <url>
+    <loc>https://portifycv.app/fi/varastotyontekijan-ja-kuljettajan-cv-esimerkit</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://portifycv.app/warehouse-and-driver-cv-examples" />
+    <xhtml:link rel="alternate" hreflang="fi" href="https://portifycv.app/fi/varastotyontekijan-ja-kuljettajan-cv-esimerkit" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://portifycv.app/warehouse-and-driver-cv-examples" />
+  </url>
+  <url>
+    <loc>https://portifycv.app/job-offer-and-contract-finland</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://portifycv.app/job-offer-and-contract-finland" />
+    <xhtml:link rel="alternate" hreflang="fi" href="https://portifycv.app/fi/tyotarjous-ja-tyosopimus" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://portifycv.app/job-offer-and-contract-finland" />
+  </url>
+  <url>
+    <loc>https://portifycv.app/fi/tyotarjous-ja-tyosopimus</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://portifycv.app/job-offer-and-contract-finland" />
+    <xhtml:link rel="alternate" hreflang="fi" href="https://portifycv.app/fi/tyotarjous-ja-tyosopimus" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://portifycv.app/job-offer-and-contract-finland" />
+  </url>
 </urlset>

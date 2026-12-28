@@ -6,7 +6,8 @@ for (const path of ['/nurse-cv-examples', '/fi/sairaanhoitajan-cv-esimerkit', '/
   '/accountant-cv-examples', '/fi/kokin-cv-esimerkit', '/project-manager-cv-examples',
   '/finnish-cv-examples', '/fi/tietoturva-alan-cv-esimerkit',
   '/summer-job-application-finland', '/fi/kesatyohakemus-ja-cv', '/fi/suosittelijat-ja-tyotodistus', '/career-change-cv',
-  '/job-interview-questions-finland', '/fi/tyohaastattelun-kysymykset', '/fi/avoin-hakemus', '/photo-and-personal-details-on-a-cv']) {
+  '/job-interview-questions-finland', '/fi/tyohaastattelun-kysymykset', '/fi/avoin-hakemus', '/photo-and-personal-details-on-a-cv',
+  '/job-offer-and-contract-finland', '/fi/tyotarjous-ja-tyosopimus', '/fi/asiakaspalvelijan-cv-esimerkit', '/practical-nurse-cv-examples', '/fi/varastotyontekijan-ja-kuljettajan-cv-esimerkit']) {
   test(`${path} lists its sources`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 })
     await page.goto(path)

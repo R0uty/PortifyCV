@@ -36,6 +36,9 @@ export const EXAMPLES = {
   'brand-specialist': { role: role('Brand specialist', 'Brändiasiantuntija'), load: () => import('./examples/brand-specialist.js') },
   chef: { role: role('Head chef', 'Keittiöpäällikkö'), load: () => import('./examples/chef.js') },
   architect: { role: role('Architect', 'Arkkitehti'), load: () => import('./examples/architect.js') },
+  'customer-service': { role: role('Customer service agent', 'Asiakaspalvelija'), load: () => import('./examples/customer-service.js') },
+  'practical-nurse': { role: role('Practical nurse', 'Lähihoitaja'), load: () => import('./examples/practical-nurse.js') },
+  'warehouse-worker': { role: role('Warehouse worker and driver', 'Varastotyöntekijä ja kuljettaja'), load: () => import('./examples/warehouse-worker.js') },
 }
 
 // Each template's first example is the one its page opens on, and no two
@@ -43,24 +46,24 @@ export const EXAMPLES = {
 // page is pre-rendered with that CV, so a shared one would put the same
 // CV text on several template pages.
 export const TEMPLATE_EXAMPLES = {
-  minimal: ['nurse', 'cybersecurity-analyst', 'it-support'],
+  minimal: ['nurse', 'practical-nurse', 'cybersecurity-analyst', 'it-support'],
   developer: ['frontend-developer', 'data-engineer', 'junior-developer'],
   creative: ['ux-designer', 'graphic-designer'],
   modern: ['marketing-manager', 'project-manager', 'product-manager'],
   executive: ['finance-director', 'operations-manager', 'engineering-director'],
   timeline: ['project-manager', 'teacher', 'operations-manager'],
   graduate: ['junior-developer', 'business-graduate'],
-  compact: ['data-engineer', 'cybersecurity-analyst', 'it-support'],
+  compact: ['data-engineer', 'cybersecurity-analyst', 'it-support', 'warehouse-worker'],
   portfolio: ['product-manager', 'frontend-developer', 'ux-designer'],
   techExec: ['engineering-director', 'cto'],
   classicProfessional: ['accountant', 'finance-director', 'research-scientist'],
   navyProfessional: ['cto', 'sales-manager', 'research-scientist'],
   modernOrange: ['customer-success', 'marketing-manager', 'ux-designer'],
-  colorfulCompact: ['graphic-designer', 'customer-success'],
+  colorfulCompact: ['graphic-designer', 'customer-success', 'customer-service'],
   quadrant: ['sales-manager', 'marketing-manager', 'journalist'],
   editorial: ['journalist', 'research-scientist'],
   portrait: ['brand-specialist', 'chef', 'architect'],
-  european: ['teacher', 'nurse', 'chef'],
+  european: ['teacher', 'nurse', 'practical-nurse', 'chef'],
 }
 
 // Full example CVs linked from the content pages ("CV examples by field"
@@ -115,6 +118,16 @@ export const CONTENT_PAGE_EXAMPLES = {
   projectManagerCv: [
     ['timeline', 'project-manager'],
     ['modern', 'project-manager'],
+  ],
+  customerServiceCv: [
+    ['colorfulCompact', 'customer-service'],
+  ],
+  practicalNurseCv: [
+    ['minimal', 'practical-nurse'],
+    ['european', 'practical-nurse'],
+  ],
+  warehouseCv: [
+    ['compact', 'warehouse-worker'],
   ],
   noExperienceCv: [
     ['graduate', 'junior-developer'],

@@ -40,6 +40,9 @@ const SalesManagerCvExamplesPage = lazy(() => import('./pages/SalesManagerCvExam
 const AccountantCvExamplesPage = lazy(() => import('./pages/AccountantCvExamplesPage'))
 const ChefCvExamplesPage = lazy(() => import('./pages/ChefCvExamplesPage'))
 const ProjectManagerCvExamplesPage = lazy(() => import('./pages/ProjectManagerCvExamplesPage'))
+const CustomerServiceCvExamplesPage = lazy(() => import('./pages/CustomerServiceCvExamplesPage'))
+const PracticalNurseCvExamplesPage = lazy(() => import('./pages/PracticalNurseCvExamplesPage'))
+const WarehouseCvExamplesPage = lazy(() => import('./pages/WarehouseCvExamplesPage'))
 const NoExperienceCvPage = lazy(() => import('./pages/NoExperienceCvPage'))
 const EmploymentGapsPage = lazy(() => import('./pages/EmploymentGapsPage'))
 const JobsInFinlandPage = lazy(() => import('./pages/JobsInFinlandPage'))
@@ -49,6 +52,7 @@ const CareerChangePage = lazy(() => import('./pages/CareerChangePage'))
 const JobInterviewPage = lazy(() => import('./pages/JobInterviewPage'))
 const OpenApplicationPage = lazy(() => import('./pages/OpenApplicationPage'))
 const CvPhotoPage = lazy(() => import('./pages/CvPhotoPage'))
+const JobOfferPage = lazy(() => import('./pages/JobOfferPage'))
 const TemplateDetailPage = lazy(() => import('./pages/TemplateDetailPage'))
 const SharedCvPage = lazy(() => import('./pages/SharedCvPage'))
 
@@ -102,6 +106,9 @@ const STATIC_PAGES = {
   accountantCv: AccountantCvExamplesPage,
   chefCv: ChefCvExamplesPage,
   projectManagerCv: ProjectManagerCvExamplesPage,
+  customerServiceCv: CustomerServiceCvExamplesPage,
+  practicalNurseCv: PracticalNurseCvExamplesPage,
+  warehouseCv: WarehouseCvExamplesPage,
   noExperienceCv: NoExperienceCvPage,
   employmentGaps: EmploymentGapsPage,
   jobsInFinland: JobsInFinlandPage,
@@ -111,6 +118,7 @@ const STATIC_PAGES = {
   jobInterview: JobInterviewPage,
   openApplication: OpenApplicationPage,
   cvPhoto: CvPhotoPage,
+  jobOffer: JobOfferPage,
   notFound: NotFoundView,
 }
 
@@ -318,7 +326,7 @@ function scrollToTop() {
 // Template pages count as Templates, the field example pages as Examples.
 const PRIMARY_LINKS = [
   { view: 'freeTemplates', label: 'links.templates', activeFor: (view) => view === 'freeTemplates' || view.startsWith(TEMPLATE_VIEW_PREFIX) },
-  { view: 'cvExamples', label: 'links.examples', activeFor: (view) => ['cvExamples', 'developerCv', 'itCv', 'cybersecurityCv', 'finnishCv', 'nurseCv', 'teacherCv', 'salesManagerCv', 'accountantCv', 'chefCv', 'projectManagerCv'].includes(view) },
+  { view: 'cvExamples', label: 'links.examples', activeFor: (view) => ['cvExamples', 'developerCv', 'itCv', 'cybersecurityCv', 'finnishCv', 'nurseCv', 'teacherCv', 'salesManagerCv', 'accountantCv', 'chefCv', 'projectManagerCv', 'customerServiceCv', 'practicalNurseCv', 'warehouseCv'].includes(view) },
 ]
 
 const GUIDE_LINKS = [
@@ -336,6 +344,7 @@ const GUIDE_LINKS = [
   { view: 'jobInterview', label: 'links.jobInterview' },
   { view: 'openApplication', label: 'links.openApplication' },
   { view: 'cvPhoto', label: 'links.cvPhoto' },
+  { view: 'jobOffer', label: 'links.jobOffer' },
 ]
 
 // The landing page's FAQ: scroll there, from the landing page or after
@@ -556,6 +565,7 @@ const SITE_MAP_COLUMNS = [
       { view: 'jobInterview', label: 'links.jobInterview' },
       { view: 'openApplication', label: 'links.openApplication' },
       { view: 'cvPhoto', label: 'links.cvPhoto' },
+      { view: 'jobOffer', label: 'links.jobOffer' },
     ],
   },
   {
@@ -572,6 +582,9 @@ const SITE_MAP_COLUMNS = [
       { view: 'accountantCv', label: 'links.accountantCv' },
       { view: 'chefCv', label: 'links.chefCv' },
       { view: 'projectManagerCv', label: 'links.projectManagerCv' },
+      { view: 'customerServiceCv', label: 'links.customerServiceCv' },
+      { view: 'practicalNurseCv', label: 'links.practicalNurseCv' },
+      { view: 'warehouseCv', label: 'links.warehouseCv' },
     ],
   },
   {

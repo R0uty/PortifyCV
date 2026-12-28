@@ -167,5 +167,6 @@ export default {
     { to: ROUTES.employmentGaps, view: 'employmentGaps', text: 'Aukko CV:ssä' },
     { to: ROUTES.cvPhoto, view: 'cvPhoto', text: 'Kuva ja henkilötiedot CV:ssä' },
     { to: ROUTES.coverLetterExamples, view: 'coverLetterExamples', text: 'Saatekirje-esimerkkejä' },
+    { to: ROUTES.jobOffer, view: 'jobOffer', text: 'Työtarjous ja työsopimus' },
   ],
 }

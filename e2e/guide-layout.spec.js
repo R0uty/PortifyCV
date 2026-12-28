@@ -6,7 +6,7 @@ import { ROUTES, ROUTES_FI } from '../src/utils/routes.js'
 // linking every section, related pages as cards, and Article plus
 // BreadcrumbList structured data.
 const GUIDES = ['howToWrite', 'howToUse', 'atsGuide', 'cvSkills', 'coverLetterExamples', 'developerCv', 'itCv', 'cybersecurityCv', 'finnishCv',
-  'nurseCv', 'teacherCv', 'salesManagerCv', 'accountantCv', 'chefCv', 'projectManagerCv', 'noExperienceCv', 'employmentGaps', 'jobsInFinland', 'summerJob', 'references', 'careerChange', 'jobInterview', 'openApplication', 'cvPhoto']
+  'nurseCv', 'teacherCv', 'salesManagerCv', 'accountantCv', 'chefCv', 'projectManagerCv', 'noExperienceCv', 'employmentGaps', 'jobsInFinland', 'summerJob', 'references', 'careerChange', 'jobInterview', 'openApplication', 'cvPhoto', 'customerServiceCv', 'practicalNurseCv', 'warehouseCv', 'jobOffer']
 
 for (const view of GUIDES) {
   for (const [lang, path, twin] of [['en', ROUTES[view], ROUTES_FI[view]], ['fi', ROUTES_FI[view], ROUTES[view]]]) {

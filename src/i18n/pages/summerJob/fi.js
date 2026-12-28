@@ -151,5 +151,7 @@ export default {
     { to: ROUTES.coverLetterExamples, view: 'coverLetterExamples', text: 'Hakemuskirjeen esimerkkejä' },
     { to: ROUTES.finnishCv, view: 'finnishCv', text: 'Suomalaisen CV:n esimerkkejä' },
     { to: ROUTES.jobInterview, view: 'jobInterview', text: 'Työhaastattelun kysymykset' },
+    { to: ROUTES.jobOffer, view: 'jobOffer', text: 'Työtarjous ja työsopimus' },
+    { to: ROUTES.customerServiceCv, view: 'customerServiceCv', text: 'Asiakaspalvelijan CV-esimerkkejä' },
   ],
 }

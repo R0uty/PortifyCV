@@ -151,5 +151,7 @@ export default {
     { to: ROUTES.coverLetterExamples, view: 'coverLetterExamples', text: 'Cover Letter Examples' },
     { to: ROUTES.finnishCv, view: 'finnishCv', text: 'Finnish CV Examples' },
     { to: ROUTES.jobInterview, view: 'jobInterview', text: 'Job Interview Questions' },
+    { to: ROUTES.jobOffer, view: 'jobOffer', text: 'Job Offer and Contract in Finland' },
+    { to: ROUTES.customerServiceCv, view: 'customerServiceCv', text: 'Customer Service CV Examples' },
   ],
 }

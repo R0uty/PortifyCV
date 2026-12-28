@@ -142,5 +142,7 @@ export default {
     { to: ROUTES.cvExamples, view: 'cvExamples', text: 'CV Examples by Field' },
     { to: ROUTES.summerJob, view: 'summerJob', text: 'Summer Jobs in Finland' },
     { to: ROUTES.openApplication, view: 'openApplication', text: 'How to Write an Open Job Application' },
+    { to: ROUTES.customerServiceCv, view: 'customerServiceCv', text: 'Customer Service CV Examples' },
+    { to: ROUTES.warehouseCv, view: 'warehouseCv', text: 'Warehouse and Driver CV Examples' },
   ],
 }

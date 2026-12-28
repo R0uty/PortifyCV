@@ -139,5 +139,6 @@ export default {
     { to: ROUTES.jobInterview, view: 'jobInterview', text: 'Job Interview Questions' },
     { to: ROUTES.careerChange, view: 'careerChange', text: 'Career Change CV' },
     { to: ROUTES.jobsInFinland, view: 'jobsInFinland', text: 'Applying for Jobs in Finland From Abroad' },
+    { to: ROUTES.jobOffer, view: 'jobOffer', text: 'Job Offer and Contract in Finland' },
   ],
 }

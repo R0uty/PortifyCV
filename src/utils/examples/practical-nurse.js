@@ -1,0 +1,267 @@
+import { buildExampleCv } from './buildExampleCv.js'
+
+// Fictional person. Listed under: minimal, european.
+const shared = {
+  fullName: 'John Doe',
+  email: 'john.doe@example.com',
+  phone: '0123456789',
+  links: {
+    linkedin: 'https://linkedin.example.com/in/john-doe',
+  },
+}
+
+const en = buildExampleCv({
+  ...shared,
+  title: 'Practical Nurse',
+  location: 'Kuopio, Finland',
+  about: 'Practical nurse, registered in Terhikki and Suosikki, with 7 years in home care and round-the-clock care for older people. Medication permit valid until March 2028. Three-shift work suits me, and I have a class B driving licence.',
+  skills: [
+    'Care for older people',
+    'Memory disorders',
+    'Medication, natural route and injections',
+    'Wound care',
+    'Daily records',
+    'Ergonomic lifting',
+    'Working with families',
+    'Supervising students',
+  ],
+  experience: [
+    {
+      role: 'Practical Nurse, Care Home',
+      company: 'Example Oy',
+      location: 'Kuopio, Finland',
+      employmentType: 'Full-time',
+      startDate: 'Aug 2021',
+      endDate: '',
+      isCurrent: true,
+      description: 'Provide round-the-clock care for 15 residents, most of them with a memory disorder, and lead wound care and student placements in the unit.',
+      achievements: [
+        'Reduced falls from 11 to 4 in a year by going through every fall with the team and changing the evening routine.',
+        'Moved one resident\'s wash from morning to evening after noticing a pattern, which ended the daily restlessness within 2 weeks.',
+        'Supervised 9 practical nurse students, 2 of whom now work in the unit.',
+      ],
+      technologies: [],
+    },
+    {
+      role: 'Practical Nurse, Home Care',
+      company: 'Example Oy',
+      location: 'Kuopio, Finland',
+      employmentType: 'Full-time',
+      startDate: 'Jun 2019',
+      endDate: 'Jul 2021',
+      isCurrent: false,
+      description: 'Home care in a suburban and rural area, 10 to 14 visits in a shift, by car.',
+      achievements: [
+        'Planned a new driving order for the evening round, which freed 40 minutes a shift for the visits.',
+        'Noticed early signs of illness during visits and arranged a doctor\'s assessment for 6 clients within the same day.',
+      ],
+      technologies: [],
+    },
+  ],
+  education: [
+    {
+      school: 'Example University',
+      degree: 'Vocational Qualification in Social and Health Care, Practical Nurse',
+      location: 'Kuopio, Finland',
+      startDate: '2016',
+      endDate: '2019',
+      honors: '',
+      coursework: 'Care and rehabilitation of older people, Medication, Nursing care',
+      grade: '',
+    },
+  ],
+  projects: [
+    {
+      name: 'Fall review at the care home',
+      description: 'A 10-minute talk with the shift after every fall: what happened, where and at what time.',
+      stack: '',
+      githubUrl: '',
+      demoUrl: '',
+      organization: 'Example Oy',
+      impact: 'Falls went down from 11 to 4 in a year.',
+      date: '2023',
+      teamSize: '6',
+      contribution: 'Kept the list and suggested the changes to the evening routine.',
+      image: '',
+    },
+    {
+      name: 'Welcome folder for families',
+      description: 'A short folder that tells a new resident\'s family about daily life, visits and who to call.',
+      stack: '',
+      githubUrl: '',
+      demoUrl: '',
+      organization: 'Example Oy',
+      impact: 'Given to every new family since 2022.',
+      date: '2022',
+      teamSize: '2',
+      contribution: 'Wrote the text with a colleague and asked 5 families for comments.',
+      image: '',
+    },
+  ],
+  certificates: [
+    {
+      name: 'Protected occupational title, practical nurse (Terhikki and Suosikki)',
+      issuer: 'Valvira',
+      year: '2019',
+      credentialUrl: '',
+      expiry: '',
+    },
+    {
+      name: 'Medication permit until March 2028: natural route, injections under the skin and into muscle',
+      issuer: 'Example Oy',
+      year: '2025',
+      credentialUrl: '',
+      expiry: '',
+    },
+    {
+      name: 'First aid course EA1',
+      issuer: 'Example Oy',
+      year: '2025',
+      credentialUrl: '',
+      expiry: '',
+    },
+  ],
+  languages: [
+    {
+      language: 'Finnish',
+      level: 'Native',
+    },
+    {
+      language: 'English',
+      level: 'Intermediate',
+    },
+    {
+      language: 'Swedish',
+      level: 'Basic',
+    },
+  ],
+})
+
+const fi = buildExampleCv({
+  ...shared,
+  title: 'Lähihoitaja',
+  location: 'Kuopio',
+  about: 'Lähihoitaja, rekisteröity Terhikkiin ja Suosikkiin, 7 vuotta kotihoidossa ja ikääntyneiden ympärivuorokautisessa hoivassa. Lääkelupa voimassa 3/2028 asti. Kolmivuorotyö sopii, ja minulla on B-ajokortti.',
+  skills: [
+    'Ikääntyneiden hoito',
+    'Muistisairaudet',
+    'Lääkehoito, luonnollinen tie ja pistokset',
+    'Haavanhoito',
+    'Kirjaaminen',
+    'Ergonomiset siirrot',
+    'Yhteistyö omaisten kanssa',
+    'Opiskelijaohjaus',
+  ],
+  experience: [
+    {
+      role: 'Lähihoitaja, hoivakoti',
+      company: 'Example Oy',
+      location: 'Kuopio',
+      employmentType: 'Full-time',
+      startDate: '08/2021',
+      endDate: '',
+      isCurrent: true,
+      description: 'Hoidan ympärivuorokautisen hoivakodin 15 asukasta, joista useimmilla on muistisairaus, ja ohjaan yksikön opiskelijoita sekä haavanhoitoa.',
+      achievements: [
+        'Vähensin kaatumisia 11:stä 4:ään vuodessa käymällä jokaisen kaatumisen läpi tiimin kanssa ja muuttamalla iltarutiinia.',
+        'Siirsin yhden asukkaan pesut aamusta iltaan huomattuani toistuvan kaavan, ja päivittäinen levottomuus loppui 2 viikossa.',
+        'Ohjasin 9 lähihoitajaopiskelijaa, joista 2 työskentelee nyt yksikössä.',
+      ],
+      technologies: [],
+    },
+    {
+      role: 'Lähihoitaja, kotihoito',
+      company: 'Example Oy',
+      location: 'Kuopio',
+      employmentType: 'Full-time',
+      startDate: '06/2019',
+      endDate: '07/2021',
+      isCurrent: false,
+      description: 'Kotihoito esikaupungissa ja maaseudulla, 10–14 käyntiä vuorossa omalla ajolla.',
+      achievements: [
+        'Suunnittelin iltakierrokselle uuden ajojärjestyksen, joka vapautti käynneille 40 minuuttia vuorossa.',
+        'Huomasin käynneillä sairauden varhaisia merkkejä ja järjestin 6 asiakkaalle lääkärin arvion saman päivän aikana.',
+      ],
+      technologies: [],
+    },
+  ],
+  education: [
+    {
+      school: 'Example University',
+      degree: 'Sosiaali- ja terveysalan perustutkinto, lähihoitaja',
+      location: 'Kuopio',
+      startDate: '2016',
+      endDate: '2019',
+      honors: '',
+      coursework: 'Ikääntyvien hoito ja kuntoutus, lääkehoito, sairaanhoito ja huolenpito',
+      grade: '',
+    },
+  ],
+  projects: [
+    {
+      name: 'Kaatumisten läpikäynti hoivakodissa',
+      description: '10 minuutin keskustelu vuoron kanssa jokaisen kaatumisen jälkeen: mitä tapahtui, missä ja mihin aikaan.',
+      stack: '',
+      githubUrl: '',
+      demoUrl: '',
+      organization: 'Example Oy',
+      impact: 'Kaatumiset vähenivät 11:stä 4:ään vuodessa.',
+      date: '2023',
+      teamSize: '6',
+      contribution: 'Pidin listaa ja ehdotin muutokset iltarutiiniin.',
+      image: '',
+    },
+    {
+      name: 'Tervetulokansio omaisille',
+      description: 'Lyhyt kansio, joka kertoo uuden asukkaan omaisille arjesta, vierailuista ja siitä, kenelle soittaa.',
+      stack: '',
+      githubUrl: '',
+      demoUrl: '',
+      organization: 'Example Oy',
+      impact: 'Annettu jokaisen uuden asukkaan omaisille vuodesta 2022.',
+      date: '2022',
+      teamSize: '2',
+      contribution: 'Kirjoitin tekstin työkaverin kanssa ja pyysin kommentit 5 perheeltä.',
+      image: '',
+    },
+  ],
+  certificates: [
+    {
+      name: 'Nimikesuojattu lähihoitaja (Terhikki ja Suosikki)',
+      issuer: 'Valvira',
+      year: '2019',
+      credentialUrl: '',
+      expiry: '',
+    },
+    {
+      name: 'Lääkelupa 3/2028 asti: luonnollinen tie, pistokset ihon alle ja lihakseen',
+      issuer: 'Example Oy',
+      year: '2025',
+      credentialUrl: '',
+      expiry: '',
+    },
+    {
+      name: 'Ensiapukurssi EA1',
+      issuer: 'Example Oy',
+      year: '2025',
+      credentialUrl: '',
+      expiry: '',
+    },
+  ],
+  languages: [
+    {
+      language: 'Suomi',
+      level: 'Äidinkieli',
+    },
+    {
+      language: 'Englanti',
+      level: 'Keskitaso',
+    },
+    {
+      language: 'Ruotsi',
+      level: 'Perustaso',
+    },
+  ],
+})
+
+export default { en, fi }

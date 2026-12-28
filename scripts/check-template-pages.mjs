@@ -159,6 +159,11 @@ const LICENCE_ISSUERS = new Map([
   ['KLT-pätevyys', 'Tili-instituuttisäätiö'],
   ['Certified Project Manager (IPMA Level C)', 'Projektiammattilaiset ry'],
   ['Sertifioitu projektipäällikkö (IPMA C-taso)', 'Projektiammattilaiset ry'],
+  // /practical-nurse-cv-examples and /warehouse-and-driver-cv-examples (1.8.7).
+  ['Protected occupational title, practical nurse (Terhikki and Suosikki)', 'Valvira'],
+  ['Nimikesuojattu lähihoitaja (Terhikki ja Suosikki)', 'Valvira'],
+  ['Professional competence, goods transport, valid until September 2029', 'Traficom'],
+  ['Tavaraliikenteen ammattipätevyys, voimassa 9/2029 asti', 'Traficom'],
 ])
 
 function collectStrings(value, out = []) {
@@ -198,7 +203,7 @@ const { hasSectionContent, hideEmptySections } = await importSrc('utils/sectionC
 
 for (const template of cvTemplates) {
   const ids = TEMPLATE_EXAMPLES[template.id] ?? []
-  check(`${template.id}: lists 2–3 examples`, ids.length >= 2 && ids.length <= 3, `${ids.length}`)
+  check(`${template.id}: lists 2–4 examples`, ids.length >= 2 && ids.length <= 4, `${ids.length}`)
   check(`${template.id}: every listed example is registered`, ids.every((id) => EXAMPLES[id]), ids.filter((id) => !EXAMPLES[id]).join(', '))
 }
 

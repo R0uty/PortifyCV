@@ -120,5 +120,6 @@ export default {
     { to: ROUTES.finnishCv, view: 'finnishCv', text: 'Finnish CV Examples' },
     { to: ROUTES.employmentGaps, view: 'employmentGaps', text: 'Employment Gaps on a CV' },
     { to: ROUTES.cvExamples, view: 'cvExamples', text: 'CV Examples by Field' },
+    { to: ROUTES.practicalNurseCv, view: 'practicalNurseCv', text: 'Practical Nurse CV Examples' },
   ],
 }

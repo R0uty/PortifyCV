@@ -25,7 +25,7 @@ test.describe('Header navigation', () => {
 
     await button.click()
     await expect(button).toHaveAttribute('aria-expanded', 'true')
-    await expect(menu.getByRole('link')).toHaveCount(14)
+    await expect(menu.getByRole('link')).toHaveCount(15)
     await page.keyboard.press('Escape')
     await expect(menu).toBeHidden()
     await expect(button).toBeFocused()

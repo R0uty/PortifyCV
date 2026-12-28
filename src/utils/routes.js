@@ -26,6 +26,9 @@ export const ROUTES = {
   accountantCv: '/accountant-cv-examples',
   chefCv: '/chef-cv-examples',
   projectManagerCv: '/project-manager-cv-examples',
+  customerServiceCv: '/customer-service-cv-examples',
+  practicalNurseCv: '/practical-nurse-cv-examples',
+  warehouseCv: '/warehouse-and-driver-cv-examples',
   noExperienceCv: '/cv-with-no-experience',
   employmentGaps: '/employment-gaps-on-a-cv',
   jobsInFinland: '/applying-for-jobs-in-finland',
@@ -35,6 +38,7 @@ export const ROUTES = {
   jobInterview: '/job-interview-questions-finland',
   openApplication: '/open-job-application',
   cvPhoto: '/photo-and-personal-details-on-a-cv',
+  jobOffer: '/job-offer-and-contract-finland',
 }
 
 // The Finnish pages (1.6.35): the same content at its own address, so
@@ -63,6 +67,9 @@ export const ROUTES_FI = {
   accountantCv: '/fi/kirjanpitajan-cv-esimerkit',
   chefCv: '/fi/kokin-cv-esimerkit',
   projectManagerCv: '/fi/projektipaallikon-cv-esimerkit',
+  customerServiceCv: '/fi/asiakaspalvelijan-cv-esimerkit',
+  practicalNurseCv: '/fi/lahihoitajan-cv-esimerkit',
+  warehouseCv: '/fi/varastotyontekijan-ja-kuljettajan-cv-esimerkit',
   noExperienceCv: '/fi/cv-ilman-tyokokemusta',
   employmentGaps: '/fi/aukko-cvssa',
   jobsInFinland: '/fi/toihin-suomeen-ulkomailta',
@@ -72,6 +79,7 @@ export const ROUTES_FI = {
   jobInterview: '/fi/tyohaastattelun-kysymykset',
   openApplication: '/fi/avoin-hakemus',
   cvPhoto: '/fi/kuva-ja-henkilotiedot-cvssa',
+  jobOffer: '/fi/tyotarjous-ja-tyosopimus',
 }
 
 // Per-template pages (one per cvTemplates entry, keyed by its permanent

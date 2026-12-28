@@ -146,5 +146,8 @@ export default {
     { to: ROUTES.references, view: 'references', text: 'Suosittelijat ja työtodistus' },
     { to: ROUTES.jobInterview, view: 'jobInterview', text: 'Työhaastattelun kysymykset' },
     { to: ROUTES.openApplication, view: 'openApplication', text: 'Avoin hakemus' },
+    { to: ROUTES.jobOffer, view: 'jobOffer', text: 'Työtarjous ja työsopimus' },
+    { to: ROUTES.warehouseCv, view: 'warehouseCv', text: 'Varastotyöntekijän ja kuljettajan CV-esimerkkejä' },
+    { to: ROUTES.practicalNurseCv, view: 'practicalNurseCv', text: 'Lähihoitajan CV-esimerkkejä' },
   ],
 }

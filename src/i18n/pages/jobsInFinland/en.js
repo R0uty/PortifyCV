@@ -147,5 +147,8 @@ export default {
     { to: ROUTES.references, view: 'references', text: 'References on a CV' },
     { to: ROUTES.jobInterview, view: 'jobInterview', text: 'Job Interview Questions' },
     { to: ROUTES.openApplication, view: 'openApplication', text: 'How to Write an Open Job Application' },
+    { to: ROUTES.jobOffer, view: 'jobOffer', text: 'Job Offer and Contract in Finland' },
+    { to: ROUTES.warehouseCv, view: 'warehouseCv', text: 'Warehouse and Driver CV Examples' },
+    { to: ROUTES.practicalNurseCv, view: 'practicalNurseCv', text: 'Practical Nurse CV Examples' },
   ],
 }
