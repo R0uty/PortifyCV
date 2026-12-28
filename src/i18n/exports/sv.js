@@ -38,7 +38,7 @@ export default {
     present: 'nu',
   },
   certificate: {
-    expires: 'Giltigt till',
+    expires: 'Giltigt till {date}',
   },
   documentTitle: 'CV',
 }

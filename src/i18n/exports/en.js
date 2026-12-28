@@ -40,7 +40,7 @@ export default {
     present: 'Present',
   },
   certificate: {
-    expires: 'Expires',
+    expires: 'Expires {date}',
   },
   // The HTML file's <title> when the CV has no name.
   documentTitle: 'CV',

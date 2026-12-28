@@ -231,7 +231,7 @@ async function waitForPreviewVariant(previewElement, expectedVariant, maxWaitMs 
 }
 
 export function createExportCopy(locale = 'en') {
-  const t = (key) => exportsText.t(locale, key)
+  const t = (key, vars) => exportsText.t(locale, key, vars)
 
   return {
     lang: normalizeLocale(locale),
@@ -264,7 +264,7 @@ export function createExportCopy(locale = 'en') {
     lessonsLearned: t('caseStudy.lessonsLearned'),
     // As the templates word them (CVPreview.jsx, GraduateShowcase.jsx).
     present: t('dates.present'),
-    expires: t('certificate.expires'),
+    expires: (date) => t('certificate.expires', { date }),
     cv: t('documentTitle'),
   }
 }
@@ -285,7 +285,7 @@ export function formatExportDates(item, copy) {
 
 export function formatExportCertificate(item, copy) {
   const meta = [item.issuer, item.year].filter(Boolean).join(', ')
-  const expiry = item.expiry ? ` (${copy.expires} ${item.expiry})` : ''
+  const expiry = item.expiry ? ` (${copy.expires(item.expiry)})` : ''
   return (meta ? `${item.name} — ${meta}` : item.name) + expiry
 }
 

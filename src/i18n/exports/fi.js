@@ -37,7 +37,7 @@ export default {
     present: 'Nykyinen',
   },
   certificate: {
-    expires: 'Vanhenee',
+    expires: 'Voimassa {date} asti',
   },
   documentTitle: 'CV',
 }

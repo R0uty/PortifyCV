@@ -37,7 +37,7 @@ export default {
     present: 'Nykyinen',
   },
   certificate: {
-    expires: 'Vanhenee {date}',
+    expires: 'Voimassa {date} asti',
     viewCredential: 'Näytä todennus',
   },
   project: {

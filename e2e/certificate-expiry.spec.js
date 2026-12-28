@@ -53,8 +53,9 @@ async function expectDatesOnce(page, locale) {
   const expires = (date) => cvText.t(locale, 'certificate.expires', { date })
   expect(count(text, expires('31.12.2087')), expires('31.12.2087')).toBe(1)
   expect(count(text, expires('2088')), expires('2088')).toBe(1)
-  // The certificate without a date gets no label.
-  expect(count(text, expires('').trim()), 'labels').toBe(2)
+  // The certificate without a date gets no label. The label's first word
+  // stands for it, since the date can sit mid-phrase ("Voimassa 2088 asti").
+  expect(count(text, expires('').trim().split(/\s+/)[0]), 'labels').toBe(2)
 }
 
 test('only Minimal and Colorful Compact have no certificates section', () => {

@@ -782,7 +782,7 @@ console.log('\ndocxExport: what reaches the file (1.6.65)\n')
 
   const expiring = { ...demoCvData, certificates: [{ ...demoCvData.certificates[0], expiry: '2027', credentialUrl: 'https://cert.example.com/1' }] }
   const fi = await readDocx(expiring, 'minimal', 'fi')
-  check('fi: a certificate\'s expiry reads "Vanhenee", not "expires"', fi.text.includes('(Vanhenee 2027)') && !fi.text.includes('expires'))
+  check('fi: a certificate\'s expiry reads "Voimassa … asti", not "expires"', fi.text.includes('(Voimassa 2027 asti)') && !fi.text.includes('expires'), fi.text.slice(0, 400))
   const sv = await readDocx(expiring, 'minimal', 'sv')
   check('sv: a certificate\'s expiry reads "Giltigt till", not "Expires"', sv.text.includes('(Giltigt till 2027)') && !sv.text.includes('Expires'), sv.text.slice(0, 400))
   check('a certificate\'s credential URL is a link', fi.rels.includes('Target="https://cert.example.com/1"'))
