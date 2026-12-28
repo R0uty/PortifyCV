@@ -41,7 +41,7 @@ export default {
         strong: '"Medication permit valid until March 2028: natural route including PKV medicines, injections under the skin and into muscle. Medication theory exams passed in 2025."',
       },
       paragraphsAfter: [
-        'Permits are often tied to one workplace, and a new unit decides itself whether to accept yours. Give the scope and the end date anyway. They tell the manager how quickly you could be on the medication shift.',
+        'Permits are often tied to one workplace, and a new unit decides itself whether to accept yours. Give the scope and the end date anyway. They tell the manager how quickly you could be on the medication shift. In PortifyCV, add the permit as a certificate and put the end date in its expiry field.',
       ],
     },
     {

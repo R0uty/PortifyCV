@@ -107,11 +107,11 @@ const en = buildExampleCv({
       expiry: '',
     },
     {
-      name: 'Medication permit until March 2028: natural route, injections under the skin and into muscle',
+      name: 'Medication permit: natural route, injections under the skin and into muscle',
       issuer: 'Example Oy',
       year: '2025',
       credentialUrl: '',
-      expiry: '',
+      expiry: 'March 2028',
     },
     {
       name: 'First aid course EA1',
@@ -234,11 +234,11 @@ const fi = buildExampleCv({
       expiry: '',
     },
     {
-      name: 'Lääkelupa 3/2028 asti: luonnollinen tie, pistokset ihon alle ja lihakseen',
+      name: 'Lääkelupa: luonnollinen tie, pistokset ihon alle ja lihakseen',
       issuer: 'Example Oy',
       year: '2025',
       credentialUrl: '',
-      expiry: '',
+      expiry: '3/2028',
     },
     {
       name: 'Ensiapukurssi EA1',

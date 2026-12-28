@@ -162,8 +162,8 @@ const LICENCE_ISSUERS = new Map([
   // /practical-nurse-cv-examples and /warehouse-and-driver-cv-examples (1.8.7).
   ['Protected occupational title, practical nurse (Terhikki and Suosikki)', 'Valvira'],
   ['Nimikesuojattu lähihoitaja (Terhikki ja Suosikki)', 'Valvira'],
-  ['Professional competence, goods transport, valid until September 2029', 'Traficom'],
-  ['Tavaraliikenteen ammattipätevyys, voimassa 9/2029 asti', 'Traficom'],
+  ['Professional competence, goods transport', 'Traficom'],
+  ['Tavaraliikenteen ammattipätevyys', 'Traficom'],
 ])
 
 function collectStrings(value, out = []) {

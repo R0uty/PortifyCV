@@ -21,7 +21,7 @@ export default {
         'ADR for dangerous goods, if you have it, and the classes it covers.',
       ],
       paragraphsAfter: [
-        'In PortifyCV, write the end date in the certificate’s name: "Occupational Safety Card, valid until May 2029". Most templates show only the year you got it. Leave out the card number. Nobody needs it at this stage.',
+        'In PortifyCV, each certificate has its own expiry field. Fill it in, and every template with a certificates section shows the date: "Expires May 2029". Leave out the card number. Nobody needs it at this stage.',
       ],
     },
     {

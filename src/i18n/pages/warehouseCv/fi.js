@@ -21,7 +21,7 @@ export default {
         'Vaarallisten aineiden ADR-ajolupa ja sen luokat, jos sinulla on se.',
       ],
       paragraphsAfter: [
-        'Kirjoita päättymispäivä PortifyCV:ssä sertifikaatin nimeen: "Työturvallisuuskortti, voimassa 5/2029 asti". Useimmat mallipohjat näyttävät muuten vain vuoden, jona sait kortin. Kortin numeroa ei tarvitse kukaan vielä tässä vaiheessa.',
+        'PortifyCV:ssä jokaisella sertifikaatilla on oma kenttä päättymispäivälle. Kun täytät sen, päivä näkyy kaikissa mallipohjissa, joissa on sertifikaattiosio: "Vanhenee 5/2029". Kortin numeroa ei tarvitse kukaan vielä tässä vaiheessa.',
       ],
     },
     {

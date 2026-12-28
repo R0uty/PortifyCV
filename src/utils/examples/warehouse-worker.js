@@ -100,18 +100,18 @@ const en = buildExampleCv({
   ],
   certificates: [
     {
-      name: 'Professional competence, goods transport, valid until September 2029',
+      name: 'Professional competence, goods transport',
       issuer: 'Traficom',
       year: '2024',
       credentialUrl: '',
-      expiry: '',
+      expiry: 'September 2029',
     },
     {
-      name: 'Occupational Safety Card, valid until May 2029',
+      name: 'Occupational Safety Card',
       issuer: '',
       year: '2024',
       credentialUrl: '',
-      expiry: '',
+      expiry: 'May 2029',
     },
     {
       name: 'Forklift course: reach and counterbalance trucks',
@@ -231,18 +231,18 @@ const fi = buildExampleCv({
   ],
   certificates: [
     {
-      name: 'Tavaraliikenteen ammattipätevyys, voimassa 9/2029 asti',
+      name: 'Tavaraliikenteen ammattipätevyys',
       issuer: 'Traficom',
       year: '2024',
       credentialUrl: '',
-      expiry: '',
+      expiry: '9/2029',
     },
     {
-      name: 'Työturvallisuuskortti, voimassa 5/2029 asti',
+      name: 'Työturvallisuuskortti',
       issuer: '',
       year: '2024',
       credentialUrl: '',
-      expiry: '',
+      expiry: '5/2029',
     },
     {
       name: 'Trukkikoulutus: työntömasto- ja vastapainotrukki',
