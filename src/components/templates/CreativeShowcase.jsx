@@ -30,6 +30,7 @@ import { createCvSnapshot } from '../../utils/cvSnapshot'
 import { createSectionVisibility, normalizeSectionOrder, isPhotoVisibleForTemplate } from '../../utils/cvForm'
 import { parseSkillCategories, formatDateRange, formatLinkDisplayValue, createSectionRouter, kickerText } from './shared'
 import { accentSoftFill, accentInkMix } from '../../utils/templateAccents'
+import { withCertificateExpiry } from '../../utils/certificateExpiry'
 import { CREATIVE_DEFAULT_ACCENT_COLOR } from './creative'
 import EditableField from '../EditableField'
 import EditableList, { EditableChip } from '../EditableList'
@@ -389,9 +390,9 @@ export default function CreativeShowcase({
               snapshot.certificates.map((item, index) => (
                 <div key={`${item.name}-${index}`} className="creative-showcase__plain-item" data-export-card="true" data-direct-edit-index={snapshot.sourceIndices.certificates[index]}>
                   {item.name ? <p className="creative-showcase__plain-title">{item.name}</p> : null}
-                  {item.issuer || item.year ? (
+                  {item.issuer || item.year || item.expiry ? (
                     <p className="creative-showcase__plain-meta">
-                      {[item.issuer, item.year].filter(Boolean).join(', ')}
+                      {withCertificateExpiry([item.issuer, item.year].filter(Boolean).join(', '), item, locale)}
                     </p>
                   ) : null}
                 </div>

@@ -40,6 +40,7 @@ import { formatDateRange, formatLinkLabel, formatLinkDisplayValue, parseSkillCat
 import EditableField from '../EditableField'
 import EditableList, { EditableCategorizedChip } from '../EditableList'
 import { accentSoftFill } from '../../utils/templateAccents'
+import { withCertificateExpiry } from '../../utils/certificateExpiry'
 import { EUROPEAN_DEFAULT_ACCENT_COLOR } from './european'
 import { getExperienceBullets, getExperienceAchievements, getExperienceTechnologies } from './directEditExperienceEntry'
 import { cv } from '../../i18n/cv'
@@ -482,7 +483,7 @@ export default function EuropeanShowcase({
             snapshot.certificates.map((item, index) => (
               <Row key={`${item.name}-${index}`} label={item.year || ''} entryIndex={snapshot.sourceIndices.certificates[index]}>
                 <p className="european-showcase__cert-value">
-                  {[item.name, item.issuer].filter(Boolean).join(' – ')}
+                  {withCertificateExpiry([item.name, item.issuer].filter(Boolean).join(' – '), item, locale)}
                 </p>
               </Row>
             ))

@@ -28,6 +28,7 @@ import { createCvSnapshot } from '../../utils/cvSnapshot'
 import { createSectionVisibility, normalizeSectionOrder, isPhotoVisibleForTemplate } from '../../utils/cvForm'
 import { formatDateRange, formatLinkDisplayValue, kickerText } from './shared'
 import { accentSoftFill } from '../../utils/templateAccents'
+import { withCertificateExpiry } from '../../utils/certificateExpiry'
 import { EDITORIAL_DEFAULT_ACCENT_COLOR } from './editorial'
 import { renderExperienceEntry } from './directEditExperienceEntry'
 import { cv } from '../../i18n/cv'
@@ -305,7 +306,7 @@ export default function EditorialShowcase({
             {snapshot.certificates.length > 0 ? (
               snapshot.certificates.map((item, index) => (
                 <p key={`${item.name}-${index}`} className="editorial-showcase__cert-item" data-direct-edit-index={snapshot.sourceIndices.certificates[index]}>
-                  {[item.name, item.issuer].filter(Boolean).join(' – ')}
+                  {withCertificateExpiry([item.name, item.issuer].filter(Boolean).join(' – '), item, locale)}
                 </p>
               ))
             ) : (

@@ -39,6 +39,7 @@ import { MODERN_ORANGE_DEFAULT_ACCENT_COLOR } from './modernOrange'
 import { getExperienceBullets, getExperienceAchievements, getExperienceTechnologies } from './directEditExperienceEntry'
 import { AtsDetails } from './AtsDetails'
 import { getCertificateDetails, getEducationDetails, getProjectDetails } from '../../utils/atsDetails'
+import { getCertificateExpiry } from '../../utils/certificateExpiry'
 import { cv } from '../../i18n/cv'
 
 // ATS mode is monochrome for every template in this app (see
@@ -430,6 +431,7 @@ export default function ModernOrangeShowcase({
                     <div className="modern-orange-showcase__cert-text">
                       {item.name ? <p className="modern-orange-showcase__cert-name">{item.name}</p> : null}
                       {item.issuer ? <p className="modern-orange-showcase__cert-issuer">{item.issuer}</p> : null}
+                      {!atsFriendlyMode && item.expiry ? <p className="modern-orange-showcase__cert-issuer">{getCertificateExpiry(item, locale)}</p> : null}
                       {atsFriendlyMode ? <AtsDetails lines={getCertificateDetails(item, locale)} /> : null}
                     </div>
                     {item.year ? <p className="modern-orange-showcase__cert-year">{item.year}</p> : null}

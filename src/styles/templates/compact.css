@@ -255,6 +255,14 @@
   white-space: nowrap;
 }
 
+/* Issuer, year and end date can be longer than the row, so unlike a job's
+   dates this line may shrink and wrap. */
+.compact-showcase__cert-meta {
+  flex-shrink: 1;
+  min-width: 0;
+  white-space: normal;
+}
+
 .compact-showcase__bullets {
   margin-top: var(--cp-bullet-gap);
   padding-left: 0.9rem;

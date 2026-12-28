@@ -20,6 +20,7 @@ import CvHeading from '../CvHeading'
 import { createCvSnapshot } from '../../utils/cvSnapshot'
 import { createSectionVisibility, normalizeSectionOrder, isPhotoVisibleForTemplate } from '../../utils/cvForm'
 import { accentSoftFill } from '../../utils/templateAccents'
+import { withCertificateExpiry } from '../../utils/certificateExpiry'
 import { TECHEXEC_DEFAULT_ACCENT_COLOR } from './techExec'
 import {
   devIcons,
@@ -379,9 +380,9 @@ export default function TechExecShowcase({
                   <span className="tech-exec-showcase__cert-dot" aria-hidden="true" />
                   <div className="min-w-0">
                     {item.name ? <p className="tech-exec-showcase__cert-name">{item.name}</p> : null}
-                    {item.issuer || item.year ? (
+                    {item.issuer || item.year || item.expiry ? (
                       <p className="tech-exec-showcase__cert-meta">
-                        {[item.issuer, item.year].filter(Boolean).join(' · ')}
+                        {withCertificateExpiry([item.issuer, item.year].filter(Boolean).join(' · '), item, locale)}
                       </p>
                     ) : null}
                     {item.credentialUrl ? (

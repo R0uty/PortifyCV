@@ -42,6 +42,7 @@ import '@fontsource/instrument-serif/400-italic.css'
 import { createCvSnapshot } from '../../utils/cvSnapshot'
 import { createSectionVisibility, normalizeSectionOrder, isPhotoVisibleForTemplate } from '../../utils/cvForm'
 import { accentSoftFill } from '../../utils/templateAccents'
+import { withCertificateExpiry } from '../../utils/certificateExpiry'
 import { PORTFOLIO_DEFAULT_ACCENT_COLOR } from './portfolio'
 import {
   devIcons,
@@ -567,9 +568,9 @@ export default function PortfolioShowcase({
               snapshot.certificates.map((item, index) => (
                 <div key={`${item.name}-${index}`} className="portfolio-showcase__list-item" data-direct-edit-index={snapshot.sourceIndices.certificates[index]}>
                   {item.name ? <p className="portfolio-showcase__list-title">{item.name}</p> : null}
-                  {item.issuer || item.year ? (
+                  {item.issuer || item.year || item.expiry ? (
                     <p className="portfolio-showcase__list-meta">
-                      {[item.issuer, item.year].filter(Boolean).join(', ')}
+                      {withCertificateExpiry([item.issuer, item.year].filter(Boolean).join(', '), item, locale)}
                     </p>
                   ) : null}
                   {item.credentialUrl ? (

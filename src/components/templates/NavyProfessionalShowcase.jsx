@@ -34,6 +34,7 @@ import EditableList, { EditableChip } from '../EditableList'
 import { getExperienceBullets, getExperienceAchievements, getExperienceTechnologies } from './directEditExperienceEntry'
 import { AtsDetails } from './AtsDetails'
 import { getCertificateDetails, getEducationDetails } from '../../utils/atsDetails'
+import { withCertificateExpiry } from '../../utils/certificateExpiry'
 import { cv } from '../../i18n/cv'
 
 // Experience and Education share the `entry` class, whose spacing and
@@ -331,7 +332,9 @@ export default function NavyProfessionalShowcase({
                 <li key={`${item.name}-${index}`} className="navy-professional-showcase__cert-item" data-direct-edit-index={snapshot.sourceIndices.certificates[index]}>
                   <span className="navy-professional-showcase__cert-dot" aria-hidden="true" />
                   <span>
-                    {[item.name, item.issuer, atsFriendlyMode ? item.year : ''].filter(Boolean).join(' – ')}
+                    {atsFriendlyMode
+                      ? [item.name, item.issuer, item.year].filter(Boolean).join(' – ')
+                      : withCertificateExpiry([item.name, item.issuer].filter(Boolean).join(' – '), item, locale)}
                     {atsFriendlyMode ? <AtsDetails lines={getCertificateDetails(item, locale)} /> : null}
                   </span>
                 </li>

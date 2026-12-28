@@ -28,6 +28,7 @@ import EditableField from '../EditableField'
 import EditableList, { EditableCategorizedChip } from '../EditableList'
 import { createSectionVisibility, normalizeSectionOrder, isPhotoVisibleForTemplate } from '../../utils/cvForm'
 import { accentSoftFill } from '../../utils/templateAccents'
+import { withCertificateExpiry } from '../../utils/certificateExpiry'
 import { EXECUTIVE_DEFAULT_ACCENT_COLOR } from './executive'
 import {
   devIcons,
@@ -514,9 +515,9 @@ export default function ExecutiveShowcase({
               snapshot.certificates.map((item, index) => (
                 <div key={`${item.name}-${index}`} className="executive-showcase__list-item" data-direct-edit-index={snapshot.sourceIndices.certificates[index]}>
                   {item.name ? <p className="executive-showcase__list-title">{item.name}</p> : null}
-                  {item.issuer || item.year ? (
+                  {item.issuer || item.year || item.expiry ? (
                     <p className="executive-showcase__list-meta">
-                      {[item.issuer, item.year].filter(Boolean).join(' · ')}
+                      {withCertificateExpiry([item.issuer, item.year].filter(Boolean).join(' · '), item, locale)}
                     </p>
                   ) : null}
                   {item.credentialUrl ? (

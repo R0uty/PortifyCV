@@ -37,6 +37,7 @@ import { TIMELINE_DEFAULT_ACCENT_COLOR } from './timeline'
 import { getExperienceBullets, getExperienceAchievements, getExperienceTechnologies } from './directEditExperienceEntry'
 import { AtsDetails } from './AtsDetails'
 import { getCertificateDetails, getEducationDetails, getProjectDetails } from '../../utils/atsDetails'
+import { getCertificateExpiry } from '../../utils/certificateExpiry'
 import { cv } from '../../i18n/cv'
 
 // ATS mode is monochrome for every template in this app (see
@@ -446,6 +447,7 @@ export default function TimelineShowcase({
                     <div className="min-w-0">
                       {item.name ? <p className="timeline-showcase__cert-name">{item.name}</p> : null}
                       {item.issuer ? <p className="timeline-showcase__cert-issuer">{item.issuer}</p> : null}
+                      {!atsFriendlyMode && item.expiry ? <p className="timeline-showcase__cert-issuer">{getCertificateExpiry(item, locale)}</p> : null}
                       {atsFriendlyMode ? <AtsDetails lines={getCertificateDetails(item, locale)} /> : null}
                     </div>
                     {item.year ? <p className="timeline-showcase__cert-year">{item.year}</p> : null}

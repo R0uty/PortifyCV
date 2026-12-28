@@ -21,6 +21,7 @@ import CvHeading from '../CvHeading'
 
 import { createCvSnapshot } from '../../utils/cvSnapshot'
 import { createSectionVisibility, normalizeSectionOrder, isPhotoVisibleForTemplate } from '../../utils/cvForm'
+import { withCertificateExpiry } from '../../utils/certificateExpiry'
 import {
   devIcons,
   contactIcons,
@@ -320,9 +321,9 @@ export default function DeveloperShowcase({
             snapshot.certificates.map((item, index) => (
               <div key={`${item.name}-${index}`} data-export-card="true" data-direct-edit-index={snapshot.sourceIndices.certificates[index]} className="dev-showcase__cert-card">
                 {item.name ? <p className="dev-showcase__cert-name">{item.name}</p> : null}
-                {item.issuer || item.year ? (
+                {item.issuer || item.year || item.expiry ? (
                   <p className="dev-showcase__cert-meta">
-                    {[item.issuer, item.year].filter(Boolean).join(', ')}
+                    {withCertificateExpiry([item.issuer, item.year].filter(Boolean).join(', '), item, locale)}
                   </p>
                 ) : null}
                 {item.credentialUrl ? (

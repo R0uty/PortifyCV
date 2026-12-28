@@ -22,6 +22,7 @@ import CvHeading from '../CvHeading'
 
 import { createCvSnapshot } from '../../utils/cvSnapshot'
 import { createSectionVisibility, normalizeSectionOrder } from '../../utils/cvForm'
+import { withCertificateExpiry } from '../../utils/certificateExpiry'
 import {
   contactIcons,
   devIcons,
@@ -227,7 +228,7 @@ export default function ClassicProfessionalShowcase({
             {snapshot.certificates.length > 0 ? (
               snapshot.certificates.map((item, index) => (
                 <p key={`${item.name}-${index}`} className="classic-professional-showcase__cert-item" data-direct-edit-index={snapshot.sourceIndices.certificates[index]}>
-                  {[item.name, item.issuer].filter(Boolean).join(' – ')}
+                  {withCertificateExpiry([item.name, item.issuer].filter(Boolean).join(' – '), item, locale)}
                 </p>
               ))
             ) : (

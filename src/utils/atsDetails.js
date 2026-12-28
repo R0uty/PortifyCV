@@ -1,10 +1,11 @@
 // Fields an ATS layout has to carry even where a template's designer layout
 // leaves them out (1.6.73). Timeline, Navy Professional and Modern Orange
 // keep their own markup in ATS mode instead of the flat renderer, so they
-// add these lines there, in ATS mode only, leaving their designer pages as
-// they are. One line per value, as plain text an ATS can read.
+// add these lines there, in ATS mode only. (Their designer pages print a
+// certificate's end date themselves, see certificateExpiry.js.) One line per
+// value, as plain text an ATS can read.
 
-import { cv } from '../i18n/cv/index.js'
+import { getCertificateExpiry } from './certificateExpiry.js'
 
 const joinFilled = (values, separator = ' · ') => values.filter(Boolean).join(separator)
 
@@ -14,7 +15,7 @@ export function getEducationDetails(item) {
 
 export function getCertificateDetails(item, locale) {
   return [
-    item.expiry ? cv.t(locale, 'certificate.expires', { date: item.expiry }) : '',
+    getCertificateExpiry(item, locale),
     item.credentialUrl,
   ].filter(Boolean)
 }

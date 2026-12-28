@@ -28,6 +28,7 @@ import CvHeading from '../CvHeading'
 import { createCvSnapshot } from '../../utils/cvSnapshot'
 import { createSectionVisibility, normalizeSectionOrder, isPhotoVisibleForTemplate } from '../../utils/cvForm'
 import { accentSoftFill } from '../../utils/templateAccents'
+import { withCertificateExpiry } from '../../utils/certificateExpiry'
 import { COMPACT_DEFAULT_ACCENT_COLOR } from './compact'
 import EditableField from '../EditableField'
 import EditableList, { EditableCategorizedChip } from '../EditableList'
@@ -394,8 +395,8 @@ export default function CompactShowcase({
               snapshot.certificates.map((item, index) => (
                 <div key={`${item.name}-${index}`} className="compact-showcase__entry-row" data-export-card="true" data-direct-edit-index={snapshot.sourceIndices.certificates[index]}>
                   <span className="compact-showcase__entry-role">{item.name}</span>
-                  <span className="compact-showcase__entry-dates">
-                    {[item.issuer, item.year].filter(Boolean).join(' · ')}
+                  <span className="compact-showcase__entry-dates compact-showcase__cert-meta">
+                    {withCertificateExpiry([item.issuer, item.year].filter(Boolean).join(' · '), item, locale)}
                   </span>
                 </div>
               ))

@@ -29,6 +29,7 @@ import CvHeading from '../CvHeading'
 import { createCvSnapshot } from '../../utils/cvSnapshot'
 import { createSectionVisibility, normalizeSectionOrder, isPhotoVisibleForTemplate } from '../../utils/cvForm'
 import { accentSoftFill } from '../../utils/templateAccents'
+import { withCertificateExpiry } from '../../utils/certificateExpiry'
 import { QUADRANT_DEFAULT_ACCENT_COLOR } from './quadrant'
 import {
   devIcons,
@@ -361,9 +362,9 @@ export default function QuadrantShowcase({
               snapshot.certificates.map((item, index) => (
                 <div key={`${item.name}-${index}`} className="quadrant-showcase__list-item" data-direct-edit-index={snapshot.sourceIndices.certificates[index]}>
                   {item.name ? <p className="quadrant-showcase__list-title">{item.name}</p> : null}
-                  {item.issuer || item.year ? (
+                  {item.issuer || item.year || item.expiry ? (
                     <p className="quadrant-showcase__list-meta">
-                      {[item.issuer, item.year].filter(Boolean).join(' · ')}
+                      {withCertificateExpiry([item.issuer, item.year].filter(Boolean).join(' · '), item, locale)}
                     </p>
                   ) : null}
                   {item.credentialUrl ? (
