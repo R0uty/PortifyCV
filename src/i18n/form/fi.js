@@ -108,7 +108,7 @@ export default {
     name: 'Nimi',
     issuer: 'Myöntäjä',
     year: 'Vuosi',
-    expiry: 'Vanhenee (valinnainen)',
+    expiry: 'Voimassa asti (valinnainen)',
     credentialUrl: 'Todennuslinkki (valinnainen)',
   },
   projects: {
@@ -372,7 +372,7 @@ export default {
         issuer: 'Myöntäjä',
         year: 'Vuosi',
         credentialUrl: 'Todistuksen osoite',
-        expiry: 'Voimassaolo',
+        expiry: 'Voimassa asti',
       },
       projects: {
         name: 'Nimi',

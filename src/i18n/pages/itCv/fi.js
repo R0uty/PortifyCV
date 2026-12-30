@@ -64,7 +64,7 @@ export default {
     {
       heading: 'Sertifikaatit omaan osioonsa ja tarkalla nimellä',
       paragraphs: [
-        'CompTIA A+/Network+/Security+, Cisco CCNA, Microsoftin sertifikaatit: kirjoita ne omaan osioonsa tarkalla nimellä, myöntäjällä ja vuodella. PortifyCV:n Sertifikaatit-osiossa on kentät myöntäjälle, vuodelle ja vanhenemispäivälle, joten voimassaolo näkyy suoraan.',
+        'CompTIA A+/Network+/Security+, Cisco CCNA, Microsoftin sertifikaatit: kirjoita ne omaan osioonsa tarkalla nimellä, myöntäjällä ja vuodella. PortifyCV:n Sertifikaatit-osiossa on kentät myöntäjälle, vuodelle ja vanhenemispäivälle ("Voimassa asti"), joten voimassaolo näkyy suoraan.',
         'Voimassaoloajat vaihtelevat. CompTIA A+, Network+ ja Security+ vanhenevat kolmessa vuodessa, ja AWS:n sertifikaatit on uusittava kolmen vuoden välein. Microsoftin roolipohjaiset sertifikaatit ovat voimassa vuoden kerrallaan, mutta Fundamentals-tason sertifikaatit eivät vanhene. Vanhentuneen voi jättää CV:hen, jos merkitset sen selvästi ("voimassa 2020–2023"), mutta ei listan kärkeen.',
       ],
     },

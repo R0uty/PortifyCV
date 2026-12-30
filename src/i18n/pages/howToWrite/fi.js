@@ -80,7 +80,7 @@ export default {
     {
       heading: 'Koulutus, sertifikaatit ja projektit',
       paragraphs: [
-        'Kerro jokaisesta tutkinnosta nimi, oppilaitos ja vuodet; lisää opinnäytetyö tai arvosana vain, jos siitä on hyötyä juuri tähän työhön. Sertifikaateista kerrotaan myöntäjä ja vuosi sekä vanhenemispäivä, jos ne vanhenevat (PortifyCV:n Sertifikaatit-osiossa on sille oma kenttä), koska rekrytoija tarkistaa, ovatko ne yhä voimassa.',
+        'Kerro jokaisesta tutkinnosta nimi, oppilaitos ja vuodet; lisää opinnäytetyö tai arvosana vain, jos siitä on hyötyä juuri tähän työhön. Sertifikaateista kerrotaan myöntäjä ja vuosi sekä vanhenemispäivä, jos ne vanhenevat (PortifyCV:n Sertifikaatit-osiossa on sille oma kenttä, "Voimassa asti"), koska rekrytoija tarkistaa, ovatko ne yhä voimassa.',
         'Projektit ansaitsevat paikkansa, kun ne näyttävät taitoja, joita työhistoriasi ei näytä: nimi, yksi rivi siitä, mitä se tekee, oma osuutesi ja linkki. Vastavalmistuneilla ja alanvaihtajilla ne painavat usein enemmän kuin ensimmäiset työpaikat.',
       ],
     },

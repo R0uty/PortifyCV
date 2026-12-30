@@ -41,7 +41,7 @@ export default {
         strong: '"Lääkelupa voimassa 3/2028 asti: luonnollinen tie, myös pkv-lääkkeet, sekä pistokset ihon alle ja lihakseen. Lääkehoidon teoriatentit suoritettu 2025."',
       },
       paragraphsAfter: [
-        'Lupa on usein työpaikkakohtainen, ja uusi yksikkö päättää itse, hyväksyykö se aiemman luvan. Kerro silti laajuus ja päättymispäivä. Niistä esihenkilö näkee, kuinka nopeasti voisit ottaa lääkevuoron. Lisää lupa PortifyCV:ssä sertifikaattina ja merkitse päättymispäivä sille varattuun kenttään.',
+        'Lupa on usein työpaikkakohtainen, ja uusi yksikkö päättää itse, hyväksyykö se aiemman luvan. Kerro silti laajuus ja päättymispäivä. Niistä esihenkilö näkee, kuinka nopeasti voisit ottaa lääkevuoron. Lisää lupa PortifyCV:ssä sertifikaattina ja kirjoita päättymispäivä kenttään "Voimassa asti".',
       ],
     },
     {

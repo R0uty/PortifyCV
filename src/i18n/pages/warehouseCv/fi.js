@@ -21,7 +21,7 @@ export default {
         'Vaarallisten aineiden ADR-ajolupa ja sen luokat, jos sinulla on se.',
       ],
       paragraphsAfter: [
-        'PortifyCV:ssä jokaisella sertifikaatilla on oma kenttä päättymispäivälle. Kun täytät sen, päivä näkyy kaikissa mallipohjissa, joissa on sertifikaattiosio: "Voimassa 5/2029 asti". Kortin numeroa ei tarvitse kukaan vielä tässä vaiheessa.',
+        'PortifyCV:ssä jokaisella sertifikaatilla on päättymispäivälle oma kenttä, "Voimassa asti". Kun täytät sen, päivä näkyy kaikissa mallipohjissa, joissa on sertifikaattiosio: "Voimassa 5/2029 asti". Kortin numeroa ei tarvitse kukaan vielä tässä vaiheessa.',
       ],
     },
     {
